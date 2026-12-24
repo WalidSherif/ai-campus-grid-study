@@ -1,0 +1,85 @@
+topology,event,out,it_supplied,source
+4-to-make-3,single failure,utility feed,True,utility
+4-to-make-3,single failure,main transformer,True,utility
+4-to-make-3,single failure,34.5 kV path,True,utility
+4-to-make-3,single failure,13.8 kV bus,False,none
+4-to-make-3,single failure,LV critical transformer,True,utility
+4-to-make-3,single failure,generator,True,utility
+4-to-make-3,single failure,generator switchgear section,True,utility
+4-to-make-3,single failure during utility loss,utility feed,True,generators
+4-to-make-3,single failure during utility loss,main transformer,True,generators
+4-to-make-3,single failure during utility loss,34.5 kV path,True,generators
+4-to-make-3,single failure during utility loss,13.8 kV bus,False,none
+4-to-make-3,single failure during utility loss,LV critical transformer,True,generators
+4-to-make-3,single failure during utility loss,generator,True,generators
+4-to-make-3,single failure during utility loss,generator switchgear section,False,none
+4-to-make-3,failure during maintenance,utility feed + utility feed,True,generators
+4-to-make-3,failure during maintenance,utility feed + main transformer,True,utility
+4-to-make-3,failure during maintenance,utility feed + 34.5 kV path,True,utility
+4-to-make-3,failure during maintenance,utility feed + 13.8 kV bus,False,none
+4-to-make-3,failure during maintenance,utility feed + LV critical transformer,True,utility
+4-to-make-3,failure during maintenance,utility feed + generator,True,utility
+4-to-make-3,failure during maintenance,utility feed + generator switchgear section,True,utility
+4-to-make-3,failure during maintenance,main transformer + main transformer,True,generators
+4-to-make-3,failure during maintenance,main transformer + 34.5 kV path,True,generators
+4-to-make-3,failure during maintenance,main transformer + 13.8 kV bus,False,none
+4-to-make-3,failure during maintenance,main transformer + LV critical transformer,True,generators
+4-to-make-3,failure during maintenance,main transformer + generator,True,utility
+4-to-make-3,failure during maintenance,main transformer + generator switchgear section,True,utility
+4-to-make-3,failure during maintenance,34.5 kV path + 34.5 kV path,True,generators
+4-to-make-3,failure during maintenance,34.5 kV path + 13.8 kV bus,False,none
+4-to-make-3,failure during maintenance,34.5 kV path + LV critical transformer,True,utility
+4-to-make-3,failure during maintenance,34.5 kV path + generator,True,utility
+4-to-make-3,failure during maintenance,34.5 kV path + generator switchgear section,True,utility
+4-to-make-3,failure during maintenance,13.8 kV bus + 13.8 kV bus,False,none
+4-to-make-3,failure during maintenance,13.8 kV bus + LV critical transformer,False,none
+4-to-make-3,failure during maintenance,13.8 kV bus + generator,False,none
+4-to-make-3,failure during maintenance,13.8 kV bus + generator switchgear section,False,none
+4-to-make-3,failure during maintenance,LV critical transformer + LV critical transformer,False,none
+4-to-make-3,failure during maintenance,LV critical transformer + generator,True,utility
+4-to-make-3,failure during maintenance,LV critical transformer + generator switchgear section,True,utility
+4-to-make-3,failure during maintenance,generator + generator,True,utility
+4-to-make-3,failure during maintenance,generator + generator switchgear section,True,utility
+4-to-make-3,failure during maintenance,generator switchgear section + generator switchgear section,True,utility
+2N,single failure,utility feed,True,utility
+2N,single failure,main transformer,True,utility
+2N,single failure,34.5 kV path,True,utility
+2N,single failure,13.8 kV bus,True,utility
+2N,single failure,LV critical transformer,True,utility
+2N,single failure,generator,True,utility
+2N,single failure,generator switchgear section,True,utility
+2N,single failure during utility loss,utility feed,True,generators
+2N,single failure during utility loss,main transformer,True,generators
+2N,single failure during utility loss,34.5 kV path,True,generators
+2N,single failure during utility loss,13.8 kV bus,True,generators
+2N,single failure during utility loss,LV critical transformer,True,generators
+2N,single failure during utility loss,generator,True,generators
+2N,single failure during utility loss,generator switchgear section,False,none
+2N,failure during maintenance,utility feed + utility feed,True,generators
+2N,failure during maintenance,utility feed + main transformer,True,utility
+2N,failure during maintenance,utility feed + 34.5 kV path,True,utility
+2N,failure during maintenance,utility feed + 13.8 kV bus,True,utility
+2N,failure during maintenance,utility feed + LV critical transformer,True,utility
+2N,failure during maintenance,utility feed + generator,True,utility
+2N,failure during maintenance,utility feed + generator switchgear section,True,utility
+2N,failure during maintenance,main transformer + main transformer,True,generators
+2N,failure during maintenance,main transformer + 34.5 kV path,True,generators
+2N,failure during maintenance,main transformer + 13.8 kV bus,True,generators
+2N,failure during maintenance,main transformer + LV critical transformer,True,generators
+2N,failure during maintenance,main transformer + generator,True,utility
+2N,failure during maintenance,main transformer + generator switchgear section,True,utility
+2N,failure during maintenance,34.5 kV path + 34.5 kV path,True,generators
+2N,failure during maintenance,34.5 kV path + 13.8 kV bus,True,generators
+2N,failure during maintenance,34.5 kV path + LV critical transformer,True,utility
+2N,failure during maintenance,34.5 kV path + generator,True,utility
+2N,failure during maintenance,34.5 kV path + generator switchgear section,True,utility
+2N,failure during maintenance,13.8 kV bus + 13.8 kV bus,False,none
+2N,failure during maintenance,13.8 kV bus + LV critical transformer,False,none
+2N,failure during maintenance,13.8 kV bus + generator,True,utility
+2N,failure during maintenance,13.8 kV bus + generator switchgear section,True,utility
+2N,failure during maintenance,LV critical transformer + LV critical transformer,False,none
+2N,failure during maintenance,LV critical transformer + generator,True,utility
+2N,failure during maintenance,LV critical transformer + generator switchgear section,True,utility
+2N,failure during maintenance,generator + generator,True,utility
+2N,failure during maintenance,generator + generator switchgear section,True,utility
+2N,failure during maintenance,generator switchgear section + generator switchgear section,True,utility

@@ -1,0 +1,2 @@
+block,project,measure,event,detail,finished,t_end,f_nadir,t_nadir,f_end,v_swing_last_5s,seconds
+system peak,True,reserve spread and raised,largest unit trip,"7422 ALVIN 0, 1508 MW",True,60.0,59.690261645296204,5.7667666666667445,59.86076070748063,0.0019920653708126457,570

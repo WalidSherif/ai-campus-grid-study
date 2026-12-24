@@ -1,0 +1,4 @@
+block,project,measure,event,detail,finished,t_end,f_nadir,t_nadir,f_end,v_swing_last_5s,seconds
+system peak,True,as planned,largest unit trip,"7422 ALVIN 0, 1506 MW",True,60.0,58.10954675829365,58.76917221741943,58.116090974535034,0.004204050549103,1669
+system peak,True,reserve spread,largest unit trip,"7422 ALVIN 0, 1506 MW",True,60.0,58.22200695561359,58.9976634374975,58.227550426399205,0.0043421399507035385,1659
+system peak,False,as planned,largest unit trip,"7422 ALVIN 0, 1507 MW",True,60.0,58.54673700871148,29.53435834616101,58.65769562575534,0.004357359274156591,1622

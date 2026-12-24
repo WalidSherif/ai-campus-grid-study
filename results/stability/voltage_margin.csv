@@ -1,0 +1,9 @@
+case,block,contingency,v_poi,margin_mw,limit
+without project,system peak,intact grid,1.0074779994911054,5171.875,power flow limit
+without project,system peak,outage of 7058 POINT COMFORT 2 0 - 7095 WADSWORTH 0,0.9669362364744024,4367.1875,power flow limit
+plan F,system peak,intact grid,1.0039165970120933,5218.75,power flow limit
+plan F,system peak,outage of 7058 POINT COMFORT 2 0 - 7095 WADSWORTH 0,0.9677971325851488,4226.5625,power flow limit
+without project,"high renewables, low load",intact grid,1.0058834795466725,6000.0,search ceiling reached
+without project,"high renewables, low load",outage of 7058 POINT COMFORT 2 0 - 7095 WADSWORTH 0,0.9637453040806092,4609.375,power flow limit
+plan F,"high renewables, low load",intact grid,1.0026702923364172,6000.0,search ceiling reached
+plan F,"high renewables, low load",outage of 7058 POINT COMFORT 2 0 - 7095 WADSWORTH 0,0.9655150689701486,4304.6875,power flow limit

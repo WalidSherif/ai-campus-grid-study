@@ -1,0 +1,5 @@
+block,converged_ref,converged,caps_off_ref,caps_off,load_mw,losses_mw,vmin,vmax,max_loading,n0_new,n1_violations,n1_project,n1_preexisting,n1_marginal,n1_unresolved,n1_islanding,n1_unresolved_preexisting,n1_unresolved_project,status,tag,iteration,extra_uprates,statcom_mvar,chosen,evidence
+system peak,True,True,28,28,66738.1179,1505.3124885324082,0.8801154731498592,1.040612727460267,84.77385875303754,0,6610,0,6610,0,1,450,1,0,pass,F,0,0,0,True,"original Plan F, device off"
+evening peak,True,True,49,49,62711.56530000001,1380.051214779989,0.8896358373330637,1.0410094420134821,84.88861156482268,0,3403,0,3403,0,2,450,2,0,pass,F,0,0,5,True,evening AC rerun
+"high renewables, low load",True,True,134,134,36203.42735,662.4500297184535,0.9302532797542016,1.0696405330043797,84.69180574879918,0,22,0,22,0,0,450,0,0,pass,F,0,0,0,True,"original Plan F, device off"
+lightest load,True,True,139,139,28401.9816875,558.1172710576577,0.9627356379217972,1.0807340428673435,84.89072339566515,0,12,0,12,0,0,450,0,0,pass,F,0,0,0,True,"original Plan F, device off"

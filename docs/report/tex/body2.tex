@@ -1,0 +1,340 @@
+\section{Dynamic Stability}\label{sec:dyn}
+\result{In the fixed control benchmark, the generators stay in step in all \textbf{35 completed runs} of 36. The largest trip at system peak drives frequency to \textbf{58.57~Hz}, below the 59.3~Hz screen. It reaches 58.60~Hz without the project.}
+
+The battery comparison holds the original dispatch fixed across control changes. The four models cover the grid alone, the project without storage, and two 200~MW batteries with grid-following (GFL) or grid-forming (GFM) control. Faults last five cycles before the most loaded local line opens. \Cref{sec:replay} repeats key tests with the revised economics.
+
+\subsection{Frequency after losing the largest plant}
+\Cref{fig:freq} shows the frequency for all four cases, and \cref{tab:events} lists every design event.
+\begin{itemize}
+\item \textbf{The dispatch leaves little reserve.} At peak the optimizer runs most units at full output. The units that can respond have only 2.9~GW of room, almost half of it in hydro, against 16~GW at the high-renewables hour.
+\item \textbf{Load shedding is excluded.} The study uses a 59.3~Hz screening value. The actual response would depend on operator settings and available reserves.
+\item \textbf{Three faults required a retry.} At high renewable output, the bolted fault at the renewable bus failed numerically in all three project configurations. Retrying with 0.005~pu fault reactance allowed the no-battery and GFL cases to finish. The archived GFM run stopped at 1.73~s. The following test repeats that case.
+\end{itemize}
+
+\fig{dynamics_frequency}{Grid frequency after losing the largest plant}{Grid frequency after the loss of the largest plant (Alvin, 1,507~MW), at (a) system peak and (b) high renewables with low load. At peak the generators have too little spare capacity to stop the fall in time. The project changes the lowest point by only 0.03~Hz.}{fig:freq}
+
+\begin{table}[!htbp]\small\caption[Response to the design events]{Response to the design events. Frequencies are the lowest value reached, unless marked as a peak.}\label{tab:events}
+\begin{tabularx}{\linewidth}{@{}L{47mm}L{35mm}Y@{}}\toprule
+\textbf{Event} & \textbf{Without project} & \textbf{With project: no battery / GFL / GFM}\\\midrule
+Largest plant lost, system peak & 58.60~Hz & 58.57 / 58.57 / \textbf{58.64~Hz}\\
+Largest plant lost, high renewables & 59.60~Hz & 59.60 / 59.60 / 59.61~Hz\\
+Fault at the campus connection & stable & stable; campus voltage 0.79~pu at worst after clearing\\
+Fault at the renewable connection & stable & one GFM run stalled, see \cref{sec:recovery}\\
+Campus load lost (300~MW) & not applicable & peak of 60.06~Hz, or 60.09~Hz at high renewables; stable\\
+Whole renewable plant lost & not applicable & 59.78~Hz at peak, 59.85~Hz at high renewables; stable\\\bottomrule
+\end{tabularx}\end{table}
+
+\clearpage
+\subsection{Investigating the stalled grid-forming fault}\label{sec:recovery}
+\result{The 0.005~pu fault retry completes the full 15~s at both time steps. The battery terminal reaches 1.540~pu after clearing. A stable trajectory alone cannot establish acceptable equipment duty.}
+
+The high-renewables case dispatches 540.75~MW at Abilene with a 200~MW grid-forming battery initially at zero active power. The three-phase fault starts at 1.000~s. Circuit L442 opens when the fault clears at 1.083~s. The test keeps this sequence fixed.
+
+\textbf{A nonphysical solution.} With the original 0.0001~pu fault reactance, the renewable converter absorbs reactive current at fault inception. The resulting voltage drop across its transformer is about 0.00975~pu, greater than the 0.00665~pu at the connection. The equations return a negative terminal voltage magnitude. The study rejects this result even though the numerical residual is small.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{fault_recovery}
+\caption[Grid-forming fault recovery]{The 0.005~pu retry. The grid connection and battery terminal sit on opposite sides of the battery transformer. Panel (b) resolves the first 35~ms after fault clearing.}\label{fig:recovery}
+\end{figure}
+
+\textbf{Numerical check.} The solver first estimates the fault-on voltage with the dynamic states held fixed. These intermediate estimates consume no simulation time. Near the switches, the time-step cap falls from 8.33 to 0.50~ms. Halving both limits gives the following comparison.
+
+\begin{table}[H]\small\caption[Time-step convergence of the fault retry]{Independent integrations of the same 0.005~pu retry. Angle is maximum deviation from the center of inertia.}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+\textbf{Quantity} & \textbf{0.50 ms cap} & \textbf{0.25 ms cap}\\\midrule
+Frequency minimum, Hz & 59.993817 & 59.993820\\
+Maximum rotor deviation, degrees & 61.0981 & 61.0981\\
+Connection voltage peak, pu & 1.30786 & 1.30802\\
+Battery terminal peak, pu & 1.53986 & 1.53991\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Original fault severity.} Changing the new plant alone shifts the nonphysical voltage to an existing inverter at bus 3092. At 1.05~pu for both inverters, both 15~s runs finish in step. The finer run gives 1.498~pu at the battery terminal and implies at least 4.42~pu of current on a 200~MVA base. The model lacks a hardware current limit. The original settings remain unverified.
+\clearpage
+\subsection{Natural oscillations of the grid}
+\Cref{tab:eig} gives the least-damped oscillation from the revised dispatch. The controls experiment below retains its fixed initial conditions to isolate the effect of the reserve and stabilizer changes.
+
+\begin{table}[!htbp]\small\caption[Least-damped oscillation of the grid]{Least-damped oscillation of the grid, from the eigenvalues of the full model (about 3,600 states). No case has an unstable mode.}\label{tab:eig}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+ & \multicolumn{2}{c}{\textbf{System peak}} & \multicolumn{2}{c}{\textbf{High renewables, low load}}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Case} & \textbf{Frequency, Hz} & \textbf{Damping, \%} & \textbf{Frequency, Hz} & \textbf{Damping, \%}\\\midrule
+Grid without project & 0.58 & 1.10 & 0.54 & 3.95\\
+Project, no battery or GFL battery & 0.58 & 1.08 & 0.54 & 3.85\\
+Project with GFM battery & 0.58 & \textbf{1.41} & 0.54 & \textbf{4.03}\\\bottomrule
+\end{tabularx}\end{table}
+
+The project uses a 5\,\% damping screen. The grid misses it on its own, because the benchmark has no power system stabilizers. At peak, the project reduces damping by about 0.02 percentage points. A grid-forming battery improves damping but still falls short of 5\,\%. The same weakness explains the slow swing seen after a fault near the campus. \Cref{sec:fix} shows what stabilizers achieve.
+
+\subsection{Correcting the two weaknesses}\label{sec:fix}
+The fixed benchmark tests the effect of spreading reserve and adding stabilizers (\cref{fig:fix,tab:fix}). Each measure requires coordination by the grid operator.
+
+\fig{dynamics_fixes}{Effect of spread reserve and stabilizers}{The project at system peak, with and without the two grid measures. (a) Frequency after losing the largest plant. (b) Voltage at the campus after a nearby fault: grey as dispatched, green with raised reserve and stabilizers, which end the slow swing.}{fig:fix}
+
+\begin{table}[!htbp]\small\caption[Effect of the two grid measures]{Effect of the two grid measures at system peak, with the project and no battery. Fuel cost is the change for that hour.}\label{tab:fix}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+\textbf{Case} & \textbf{Room, GW} & \textbf{Lowest frequency, Hz} & \textbf{Damping, \%} & \textbf{Fuel, \$ per hour}\\\midrule
+As dispatched & \RoomNow{} & \NadirNow & \DampPeakNow & 0\\
+Same reserve, spread over \RespUnits{} units & \RoomSpread & \NadirSpread & not run & +\CostSpread\\
+Reserve spread and raised & \RoomRaised & \NadirRaised & not run & +\CostRaised\\
+Raised, with \NPss{} stabilizers & \RoomRaised & \textbf{\NadirBoth} & \textbf{\DampBoth} & +\CostRaised\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{itemize}
+\item \textbf{Where the reserve sits matters as much as its size.} In the least-cost dispatch only \RoomUnits{} thermal units have headroom above 5\,\% of their rating. Each unit can add only a limited share of its rating in the first seconds. Sharing approximately the same headroom among all \RespUnits{} responsive thermal units is enough to stay above 59.3~Hz, but only just. Raising it gives a proper margin. Hydro keeps its schedule and its own \RoomHydro~GW of room in every case.
+\item \textbf{Stabilizers must be widespread.} Units in the coast area alone reach only \DampCoast\,\%, plants of 500~MVA and above \DampFive\,\%, and those of 300~MVA and above \DampThree\,\%. Of the sets tried, only the largest, all \NPss{} plants of 200~MVA and above, passes 5\,\%. At high renewables with low load, the same set raises the damping from \DampLightNow{} to \DampLightPss\,\%.
+\item \textbf{The stabilizers also help the frequency,} because they lower the voltage slightly while the frequency is low, and the modelled loads then draw less power. Real loads may not, so this gain should not be relied on.
+\item \textbf{The settings are generic.} One common setting was used for all units, on typical machine data. The number of units and the exact damping are indicative; real settings need each plant's own data. Neither measure was repeated in a second program.
+\end{itemize}
+
+\section{AI Data Center Behaviour}\label{sec:ai}
+\result{The single-campus transfer cases stay below the voltage screen. Losing the wider area exceeds it. The campus also introduces a distinct risk from \textbf{power swings}. Near \textbf{\SwingHz~Hz} the grid amplifies them \textbf{\SwingGain{} times} on the lines into the coast area. With stabilizers they are \textbf{not amplified} at any sampled frequency from 0.05 to 3~Hz.}
+
+A large data center differs from an ordinary load in two ways. Its protection moves it to its own supply when the voltage dips, and AI training makes its power rise and fall in step across the whole site.
+
+\subsection{Leaving the grid after a fault}
+A July 2024 disturbance on a 230~kV line caused data centers to transfer load to backup generation \cite{nercload}. The following scenarios explore similar protection responses on the synthetic grid. \Cref{fig:ride,tab:ride} show the same behaviours at Wadsworth. The campus transfers below 0.90~pu and, where it returns, does so after half a second of healthy voltage with a one-second ramp; these settings are assumed.
+
+\fig{ai_ride_through}{Data center behaviour after faults}{Four behaviours after a fault next to the campus, at system peak: (a) power the campus takes from the grid; (b) grid frequency. The counting scheme sees three modeled dips and leaves for good at the third.}{fig:ride}
+
+\begin{table}[!htbp]\small\caption[Effect of losing data-center load after a fault]{Highest frequency and voltage after a fault next to the campus. Voltage is the highest at any transmission bus from 50~ms after the final clearing. Frequency covers the full run.}\label{tab:ride}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+ & \multicolumn{2}{c}{\textbf{System peak}} & \multicolumn{2}{c}{\textbf{High renewables}}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Behaviour} & \textbf{Hz} & \textbf{pu} & \textbf{Hz} & \textbf{pu}\\\midrule
+Campus stays connected & 60.16 & 1.07 & 60.07 & 1.08\\
+Campus leaves and ramps back & 60.22 & 1.08 & 60.11 & 1.08\\
+Campus leaves at the first dip & 60.23 & 1.08 & 60.12 & 1.08\\
+Campus leaves at the third dip & 60.24 & 1.06 & 60.12 & 1.07\\
+Whole area leaves, \AreaMW~MW & 60.39 & 1.08 & 60.47 & 1.11\\
+\bottomrule
+\end{tabularx}\end{table}
+
+\begin{itemize}
+\item \textbf{Campus transfer.} All single-campus runs finish. The maximum at the campus in the post-clearance measurement window is \RideV~pu.
+\item \textbf{Area transfer.} With about \AreaMW~MW of simultaneous load loss at high renewable output, the frequency reaches \AreaF~Hz and the highest transmission voltage reaches \AreaV~pu. This exceeds the 1.10~pu screen and warrants an aggregate load study.
+\end{itemize}
+
+\subsection{Power swings from AI training}
+Motivated by measured training loads and forced-oscillation studies \cite{choukse,krajacic}, this study sweeps 0.05 to 3~Hz. That range contains the natural oscillations of \cref{tab:eig}. The linear response was calculated at discrete frequencies and checked in selected time simulations (\cref{fig:swing}). The campus swings between 50 and 100\,\% of its power, or 75~MW either way.
+
+\fig{ai_swings}{Amplification of AI power swings by the grid}{Power swings on the lines that join the coast area to the rest of the grid, at system peak. (a) Swing on the lines for every megawatt of campus swing. (b) Time simulation of the campus switching between 50 and 100\,\% of its power at \SwingHz~Hz.}{fig:swing}
+
+\begin{itemize}
+\item \textbf{The response peaks in a narrow band.} Between \SwingLo{} and \SwingHi~Hz the aggregate tie-line amplitude exceeds twice the campus amplitude. The linear gain reaches \SwingGain{} at \SwingHz~Hz. At high renewables the maximum is \SwingGainLight{}.
+\item \textbf{Time simulations.} For a 150~MW peak-to-peak square wave at 0.584~Hz, the final two cycles give amplitudes of \SwingSquare~MW and \SwingSquareFix~MW for the 60~s and 40~s runs. Comparing the same two cycles before 40~s gives \SwingMatched~MW and \SwingMatchedFix~MW.
+\item \textbf{Example for a sinusoidal load.} An assumed aggregate tie-line amplitude budget of 100~MW gives $2\times100/\SwingGain\approx\SwingLimit$~MW peak to peak at resonance. A square wave has additional harmonics. Setting an operating limit requires measured load spectra and individual line margins.
+\item \textbf{The two methods agree well away from resonance and less well at it.} At 0.2~Hz the line swing is \SwingSlow~MW in the time simulation and \SwingSlowLin~MW in the linear one. At \SwingHz~Hz a sine-wave swing reaches \SwingSine~MW after a minute, against \SwingSineLin~MW from the linear calculation. The linear estimate is higher for this case. The source of the difference remains open.
+\end{itemize}
+
+\subsection{Do the results hold after reoptimization?}\label{sec:replay}
+
+\result{The reoptimized dispatch also has a resonant peak near 0.58~Hz. At \ReplayHz~Hz, a 1~MW sinusoidal demand variation produces \ReplayGain~MW of variation in the net flow across the coastal area's boundary.}
+
+This replay uses the revised economic dispatch before AC reinforcement. Idle machines can regulate voltage. The AC support package and dynamic controls were tested separately.
+
+\textbf{Sampling.} The cover and table compare saved samples at 30~Hz. Using every solver step in the revised run gives \ReplayFull{} and \ReplayFullFix~MW. The small difference reflects peaks between saved samples.
+
+\begin{table}[H]\small\caption[Dynamic results by dispatch]{Sensitivity of the headline results to dispatch. The amplitude comparison uses matching samples from the two cycles immediately before 40~s at each dispatch's peak frequency.}\label{tab:replay}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+\textbf{Peak snapshot} & \textbf{Fixed benchmark} & \textbf{Reoptimized}\\\midrule
+Frequency of maximum tie response, Hz & 0.584 & \ReplayHz\\
+Peak response, MW per MW & \SwingGain & \ReplayGain\\
+Square wave, no stabilizers, MW & \SwingMatched & \ReplayBefore\\
+Square wave, stabilizers enabled, MW & \SwingMatchedFix & \ReplayAfter\\
+Damping before and after stabilizers, \% & \DampPeakNow{} / \DampPeakPss & \ReplayDamping{} / \ReplayControl\\
+Unit trip, grid alone, Hz & \NadirNowGrid & \ReplayGrid\\
+Unit trip, project as dispatched, Hz & \NadirNow & \ReplayPlan\\
+Unit trip, reserve redistributed, Hz & \NadirSpread & \ReplaySpread\\
+Unit trip, reserve raised and redistributed, Hz & \NadirRaised & \ReplayRaised\\\bottomrule
+\end{tabularx}\end{table}
+
+\clearpage
+\subsection{How much reserve changes the outcome}
+\result{Only the higher-reserve dispatch clears the 59.3~Hz screen in this replay. Its minimum is \ReplayRaised~Hz at 5.77~s. The other three trajectories fall below the screen.}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{reserve_replay}
+\caption[Peak trip after reoptimization]{Loss of the largest generator at system peak. The orange, blue and green curves include the campus and renewables.}\label{fig:reserveReplay}
+\end{figure}
+
+\textbf{Why spreading alone falls short.} Only \ReplayRoom~GW of responsive thermal headroom remains before the trip. Distributing it across 131 units leaves frequency below the 59.3~Hz screen. A separate redispatch raises this headroom to \ReplayExtra~GW at an additional \$\ReplayFuel{} in fuel for the hour. The original and spread minima occur near 59~s. These are 60~s observations with no load shedding.
+
+\begin{table}[H]\small\caption[Reserve delivery after reoptimization]{Plan F at system peak. The tripped generator at Alvin produces 1,506--1,508~MW depending on dispatch. Headroom excludes hydro. Fuel is the change for the peak hour.}\label{tab:replayreserve}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+\textbf{Dispatch} & \textbf{Room, MW} & \textbf{Extra fuel, \$} & \textbf{Min., Hz} & \textbf{At 60 s, Hz}\\\midrule
+As optimized & 836 & 0 & \ReplayPlan & 58.12\\
+Redistributed & 830 & 1,963 & \ReplaySpread & 58.23\\
+Raised and redistributed & 3,924 & \ReplayFuel & \ReplayRaised & 59.86\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Why the reserve figures differ.} The corrected peak AC case has 3,068~MW of thermal headroom across the online fleet. This experiment starts from the economic dispatch and counts the thermal units with governors that can respond. Only five of them initially have more than 5\,\% spare capacity. Hydro keeps a separate 1.35~GW.
+
+\textbf{Decision.} Check the cost and availability of faster response with the operator. The raised schedule has no intact thermal overload, but its outage performance and interaction with the AC support package still require a joint test. The study does not establish a minimum reserve requirement.
+
+\clearpage
+\section{Converter Behaviour on Weak and Strong Grids}\label{sec:emt}
+\result{Abilene has an estimated SCR of 4.52 on a conservative 1,000~MW base. This exceeds the grid-following thresholds of \textbf{SCR \GFLmin{} to \GFLmax{}} across three programs. Grid-forming control works down to about \textbf{SCR 1.2}, but it can lose synchronism after a deep voltage dip on a \emph{strong} grid.}
+
+A converter can become unstable at low SCR. To study fast control interactions in more detail, a 200~MW converter plant was modeled in three programs using an averaged model in Python, and three-phase models with sampled control in MATLAB and PSCAD.
+
+\subsection{Overview}
+\Cref{fig:emt} compares the two control types during a deep voltage dip.
+
+\fig{emt}{Voltage dip with grid-following and grid-forming control}{Voltage at the plant during and after a dip to 0.3~pu that lasts 150~ms, from the averaged Python model, for (a) grid-following and (b) grid-forming control. At SCR 2 the grid-following plant never recovers. The grid-forming plant recovers in both cases.}{fig:emt}
+
+\subsection{Weak-grid limit in three programs}
+Python uses eigenvalues of the linearized converter. MATLAB and PSCAD lower grid strength in steps and test whether the plant settles after a 2\,\% voltage step. None of the dip sweeps samples the exact site SCR. \Cref{fig:pscad} shows the plant as built in PSCAD. \Cref{tab:scr} gives the limits and \cref{fig:emtcheck} compares the programs.
+
+\fig[.9\linewidth]{pscad_case}{The converter plant in PSCAD}{The converter plant as built in PSCAD: on the left, one circuit per phase with the converter, its filter and the grid; on the right, the sampled plant control.}{fig:pscad}
+
+\begin{table}[!htbp]\small\caption[Lowest stable short-circuit ratio]{Lowest stable SCR for each control setting, at grid X/R ratios of 5, 10 and 20. PLL is the phase-locked loop that a grid-following converter uses to track the grid.}\label{tab:scr}
+\begin{tabularx}{\linewidth}{@{}Ylll@{}}\toprule
+\textbf{Control} & \textbf{Python} & \textbf{MATLAB} & \textbf{PSCAD}\\
+ & X/R 5 / 10 / 20 & X/R 5 / 10 / 20 & X/R 5 / 10 / 20\\\midrule
+GFL, PLL 5~Hz & 2.50 / 2.60 / 2.60 & 2.65 / 2.80 / 2.85 & \PSa\\
+GFL, PLL 10~Hz & 2.60 / 2.70 / 2.70 & 2.75 / 2.90 / 2.95 & \PSb\\
+GFL, PLL 20~Hz & 2.85 / 2.90 / 2.95 & 3.05 / 3.15 / 3.15 & \PSc\\
+GFM & 1.1 / 1.1 / 1.1 & 1.1 / 1.1 / 1.2 & \PSd\\\bottomrule
+\end{tabularx}\end{table}
+
+\fig{emt_check}{The converter plant in three programs}{The converter plant in three programs. (a) Lowest stable SCR for grid-following control. (b) Dip to 0.3~pu with grid-following control at SCR 3, close to its limit. (c) The same dip with grid-forming control at SCR 20, where the plant seems to recover and then slips a pole about 3~s later. (d) The same dip at SCR 5 with a switching converter bridge. In (b) to (d) the PSCAD curve is dashed over the MATLAB curve.}{fig:emtcheck}
+
+\begin{itemize}
+\item \textbf{A faster PLL and a higher X/R ratio make the weak-grid limit worse.} The detailed models need an SCR 0.15 to 0.30 higher than the averaged one, so the averaged model is slightly optimistic. MATLAB and PSCAD agree within 0.05, which is one step of the search.
+\item \textbf{The detailed models show a pole slip before recovery} in one type of test (\cref{sec:slip}). \PSCADdips
+\item \textbf{Current priority changes the dip result.} At SCR 3, three of six averaged GFL cases recover. All three prioritize reactive current. None recover at SCR 2, and all recover at SCR 5 and 10. The detailed sweeps use their own selected settings.
+\item \textbf{How independent the check is.} \PSCADindep
+\end{itemize}
+
+\subsection{A weakness of grid-forming control on strong grids}\label{sec:slip}
+After a dip at SCR 20 the grid-forming plant looks recovered for more than a second. It then drifts and slips a pole: its power reverses to $-1.2$ pu before it settles, 3.4~s after the fault. The likely cause is the current limiter, which holds the output down during the fault while the control keeps turning its angle forward. One remedy was tested in MATLAB: holding the angle and clamping the current reference while the limiter acts (\cref{tab:slip}).
+
+\begin{table}[!htbp]\small\caption[Settling time with grid-forming control]{Settling time of the grid-forming plant, as designed and with the tested remedy (MATLAB, averaged bridge unless stated).}\label{tab:slip}
+\begin{tabularx}{\linewidth}{@{}YrYY@{}}\toprule
+\textbf{Fault} & \textbf{SCR} & \textbf{As designed} & \textbf{With the remedy}\\\midrule
+Three-phase dip to 0.3~pu & 2--10 & 1.0--2.0~s & 0.21--0.27~s\\
+Three-phase dip to 0.3~pu & 20 & \textbf{slips a pole}, 3.4~s & 0.22~s\\
+Single-phase fault & 2--5 & 0.43--0.46~s & 0.25--0.31~s\\
+Single-phase fault & 10 & 0.51~s & 0.69~s; \textbf{slips a pole} with the switching bridge\\
+Single-phase fault & 20 & 0.63~s & \textbf{slips a pole}, 1.3~s\\\bottomrule
+\end{tabularx}\end{table}
+
+The remedy cures the three-phase dip but moves the problem to single-phase faults, so it is not a finished solution. This matters here: SCR 4.5 is the value for the full 1,000~MW of solar, wind and battery. A 200~MW battery alone at Abilene would see about five times that. Any grid-forming supplier should therefore prove its limiter at SCR 20 or above, for balanced and unbalanced faults.
+
+\clearpage
+\section{Campus Electrical Design}\label{sec:campus}
+\result{The campus study identifies four design candidates for further evaluation, including \textbf{2N supply at 13.8~kV}, \textbf{arc-flash relays} on the 480~V boards, \textbf{active-front-end drives with 7\,\% detuned capacitors}, and \textbf{on-load tap changers} on the main transformers.}
+
+\subsection{Arrangement}
+All four 120~MVA main transformers carry load in normal service. Each feeds a separate 34.5~kV section. Six 50~MW blocks each have two 60~MVA paths to 13.8~kV, 3~MVA transformers to 480~V, five minutes of UPS autonomy and standby generators. \Cref{fig:etap} shows the original connections.
+
+\textbf{Power budget per block.} The 40~MW IT load requires 41.67~MW at the input of a 96\,\% efficient UPS. Cooling draws 8~MW electrically and delivers 7.6~MW of shaft power. That leaves 0.33~MW for auxiliaries. The external grid study uses a round 300~MW demand. Including local feeder and transformer losses gives 301.42~MW at the connection in normal service.
+
+\fig{etap_oneline}{One-line diagram of the campus in ETAP}{Original paired feeds in ETAP, with one block shown down to 480~V. Labels identify the four independent main sections. The revised routing in \cref{fig:transfer} was checked separately in Python.}{fig:etap}
+
+\begin{table}[!htbp]\small\caption[Campus studies and results]{Campus studies and results.}\label{tab:campus}
+\begin{tabularx}{\linewidth}{@{}L{37mm}Yl@{}}\toprule
+\textbf{Study} & \textbf{Result} & \textbf{Verdict}\\\midrule
+Main loading & Original paired feeds reach 145.1\,\% after a main loss & Fail\\
+Revised routing & 68.8\,\% normally, up to 94.4\,\% after a main loss & Conditional\\
+Voltage & 1.016--1.037~pu downstream with tap control & Pass\\
+Fault currents, IEC 60909 \cite{iec60909} & 17.6~kA at 34.5~kV, 21.4~kA at 13.8~kV, 58.5~kA at 480~V & Pass\\
+Relay grading \cite{c37112} & 0.30~s set at selected fault currents & Screen only\\
+Arc flash, IEEE 1584 \cite{ieee1584} & 480~V: 18.8~cal/cm² at a 0.3~s trip, 5.0~cal/cm² with fast relays & Needs fast relays\\
+Harmonics, IEEE 519 \cite{ieee519} & 2.24\,\% current TDD for one option against a 2.5\,\% screen & Pass, thin margin\\
+Redundancy & 2N supplies all seven single-failure cases with utility available & Conditional\\
+Standby supply & 21 generators per block pick up in 40~s. UPS autonomy is 300~s. & Pass\\\bottomrule
+\end{tabularx}\end{table}
+
+\clearpage
+\subsection{Can three surviving transformers serve all six blocks?}
+\result{The original paired feeds overload the surviving partner. Crossing the B feeds of blocks 5 and 6 makes a balanced transfer possible, provided the controls also move one healthy half-block. All bus ties stay open.}
+
+\fig{campus_transfer}{Load transfer after a main transformer outage}{Loss of A1. Left, the six blocks still require 300~MW. Right, each bar gives the highest loading at the high-voltage side of a surviving transformer. The dashed line marks 120~MVA.}{fig:transfer}
+
+\textbf{Why the original arrangement fails.} A1 and B1 share blocks 1, 3 and 5. If A1 trips, B1 would carry all 150~MW. At 0.95 power factor this requires 157.9~MVA, or 131.6\,\% of rating before losses. The AC calculation gives 174.2~MVA. Dividing the total demand equally among three survivors misses this constraint.
+
+\textbf{What the revised transfer requires.} Feed block 5 from A1 and B2, and block 6 from A2 and B1. After losing A1, transfer blocks 1 and 3 to B1 and block 5 to B2. Move the remaining 25~MW of block 6 from B1 to A2. Each surviving main now serves 100~MW. The highest AC loading is 113.3~MVA. Omitting the last transfer leaves B1 at 119.0\,\%.
+
+\textbf{Coverage and limits.} The revised study checks all four main outages and all twelve individual feeder outages. The highest loading after a feeder loss is 93.6\,\%. The main tap model requires up to 6.46\,\% boost within an assumed continuous $\pm10\,\%$ range. The results describe the final state after switching. Transfer timing, interlocks, tap steps and common-mode failures require separate testing.
+
+\subsection{Fault duty and harmonics}
+\fig{campus}{Campus fault duty and harmonic distortion}{(a) Maximum utility-fed three-phase fault current at each level of the campus against the breaker rating. (b) Harmonic current distortion at the 500~kV connection for six combinations of capacitors and cooling drives, in two programs. Only detuned capacitors with active-front-end drives stay below the limit.}{fig:campus}
+
+\Cref{fig:campus} compares fault currents with breaker ratings, and harmonic distortion with its limit. Plain capacitors produce a resonance near the seventh harmonic. The passing option has about 0.26 percentage points of current-distortion margin. Review individual harmonic orders and measured spectra before claiming compliance. The revised Python screen reaches 68.9\,\% of breaker rating. The archived PowerFactory model with its original motor assumptions reached 71\,\% at the 480~V board.
+
+\subsection{Voltage and arc flash}
+\begin{itemize}
+\item \textbf{Nominal taps leave little margin.} With every tap at nominal, ETAP finds the 480~V board at 95.0\,\%, the edge of the acceptable range.
+\item \textbf{Clearing time controls the estimate.} In the Python maximum-fault case, reducing assumed clearing time from 0.30 to 0.08~s lowers incident energy from 18.8 to 5.0~cal/cm². The relay settings target a 0.30~s separation at selected currents. Full time-current selectivity and actual clearing times remain unverified.
+\item \textbf{Standby supply.} The 2N design loses load in one of seven failures during utility loss and three of 28 maintenance pairs. A third independent supply train changes this result. Each train has its own 60~MVA feeder path, 19 low-voltage groups, 38 UPS modules and eleven 3~MW generators. Losing a section during a blackout leaves 59.4~MW for a 50~MW block.
+\item \textbf{Transfer conditions.} All 42 original scenarios pass with three trains. The assumed 50~s pickup leaves 250~s of battery margin. Each load needs three independent inputs, and auxiliaries must tolerate the delay. Adding a blackout to the maintenance pairs defeats six of 28 cases. A sensitivity with 19 generators per train covers those six too, but requires 57 sets per block and leaves only 1.3~MW of margin. Feasibility and cost remain unverified.
+\end{itemize}
+
+\begin{table}[!htbp]\small\caption[Arc-flash energy in both editions of IEEE 1584]{Arc-flash energy in both editions of IEEE 1584, at the ETAP fault currents. These two cases use ETAP fault currents and assumed clearing times. They are separate from the maximum-fault calculations in the design table.}\label{tab:af}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+\textbf{Board and clearing time} & \textbf{Python, 2002} & \textbf{ETAP, 2002} & \textbf{ETAP, 2018} & \textbf{Boundary, 2018}\\
+ & cal/cm² & cal/cm² & cal/cm² & ft\\\midrule
+480~V switchboard, 0.30~s & 17.96 & 17.97 & 16.78 & 10.4\\
+13.8~kV block bus, 0.52~s & 12.51 & 12.51 & 10.70 & 12.1\\\bottomrule
+\end{tabularx}\end{table}
+
+Protective-equipment categories were deliberately not approved in ETAP. That is the decision of a responsible engineer.
+
+\section{Independent Verification}\label{sec:verify}
+\result{PowerFactory and Python agree within 0.000022~pu on the original benchmark voltages. Matching the machine equations reproduces each vendor's nine-bus stability bracket. The models still predict different limits.}
+
+\subsection{How closely the programs agree}
+The comparisons in \cref{tab:tools,fig:agree} use saved commercial exports and their matched Python inputs. They test the original operating points and paired campus feeds. The revised dispatch, transformer routing and equipment assumptions have separate Python checks. They await new vendor runs.
+
+\fig{agreement}{Agreement between the programs}{Largest difference between each commercial program and this study's own calculation, on a logarithmic scale. Both programs in each pair use the same data and method, so this checks the calculation, not the data.}{fig:agree}
+
+\begin{table}[!htbp]\small\caption[What was repeated in each program]{What was repeated in each program, and its limits.}\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}L{29mm}YL{52mm}@{}}\toprule
+\textbf{Program} & \textbf{Studies repeated} & \textbf{Limit of the check}\\\midrule
+PowerFactory 15.1 & Plan F on 2,000~buses, 240 outage checks covering 62 branches, faults, campus harmonics and nine-bus benchmark & 60 outages per hour, not all 3,206\\
+PSS/E 36.7 & 28-bus equivalent of the grid, 29 of 30 outages, campus faults, nine-bus benchmark & Free edition, at most 50~buses; the unsolved outage fails in Python too\\
+ETAP 19 & 31-bus campus: load flow, IEC and ANSI faults, arc flash & Harmonics and fast-clearing arc flash not run\\
+MATLAB R2024b & Three-phase converter model & Generic control gains\\
+PSCAD 4.5 & Three-phase converter model: \PSCADruns{} runs & Same control method as MATLAB\\
+ANDES, pandapower & Grid dynamics; load-flow check & Typical machine data\\\bottomrule
+\end{tabularx}\end{table}
+
+The archived grid comparison covers positive-sequence impedance at 2,000 buses and ground faults at 1,551 buses. Line-to-ground current differs by 0.16\,\% at the median and 5.2\,\% at worst. The original campus calculation omits motor contribution at 34.5~kV. PowerFactory gives between 0.2\,\% less and 7.3\,\% more. PSS/E's campus fault currents are within 2.4\,\% of PowerFactory's.
+
+\subsection{Why the fault-clearing limits differ}
+PowerFactory's nine-bus example was run in three programs to check the dynamic simulation (\cref{fig:nine,tab:nine}).
+
+\fig{rms_crosscheck}{Matching the nine-bus machine models}{Generator 2 after a nominal three-cycle fault. Each orange curve uses a different machine representation to match the corresponding blue vendor trace. The original ANDES run (gray) starts 1~ms late. The matched replays use the full 50~ms.}{fig:nine}
+
+\begin{table}[!htbp]\small\caption[Nine-bus benchmark]{Original nine-bus runs. The critical duration lies between the last stable and first unstable trials. The sweep starts the fault at 16.7~ms, which is subtracted from the clearing timestamps.}\label{tab:nine}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+ & \textbf{PowerFactory} & \textbf{PSS/E} & \textbf{ANDES}\\\midrule
+Peak angle change, generator 2 & 69.0° & 76.1° & 78.9°\\
+Peak angle change, generator 3 & 44.5° & 50.7° & 53.2°\\
+Critical duration, ms & 83.3--103.3 & 63.3--73.3 & 53.3--63.3\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{What caused the disagreement?} With constant mechanical power in place of constant torque, the ANDES replay matches the PSS/E duration bracket and passes all seven short-fault waveform tests. The maximum rotor angle error is 0.016°. PowerFactory uses magnetic saturation and a different winding representation \cite{pfsym}. Matching the winding time constants, saturation and speed dependence of the internal voltage reproduces its 83.3--103.3~ms bracket. All seven short-fault checks pass, with a maximum angle error of 0.116°.
+
+\textbf{Longer fault.} At a clearing timestamp of 100~ms, the matched ANDES model reaches 103.46° against PowerFactory's 103.39°. Both stay in step and all seven waveform tests pass. The two vendors' different machine inputs still produce different limits. A protection setting would require the actual generator data.
+
+\section{Conclusions and Recommendations}
+\subsection{Planning decision}
+\begin{enumerate}
+\item \textbf{Retain two renewable sites.} With renewable capacity specified, screen Wadsworth 500~kV for the load and Abilene 230~kV for solar and wind. Five years of weather proxies favor Abilene. Confirm the ranking with site measurements and chronological dispatch.
+\item \textbf{Separate ownership from operation.} The planning objective falls from \$\GridObjective{} to \$\PlanObjective~million annually before renewable capital and evening support. Including both brings Plan F to \$\PlanAllFixed~million. Optional support at Mabank brings the campus-only case to \$\GridFixed~million. Account for service revenues, network cost allocation and clean-energy requirements before choosing.
+\item \textbf{Optimize shared support.} The four snapshots meet main-grid limits with \$\CombinedCapital~million of shared equipment. Six optional rating increases bring that to \$\CombinedTotal~million. Verify thermal margins, service to isolated loads, switching delays and unit commitment.
+\item \textbf{Price storage services separately.} The optimizer rejects storage for energy and congestion relief. Compare any additional resilience or frequency-service value with the battery cost and verify the limiter response in strong-grid faults.
+\end{enumerate}
+
+\subsection{Engineering priorities}
+\begin{enumerate}
+\item \textbf{Grid response.} Spreading the revised reserve raises the minimum from \ReplayPlan{} to \ReplaySpread~Hz. Increasing it gives \ReplayRaised~Hz. Verify headroom and response speed. Tune stabilizers with plant data. The generic controls raise damping from \ReplayDamping{} to \ReplayControl\,\%.
+\item \textbf{AI workload.} Measure the campus spectrum near \ReplayHz~Hz, monitor individual ties and assess demand smoothing. Agree transfer and return settings with the operator and test simultaneous transfers nearby.
+\item \textbf{Converter verification.} Repeat balanced and unbalanced tests at actual connection strengths using manufacturer data. Review applicable IEEE 2800-2022 requirements \cite{ieee2800} and investigate the terminal overvoltage during the grid-forming fault.
+\item \textbf{Campus continuity.} Verify the coordinated transfer for the revised B feeds at blocks 5 and 6. Test interlocks and alternate power for auxiliaries before relying on the proposed third supply train.
+\end{enumerate}
+
+\subsection{Data and tests for a real connection}
+\begin{itemize}
+\item Obtain utility planning cases, protection settings, ratings and sequence data. Agree the applicable ride-through requirements with the operator.
+\item Replace the generic plant, UPS and drive controls with verified manufacturer models. Measure actual campus load, transfer thresholds and restart behavior.
+\item Study unbalanced faults on the full grid. Model staged energization at 50 and 150~MW before testing the final 300~MW load.
+\end{itemize}

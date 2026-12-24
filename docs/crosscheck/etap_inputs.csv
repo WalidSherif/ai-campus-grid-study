@@ -1,0 +1,52 @@
+item,value
+campus_mw,300.0
+blocks,6.0
+block_mw,50.0
+pf,0.95
+pue,1.25
+main_mva,120.0
+main_n,4.0
+main_z,0.12
+main_xr,40.0
+section_v_pu,1.02
+main_tap_range,0.1
+downstream_tap,1.025
+mid_mva,60.0
+mid_n,2.0
+mid_z,0.08
+mid_xr,25.0
+lv_mva,3.0
+lv_z,0.0575
+lv_xr,8.0
+lv_kv,0.48
+lv_max_load,0.8
+feeder_km,1.2
+feeder_r,0.0525
+feeder_x,0.115
+feeder_c_uf,0.3
+feeder_amp,690.0
+feeder_runs,2.0
+feeder_derate,0.8
+mv_km,0.35
+mv_r,0.105
+mv_x,0.13
+mv_amp,430.0
+mv_derate,0.8
+cable_mm2_35,500.0
+cable_mm2_15,240.0
+ups_mva,1.5
+ups_eff,0.96
+ups_load_limit,0.9
+ups_autonomy_min,5.0
+gen_mw,3.0
+gen_xd2,0.15
+gen_derate,0.9
+gen_step,0.5
+motor_mw,8.0
+motor_xd2,0.167
+motor_eff,0.95
+motor_pf,0.88
+"utility short circuit, max (MVA)",20834.301303066983
+"utility short circuit, min (MVA)",9547.55711488885
+utility X/R,18.0
+POI voltage (kV),500.0

@@ -1,0 +1,41 @@
+{
+  "statcom_mvar": 1840,
+  "locations": 16,
+  "statcom_usd": 165600000.0,
+  "grid_usd": 144472703.23076922,
+  "capital_usd": 310072703.2307692,
+  "annual_usd": 26825327.19429073,
+  "reserve_target_mw": 2400.0,
+  "uprates": [
+    {
+      "branch": 576,
+      "label": "Line 4037 SINTON 0 - 4054 SKIDMORE 0 (115/115 kV, 98 MVA)",
+      "capex_usd": 5955319.230769231
+    },
+    {
+      "branch": 1773,
+      "label": "Line 7199 CYPRESS 1 0 - 6062 BRENHAM 0 (500/500 kV, 2020 MVA)",
+      "capex_usd": 78200000.0
+    },
+    {
+      "branch": 1853,
+      "label": "Line 6108 ROCKDALE 1 1 - 6192 CALDWELL 0 (230/230 kV, 523 MVA)",
+      "capex_usd": 22370351.999999996
+    },
+    {
+      "branch": 2451,
+      "label": "Transformer 7097 WADSWORTH 2 - 7096 WADSWORTH 1 (115/230 kV, 200 MVA)",
+      "capex_usd": 2800000.0
+    },
+    {
+      "branch": 3200,
+      "label": "Transformer 8156 BREMOND 1 - 8155 BREMOND 0 (230/500 kV, 500 MVA)",
+      "capex_usd": 7000000.0
+    },
+    {
+      "branch": 3202,
+      "label": "Line 8156 BREMOND 1 - 8159 BRYAN 1 1 (230/230 kV, 600 MVA)",
+      "capex_usd": 28147031.999999996
+    }
+  ]
+}

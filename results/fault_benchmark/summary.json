@@ -1,0 +1,130 @@
+{
+  "fault_onset_ms": 16.7,
+  "swing_limit_deg": 180.0,
+  "cct_timestamp_ms": {
+    "andes_original": [
+      70.0,
+      80.0
+    ],
+    "andes_fixed_power": [
+      80.0,
+      90.0
+    ],
+    "andes_leakage_flux": [
+      100.0,
+      120.0
+    ],
+    "andes_winding": [
+      100.0,
+      120.0
+    ],
+    "psse": [
+      80.0,
+      90.0
+    ],
+    "powerfactory": [
+      100.0,
+      120.0
+    ]
+  },
+  "cct_duration_ms": {
+    "andes_original": [
+      53.3,
+      63.3
+    ],
+    "andes_fixed_power": [
+      63.3,
+      73.3
+    ],
+    "andes_leakage_flux": [
+      83.3,
+      103.3
+    ],
+    "andes_winding": [
+      83.3,
+      103.3
+    ],
+    "psse": [
+      63.3,
+      73.3
+    ],
+    "powerfactory": [
+      83.3,
+      103.3
+    ]
+  },
+  "three_cycle": {
+    "psse": {
+      "passed": 7,
+      "max_angle_deg": 0.015907342764485577,
+      "max_speed_hz": 0.0019558077911741023,
+      "max_voltage_pu": 4.089978723975651e-05
+    },
+    "powerfactory": {
+      "passed": 0,
+      "max_angle_deg": 29.92317049453505,
+      "max_speed_hz": 1.3454285958022405,
+      "max_voltage_pu": 0.13354013836152112
+    },
+    "powerfactory_leakage_flux": {
+      "passed": 7,
+      "max_angle_deg": 1.7508691433112205,
+      "max_speed_hz": 0.03867620716166087,
+      "max_voltage_pu": 0.010827477544498643
+    },
+    "powerfactory_matched": {
+      "passed": 7,
+      "max_angle_deg": 0.11569647306352238,
+      "max_speed_hz": 0.015263773611424725,
+      "max_voltage_pu": 0.00033435989652330633
+    }
+  },
+  "five_cycle": {
+    "powerfactory_leakage_flux": {
+      "passed": 0,
+      "max_angle_deg": 27.34879633442455,
+      "max_speed_hz": 0.4365271451326169,
+      "max_voltage_pu": 0.09850100265630601
+    },
+    "powerfactory_matched": {
+      "passed": 7,
+      "max_angle_deg": 0.8452479788399359,
+      "max_speed_hz": 0.013244000000010026,
+      "max_voltage_pu": 0.002999741617259577
+    }
+  },
+  "three_cycle_peak_deg": {
+    "andes_original": 78.94403903597137,
+    "andes_fixed_power": 76.13358658183063,
+    "andes_leakage_flux": 69.65346536909021,
+    "andes_winding": 69.04940812693974,
+    "psse": 76.13517117500305,
+    "powerfactory": 69.003994
+  },
+  "swing_at_100ms_deg": {
+    "andes_original": 15479.616722448718,
+    "andes_fixed_power": 12601.300390070759,
+    "andes_leakage_flux": 104.41901066786767,
+    "andes_winding": 103.4591379741428,
+    "psse": 12575.492406129835,
+    "powerfactory": 103.389144
+  },
+  "initial_g2_field_voltage_pu": {
+    "andes_fixed_power": 1.7916944354586555,
+    "andes_leakage_flux": 1.913718864166015,
+    "andes_winding": 1.913718864166015,
+    "powerfactory": 1.913719
+  },
+  "notes": [
+    "Original ANDES short fault lasts 49 ms. Replays include the full 50 ms.",
+    "duration_only retains the archive settings. fixed_torque and all other replays trip both line ends together, use xf=1e-7 pu and set G1 xq'=xq.",
+    "The fixed-power replay changes the ANDES GENROU mechanical equation locally to omega * tm = tm0. Its electrical torque is unchanged.",
+    "speed_flux also includes speed in both stator voltage equations. saturation_only adds the saved saturation coefficients to fixed_power. saturation_flux combines both changes.",
+    "leakage_flux applies the quadratic curve behind stator leakage reactance. It reproduces the initial field and angle readings but misses the five-cycle trajectory.",
+    "winding uses PowerFactory short-circuit time constants, magnetizing currents and a speed-scaled internal EMF. It is the PowerFactory comparison labelled powerfactory_matched.",
+    "The 17 ms onset is a timing sensitivity only. The vendor sweeps request 16.7 ms.",
+    "PowerFactory angles are unwrapped. All brackets use maximum absolute angle change vs G1 over the available three-second record.",
+    "The tests compare angles and speeds from onset and voltages after 120 ms, over common recorded times.",
+    "The two commercial runs have different machine assumptions. Reproducing their respective brackets does not establish a unique critical duration."
+  ]
+}

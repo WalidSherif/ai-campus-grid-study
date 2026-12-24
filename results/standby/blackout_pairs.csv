@@ -1,0 +1,29 @@
+out,worst_ids,supplied,source,routes,capacity_mw,utility_mw,limiting_grid_block,standby_mw,connected_sets,firm_sets,step_mw,transfer_s,placements,failed_placements
+utility feed + utility feed,F1 + F2,True,generators,ABC,89.100000,0,,89.100000,33,33,22.275000,40.000000,1,0
+utility feed + main transformer,F1 + M1,True,generators,ABC,89.100000,0,,89.100000,33,33,22.275000,40.000000,8,0
+utility feed + 34.5 kV path,F1 + A1,True,generators,ABC,89.100000,0,,89.100000,33,33,22.275000,40.000000,6,0
+utility feed + 13.8 kV bus,F1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,6,0
+utility feed + LV critical transformer,F1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,114,0
+utility feed + generator,F1 + A1,True,generators,ABC,81.000000,0,,81.000000,32,30,20.250000,40.000000,66,0
+utility feed + generator switchgear section,F1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,6,0
+main transformer + main transformer,M1 + M2,True,generators,ABC,89.100000,0,,89.100000,33,33,22.275000,40.000000,6,0
+main transformer + 34.5 kV path,M1 + A1,True,generators,ABC,89.100000,0,,89.100000,33,33,22.275000,40.000000,12,0
+main transformer + 13.8 kV bus,M1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,12,0
+main transformer + LV critical transformer,M1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,228,0
+main transformer + generator,M1 + A1,True,generators,ABC,81.000000,0,,81.000000,32,30,20.250000,40.000000,132,0
+main transformer + generator switchgear section,M1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,12,0
+34.5 kV path + 34.5 kV path,A1 + B1,True,generators,ABC,89.100000,0,,89.100000,33,33,22.275000,40.000000,3,0
+34.5 kV path + 13.8 kV bus,A1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,9,0
+34.5 kV path + LV critical transformer,A1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,171,0
+34.5 kV path + generator,A1 + A1,True,generators,ABC,81.000000,0,,81.000000,32,30,20.250000,40.000000,99,0
+34.5 kV path + generator switchgear section,A1 + A1,True,generators,BC,59.400000,0,,59.400000,22,22,14.850000,50.000000,9,0
+13.8 kV bus + 13.8 kV bus,A1 + B1,False,none,,29.700000,0,,29.700000,11,11,7.425000,,3,3
+13.8 kV bus + LV critical transformer,A1 + B1,False,none,,29.700000,0,,29.700000,11,11,7.425000,,171,114
+13.8 kV bus + generator,A1 + B1,True,generators,BC,54.000000,0,,54.000000,21,20,13.500000,50.000000,99,0
+13.8 kV bus + generator switchgear section,A1 + B1,False,none,,29.700000,0,,29.700000,11,11,7.425000,,9,6
+LV critical transformer + LV critical transformer,A1 + B1,False,none,,29.700000,0,,29.700000,11,11,7.425000,,1596,1083
+LV critical transformer + generator,A1 + B1,True,generators,BC,54.000000,0,,54.000000,21,20,13.500000,50.000000,1881,0
+LV critical transformer + generator switchgear section,A1 + B1,False,none,,29.700000,0,,29.700000,11,11,7.425000,,171,114
+generator + generator,A1 + A2,True,generators,ABC,72.900000,0,,72.900000,31,27,18.225000,40.000000,528,0
+generator + generator switchgear section,A1 + B1,True,generators,AC,54.000000,0,,54.000000,21,20,13.500000,50.000000,99,0
+generator switchgear section + generator switchgear section,A1 + B1,False,none,,29.700000,0,,29.700000,11,11,7.425000,,3,3

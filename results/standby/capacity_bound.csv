@@ -1,0 +1,71 @@
+sets_per_train,event,out,worst_ids,supplied,source,routes,capacity_mw,utility_mw,limiting_grid_block,standby_mw,connected_sets,firm_sets,step_mw,transfer_s,placements,failed_placements
+19,single failure,utility feed,F1,True,utility,ABC,76.000000,76.000000,1,153.900000,57,57,38.475000,0.000000,2,0
+19,single failure,main transformer,M1,True,utility,BC,57.000000,57.000000,1,153.900000,57,57,38.475000,10.000000,4,0
+19,single failure,34.5 kV path,A1,True,utility,BC,76.000000,76.000000,1,153.900000,57,57,38.475000,10.000000,3,0
+19,single failure,13.8 kV bus,A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,3,0
+19,single failure,LV critical transformer,A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,57,0
+19,single failure,generator,A1,True,utility,ABC,76.000000,76.000000,1,145.800000,56,54,36.450000,0.000000,57,0
+19,single failure,generator switchgear section,A1,True,utility,ABC,76.000000,76.000000,1,102.600000,38,38,25.650000,0.000000,3,0
+19,single failure during utility loss,utility feed,F1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,2,0
+19,single failure during utility loss,main transformer,M1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,4,0
+19,single failure during utility loss,34.5 kV path,A1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,3,0
+19,single failure during utility loss,13.8 kV bus,A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,3,0
+19,single failure during utility loss,LV critical transformer,A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,57,0
+19,single failure during utility loss,generator,A1,True,generators,ABC,145.800000,0.000000,,145.800000,56,54,36.450000,30.000000,57,0
+19,single failure during utility loss,generator switchgear section,A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,3,0
+19,failure during maintenance,utility feed + utility feed,F1 + F2,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,1,0
+19,failure during maintenance,utility feed + main transformer,F1 + M1,True,utility,BC,57.000000,57.000000,1,153.900000,57,57,38.475000,10.000000,8,0
+19,failure during maintenance,utility feed + 34.5 kV path,F1 + A1,True,utility,BC,76.000000,76.000000,1,153.900000,57,57,38.475000,10.000000,6,0
+19,failure during maintenance,utility feed + 13.8 kV bus,F1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,6,0
+19,failure during maintenance,utility feed + LV critical transformer,F1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,114,0
+19,failure during maintenance,utility feed + generator,F1 + A1,True,utility,ABC,76.000000,76.000000,1,145.800000,56,54,36.450000,0.000000,114,0
+19,failure during maintenance,utility feed + generator switchgear section,F1 + A1,True,utility,ABC,76.000000,76.000000,1,102.600000,38,38,25.650000,0.000000,6,0
+19,failure during maintenance,main transformer + main transformer,M1 + M2,True,generators,ABC,153.900000,38.000000,1,153.900000,57,57,38.475000,30.000000,6,0
+19,failure during maintenance,main transformer + 34.5 kV path,M1 + A1,True,utility,B,51.984000,51.984000,2,153.900000,57,57,38.475000,10.000000,12,0
+19,failure during maintenance,main transformer + 13.8 kV bus,M1 + A1,True,utility,B,51.984000,51.984000,2,102.600000,38,38,25.650000,10.000000,12,0
+19,failure during maintenance,main transformer + LV critical transformer,M1 + A1,True,utility,B,51.984000,51.984000,2,102.600000,38,38,25.650000,10.000000,228,0
+19,failure during maintenance,main transformer + generator,M1 + A1,True,utility,BC,57.000000,57.000000,1,145.800000,56,54,36.450000,10.000000,228,0
+19,failure during maintenance,main transformer + generator switchgear section,M1 + A1,True,utility,BC,57.000000,57.000000,1,102.600000,38,38,25.650000,10.000000,12,0
+19,failure during maintenance,34.5 kV path + 34.5 kV path,A1 + B1,True,utility,C,51.984000,51.984000,1,153.900000,57,57,38.475000,10.000000,3,0
+19,failure during maintenance,34.5 kV path + 13.8 kV bus,A1 + B1,True,utility,C,51.984000,51.984000,1,102.600000,38,38,25.650000,10.000000,9,0
+19,failure during maintenance,34.5 kV path + LV critical transformer,A1 + B1,True,utility,C,51.984000,51.984000,1,102.600000,38,38,25.650000,10.000000,171,0
+19,failure during maintenance,34.5 kV path + generator,A1 + A1,True,utility,BC,76.000000,76.000000,1,145.800000,56,54,36.450000,10.000000,171,0
+19,failure during maintenance,34.5 kV path + generator switchgear section,A1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,9,0
+19,failure during maintenance,13.8 kV bus + 13.8 kV bus,A1 + B1,True,utility,C,51.984000,51.984000,1,51.300000,19,19,12.825000,10.000000,3,0
+19,failure during maintenance,13.8 kV bus + LV critical transformer,A1 + B1,True,utility,C,51.984000,51.984000,1,51.300000,19,19,12.825000,10.000000,171,0
+19,failure during maintenance,13.8 kV bus + generator,A1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,171,0
+19,failure during maintenance,13.8 kV bus + generator switchgear section,A1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,9,0
+19,failure during maintenance,LV critical transformer + LV critical transformer,A1 + B1,True,utility,C,51.984000,51.984000,1,51.300000,19,19,12.825000,10.000000,1596,0
+19,failure during maintenance,LV critical transformer + generator,A1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,3249,0
+19,failure during maintenance,LV critical transformer + generator switchgear section,A1 + A1,True,utility,BC,76.000000,76.000000,1,102.600000,38,38,25.650000,10.000000,171,0
+19,failure during maintenance,generator + generator,A1 + A2,True,utility,ABC,76.000000,76.000000,1,137.700000,55,51,34.425000,0.000000,1596,0
+19,failure during maintenance,generator + generator switchgear section,A1 + A1,True,utility,ABC,76.000000,76.000000,1,102.600000,38,38,25.650000,0.000000,171,0
+19,failure during maintenance,generator switchgear section + generator switchgear section,A1 + B1,True,utility,ABC,76.000000,76.000000,1,51.300000,19,19,12.825000,0.000000,3,0
+19,maintenance pair during utility loss,utility feed + utility feed,F1 + F2,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,1,0
+19,maintenance pair during utility loss,utility feed + main transformer,F1 + M1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,8,0
+19,maintenance pair during utility loss,utility feed + 34.5 kV path,F1 + A1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,6,0
+19,maintenance pair during utility loss,utility feed + 13.8 kV bus,F1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,6,0
+19,maintenance pair during utility loss,utility feed + LV critical transformer,F1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,114,0
+19,maintenance pair during utility loss,utility feed + generator,F1 + A1,True,generators,ABC,145.800000,0.000000,,145.800000,56,54,36.450000,30.000000,114,0
+19,maintenance pair during utility loss,utility feed + generator switchgear section,F1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,6,0
+19,maintenance pair during utility loss,main transformer + main transformer,M1 + M2,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,6,0
+19,maintenance pair during utility loss,main transformer + 34.5 kV path,M1 + A1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,12,0
+19,maintenance pair during utility loss,main transformer + 13.8 kV bus,M1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,12,0
+19,maintenance pair during utility loss,main transformer + LV critical transformer,M1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,228,0
+19,maintenance pair during utility loss,main transformer + generator,M1 + A1,True,generators,ABC,145.800000,0.000000,,145.800000,56,54,36.450000,30.000000,228,0
+19,maintenance pair during utility loss,main transformer + generator switchgear section,M1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,12,0
+19,maintenance pair during utility loss,34.5 kV path + 34.5 kV path,A1 + B1,True,generators,ABC,153.900000,0.000000,,153.900000,57,57,38.475000,30.000000,3,0
+19,maintenance pair during utility loss,34.5 kV path + 13.8 kV bus,A1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,9,0
+19,maintenance pair during utility loss,34.5 kV path + LV critical transformer,A1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,171,0
+19,maintenance pair during utility loss,34.5 kV path + generator,A1 + A1,True,generators,ABC,145.800000,0.000000,,145.800000,56,54,36.450000,30.000000,171,0
+19,maintenance pair during utility loss,34.5 kV path + generator switchgear section,A1 + A1,True,generators,BC,102.600000,0.000000,,102.600000,38,38,25.650000,30.000000,9,0
+19,maintenance pair during utility loss,13.8 kV bus + 13.8 kV bus,A1 + B1,True,generators,C,51.300000,0.000000,,51.300000,19,19,12.825000,50.000000,3,0
+19,maintenance pair during utility loss,13.8 kV bus + LV critical transformer,A1 + B1,True,generators,C,51.300000,0.000000,,51.300000,19,19,12.825000,50.000000,171,0
+19,maintenance pair during utility loss,13.8 kV bus + generator,A1 + B1,True,generators,BC,97.200000,0.000000,,97.200000,37,36,24.300000,40.000000,171,0
+19,maintenance pair during utility loss,13.8 kV bus + generator switchgear section,A1 + B1,True,generators,C,51.300000,0.000000,,51.300000,19,19,12.825000,50.000000,9,0
+19,maintenance pair during utility loss,LV critical transformer + LV critical transformer,A1 + B1,True,generators,C,51.300000,0.000000,,51.300000,19,19,12.825000,50.000000,1596,0
+19,maintenance pair during utility loss,LV critical transformer + generator,A1 + B1,True,generators,BC,97.200000,0.000000,,97.200000,37,36,24.300000,40.000000,3249,0
+19,maintenance pair during utility loss,LV critical transformer + generator switchgear section,A1 + B1,True,generators,C,51.300000,0.000000,,51.300000,19,19,12.825000,50.000000,171,0
+19,maintenance pair during utility loss,generator + generator,A1 + A2,True,generators,ABC,137.700000,0.000000,,137.700000,55,51,34.425000,30.000000,1596,0
+19,maintenance pair during utility loss,generator + generator switchgear section,A1 + B1,True,generators,AC,97.200000,0.000000,,97.200000,37,36,24.300000,40.000000,171,0
+19,maintenance pair during utility loss,generator switchgear section + generator switchgear section,A1 + B1,True,generators,C,51.300000,0.000000,,51.300000,19,19,12.825000,50.000000,3,0

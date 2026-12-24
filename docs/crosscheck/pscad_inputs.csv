@@ -1,0 +1,23 @@
+group,parameter,value,unit,SI value,SI unit / note
+rating,plant rating,200.0,MVA,,"one aggregated converter, as proposal 6.2"
+rating,PCC voltage,34.5,kV ll rms,,collector bus
+filter,converter-side inductance,0.15,pu,2.3679271376891053,mH
+filter,converter-side resistance,0.005,pu,0.02975625,ohm
+filter,filter capacitance,0.05,pu,22.28592635887354,"uF per phase, star"
+filter,damping resistor in series with C,0.15,pu,0.8926875,ohm
+control,modulation and sampling delay,150.0,us,,first-order lag
+control,current limit,1.2,pu,,Q priority for GFL; vector scaling for GFM
+control,converter voltage limit,1.3,pu,,
+control,inner current loop bandwidth,300,Hz,,"PI on dq, decoupling, 400 Hz voltage feed-forward filter"
+GFL,PLL natural frequency,5 / 10 / 20,Hz,,damping 0.7
+GFL,active power PI,"kp 0.3, ki 15",pu,,frozen below 0.85 pu or in current limit
+GFL,voltage PI to reactive current,"kp 2.0, ki 15",pu,,same freeze
+GFL,P and |V| measurement filter,30.0,Hz,,first order
+GFM,P-f droop,0.01,pu,,1 % droop
+GFM,Q-V droop,0.05,pu,,plus integral 2.0 on |V|
+GFM,virtual impedance R + jX,0.1 + j0.3,pu,,dynamic (inductive) virtual admittance
+GFM,P and Q measurement filter,5.0,Hz,,first order
+grid,short-circuit ratio,"2, 3, 5, 10",,,Thevenin source: Z = 1/SCR pu on plant rating
+grid,X/R,"5, 10, 20",,,
+event,balanced dip,0.3 pu residual for 150 ms,,,applied at the source
+event,AI load pulse,20 ms ramp,,,see results/emt/pulses.csv for sizes

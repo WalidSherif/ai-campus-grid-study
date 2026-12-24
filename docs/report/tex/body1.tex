@@ -1,0 +1,261 @@
+\section{Introduction}
+\subsection{The project}
+The planning model represents the campus as a steady 300~MW load. The dynamic study also tests rapid changes in demand. This study connects a 300~MW campus to the grid together with 800~MW of new solar and wind, and asks whether a battery is worth adding. \Cref{fig:project} shows the arrangement recommended by the study.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\small,box/.style={draw=navy,fill=soft,rounded corners=1.5pt,align=center,minimum height=9mm,inner sep=4pt},bus/.style={line width=2.2pt,navy},w/.style={line width=.9pt}]
+\node[box,minimum width=60mm,minimum height=11mm] (g) at (0,3.1) {\textbf{\mbox{ACTIVSg2000} grid}\\2,000~buses, 500~kV to 115~kV};
+\draw[bus] (-6.2,1.2)--(-2.6,1.2) node[midway,above=2pt,black]{Wadsworth, 500~kV};
+\draw[bus] (2.4,1.2)--(6.6,1.2) node[midway,above=2pt,black]{Abilene, 230~kV};
+\draw[w] (-2.4,2.55)--(-2.4,1.95)--(-2.9,1.95)--(-2.9,1.2);\draw[w] (2.4,2.55)--(2.4,1.95)--(2.7,1.95)--(2.7,1.2);
+\node[box] (c) at (-4.4,-.6) {\textbf{AI campus, 300~MW}\\six 50~MW blocks, 2N at 13.8~kV};\draw[w,-{Latex}] (-4.4,1.2)--(c);
+\node[box] (p) at (2.2,-.6) {\textbf{Solar}\\500~MW};\node[box] (v) at (4.4,-.6) {\textbf{Wind}\\300~MW};
+\node[box,dashed,fill=white] (b) at (6.9,-.6) {\textbf{Battery}\\200~MW / 800~MWh\\studied, not built};
+\draw[w,-{Latex}] (p.north)--(2.2,.55)-|(2.9,1.15);\draw[w,-{Latex}] (v)--(4.4,1.15);\draw[w,dashed] (b.north)--(6.9,.6)-|(6.2,1.2);
+\node[align=left,anchor=west,text width=40mm] at (4.3,2.75) {\footnotesize Uprates at Abilene (115~kV line) and Thompsons (115/230~kV transformer)};
+\end{tikzpicture}
+\caption[Recommended arrangement]{Recommended arrangement (alternative F). The campus connects at a strong 500~kV bus; the solar and wind connect where the resource is assumed best. The dashed battery was studied and rejected on cost.}\label{fig:project}
+\end{figure}
+
+\subsection{Questions answered}
+\begin{enumerate}
+\item Where should the campus and the generation connect, and how much can those points carry?
+\item How does the economic ranking change when the cost of the new generation is included?
+\item Does the grid stay secure and stable with the project connected?
+\item Which converter control suits the site, grid-following or grid-forming?
+\item How should the campus electrical system be built?
+\end{enumerate}
+
+\subsection{Scope and limits}\label{sec:scope}
+The grid is synthetic. The results demonstrate the method and rank the alternatives on a benchmark. They do not show that a real project on the ERCOT system is feasible. Five limits matter most:
+\begin{itemize}
+\item \textbf{Dynamic data are typical values.} The MATPOWER file used here contains steady-state data. The dynamic study adds generic machine and converter models.
+\item \textbf{Zero-sequence data are typical ratios}, so unbalanced fault currents in the grid are indicative.
+\item \textbf{Operating profiles.} Three assumed days represent the year. A separate sensitivity replaces the new plant's output with estimates from five years of ERA5 reanalysis (\cref{sec:revision}).
+\item \textbf{Costs are screening values}, used to rank alternatives, not to set a budget. The solar and wind plants are taken as given and are not priced in the optimization.
+\item \textbf{The benchmark is a 60~Hz grid.} The United Arab Emirates entries in the matrix identify topics for a separate 50~Hz study.
+\end{itemize}
+
+\section{Grid Model and Method}
+\subsection{The grid}
+\mbox{ACTIVSg2000} \cite{birchfield} is published by Texas A\&M University and distributed with MATPOWER \cite{matpower}. The base case was solved with a Newton--Raphson power flow written for this study and compared with three other solutions (\cref{tab:base}).
+
+\begin{table}[!htbp]\small\caption[Base-case checks]{Base-case checks. For the solver comparison, pandapower uses the same reactive-limit bus types as the study engine. Its own limit logic differs from the published voltages by up to 0.0307~pu.}\label{tab:base}
+\begin{tabularx}{\linewidth}{@{}L{62mm}Y@{}}\toprule
+\textbf{Check} & \textbf{Result}\\\midrule
+Against the published MATPOWER solution & largest voltage difference 0.000066~pu\\
+Against pandapower \cite{pandapower} & largest difference 0.0000013~pu; losses 1,617.2~MW in both\\
+Against PowerFactory, all 2,000~buses & largest difference 0.000022~pu and 0.0002 degrees\\
+Intact grid (N-0) & no violation; voltages 0.977 to 1.040~pu; highest loading 92.7\,\%\\
+Single outages (N-1), 3,206 cases & 9 violations in 7 outages. 450 outages split the grid\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Study sequence}
+\Cref{tab:method} lists the stages. The Python stages share results files. Comparisons with vendor software use saved outputs. The appendix links study questions to the evidence.
+
+\begin{table}[!htbp]\small\caption[Study stages, methods and programs]{Study stages, methods and programs.}\label{tab:method}
+\begin{tabularx}{\linewidth}{@{}L{32mm}YL{45mm}@{}}\toprule
+\textbf{Stage} & \textbf{Method} & \textbf{Programs}\\\midrule
+Reference plan & Freeze the \BaseCount{} rating increases from the no-project DC expansion model & Python, HiGHS \cite{highs}\\
+Site selection & Transfer-factor screen of every 230 and 500~kV bus, then AC hosting capacity by bisection & Python\\
+Optimization & Security-constrained mixed-integer program with 24 three-hour blocks weighted to 8,760~hours & Python, HiGHS\\
+Steady-state check & AC at four snapshots, with 3,206 branch outages per snapshot in Python and samples in other tools & Python, PowerFactory, PSS/E\\
+Dynamic stability & Time-domain simulation and eigenvalues of the whole grid, before and after stabilizers and spread reserve & ANDES \cite{andes}\\
+AI load behaviour & Ride-through, and frequency response of the whole grid from 0.05 to 3~Hz & ANDES, Python\\
+Converter behaviour & Averaged and three-phase switching EMT models & Python, MATLAB, PSCAD\\
+Campus design & Load flow, faults, protection, arc flash, harmonics, redundancy & Python, ETAP, PowerFactory, PSS/E\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Rules used to judge the results}\label{sec:rules}
+\begin{itemize}
+\item \textbf{Limits.} Voltage 0.95--1.05~pu intact and 0.90--1.10~pu after an outage; loading at most 100\,\%. These are the project's screening values, not a utility's criteria.
+\item \textbf{Attribution.} Intact checks count new violations above 60~kV for voltage and on rated branches for loading. Outage checks compare the same element without the project. Material changes start at 0.005~pu or the loading equivalent of 30~MVA (3\,\% of a fixed 1,000~MW screen). Smaller new crossings are marginal.
+\item \textbf{Cost.} Wires are annualized over 40 years and storage over 15 years at 8\,\%. The model includes fuel, battery wear, curtailment and overload penalties. Across the site runs the largest reported solver gap is \$\PlanGap{} per year on the system objective. The initial common expansion has a separate 0.5\,\% gap target.
+\item \textbf{Voltage support.} Units scheduled below 2\,\% stay online for voltage control and small balancing injections. Thermal minima are relaxed (\cref{sec:ac}).
+\item \textbf{Capacitors follow the voltage.} Where light load pushes the voltage above 1.05~pu, capacitors are switched off, as an operator would do.
+\end{itemize}
+
+\subsection{What the outage screen measures}
+Each branch outage is solved on the island carrying the most demand with an available balancing generator. If the original angle reference disconnects, the solver checks a replacement against active and reactive limits. For example, opening transformer 2448 in the base case removes 1,236.1~MW of generation and isolates no demand. The solver still checks 1,999 buses. Islanding, non-convergence and limit violations are reported separately.
+
+At evening peak, Plan F has 6,473 outage violations. Of these, 3,733 were already present and 2,740 are new crossings below the materiality threshold. A single bus, Miles, accounts for 2,739 crossings across different outages. A zero count of material violations therefore gives limited information about absolute grid security.
+
+\textbf{Why use two models?} The DC model can search combinations of sites, upgrades and storage at relatively low computational cost. Its outage constraints use linear flow sensitivities and penalized overloads. The AC check restores voltage magnitudes, reactive limits and electrical losses at the four selected snapshots. It can expose problems the planning objective cannot see.
+
+\textbf{Scope of the outage list.} All 3,206 branches are considered individually for the final plans. This list does not cover concurrent outages, protection failures or all possible generation contingencies. The dynamic study separately tests the loss of a large generator and the project plant.
+
+\section{Site Selection}\label{sec:site}
+\result{Wadsworth 500~kV reaches the 2,000~MW search ceiling for the campus. Abilene 230~kV leads on the assumed renewable profiles. Paris 2 remains a candidate because of its greater network strength.}
+
+\Cref{tab:siting,fig:siting} compare the leading candidates. The site screen tests each injection or withdrawal separately at the published operating point, using selected contingencies and 10~MW resolution. A value at the ceiling is a lower bound for this screen.
+
+\begin{table}[H]\small\caption[Leading connection points]{Leading connection points. Fault level is intact. SCR uses the selected outage and a 300~MW load or 1,000~MW plant base, including the optional battery.}\label{tab:siting}
+\begin{tabularx}{\linewidth}{@{}lYrrrr@{}}\toprule
+\textbf{Use} & \textbf{Bus} & \textbf{kV} & \textbf{AC hosting, MW} & \textbf{Fault level, GVA} & \textbf{SCR}\\\midrule
+Campus & \textbf{Wadsworth (7095)} & 500 & $\geq$ 2,000 & 20.8 & 45\\
+ & La Grange (6075) & 500 & $\geq$ 2,000 & 21.4 & 55\\
+ & Brenham (6062) & 500 & 1,425 & 15.9 & 29\\\midrule
+Solar and wind & Paris 1 (2113) & 500 & 1,790 & 19.5 & 15.2\\
+ & Paris 2 (2021) & 500 & 1,820 & 17.5 & 6.0\\
+ & \textbf{Abilene 1 (3088)} & 230 & 0 & 5.3 & 4.5\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Why does Abilene score zero?} Losing the Granbury--Glen Rose line puts Mansfield--Glen Rose close to its rating. Adding just 10~MW at Abilene raises loading to 100.048\,\%. The later Plan F check has a different dispatch, a reinforced network and the campus load. On that basis Abilene yields 34~GWh per year more than Paris 2 and lowers the objective by \$0.46~million per year.
+
+\textbf{Site uncertainty.} Paris 2 has a higher screened SCR and avoids the Abilene line upgrade. Both designs include the Thompsons transformer. With identical hourly profiles and 2,259~GWh at each site, Paris 2 costs \$\PlanSiteGap~million less per year. Both runs close the reported solver gap. Regional weather changes the ranking again (\cref{sec:revision}).
+
+\fig{siting}{Hosting capacity of the candidate buses}{N-1 hosting capacity of the six best candidate buses, for (a) the campus load and (b) the solar and wind. The wide grey bar is the fast DC screen, cut off at 2,500~MW; the blue bar is the selected-outage AC check, which stops searching at 2,000~MW. The dashed line marks the project's size: 300~MW in (a), 800~MW in (b).}{fig:siting}
+
+\Cref{fig:joint} shows that there is room to grow. With the generation at Paris 1 (2113), the campus can grow to 900~MW and the generation to 1,200~MW together and still pass the N-1 check. At that combination, the next step in either direction overloads a line.
+
+\fig[.74\linewidth]{joint_region}{Joint growth of campus and generation}{How far the campus and the generation can grow together, with the campus at Wadsworth and the generation at Paris 1. The resource comparison uses Paris 2. Each point is a selected-outage screen for this site pair.}{fig:joint}
+
+\section{Alternatives and Cost}\label{sec:cost}
+\result{With 800~MW of renewables specified, the optimizer selects \textbf{no battery}. Plan F and the fixed no-battery design B coincide. Including the assumed renewable capital charge changes the economic comparison with campus-only Plan A.}
+
+\begin{table}[!htbp]\small\caption[Comparison of six configurations]{Annual objective increase relative to the grid without the project, in millions of dollars. Solar and wind capital is added separately below. D and E are interpretations of the solved cases.}\label{tab:alt}
+\begin{tabularx}{\linewidth}{@{}lL{50mm}rY@{}}\toprule
+ & \textbf{Configuration} & \textbf{\$M/yr} & \textbf{Evidence}\\\midrule
+A & Campus only & \GridObjective & Existing low voltage at Mabank\\
+B & Campus, solar and wind & \PlanObjective & Same solution as F\\
+C & B plus grid-following battery & \PlanBattery & 200~MW / 800~MWh\\
+D & Grid-forming battery & \PlanPremium & Estimate with a 3\,\% premium on the battery charge\\
+E & Additional reactive support & --- & Priced separately in the AC study\\
+\textbf{F} & \textbf{Optimize wires and battery} & \textbf{\PlanObjective} & \textbf{Two uprates, no battery}\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{How the objective is calculated.} All cases start with \BaseCount{} common rating increases costing \$\BaseCapital~million. The no-project case then adds the Seguin line (\$2.09~million). Plan A adds Seguin and the Thompsons 115/230~kV transformer (\$5.70~million). Plan F includes Thompsons and the Abilene 115~kV line (\$2.46~million). Each AC case inherits the ratings priced in its own dispatch.
+
+\begin{center}
+\small Annual change for F in millions of dollars, relative to the no-project case\\[3pt]
+$\underbrace{\PlanFuel}_{\text{fuel}} + \underbrace{\PlanWire}_{\text{wires}} + \underbrace{(\PlanPenalty)}_{\text{overload penalty}} \simeq \mathbf{\PlanObjective}$
+\end{center}
+
+The optimizer retains the full generator sensitivities. It charges \$2,000 per weighted MW-hour for each branch's worst excess per block, including intact flows. During the summer peak, outage 319 raises Boerne--Fredericksburg to 95.331~MW against a 95~MW planning cap. Both F and the reference carry \$\PlanRefCost{} per year in penalties. The penalty cancels in their comparison. A separate calculation checks the saved dispatch against all connected DC outages.
+
+\fig[.91\linewidth]{alternatives}{Annual objective by configuration}{Annual objective changes for the four separately optimized configurations. Negative values represent a reduction from the reference. The labels show the total including penalties.}{fig:alt}
+
+\begin{itemize}
+\item \textbf{Renewable economics.} Relative to A, F saves \$\PlantFuelSaving~million in fuel and reduces the objective by \$\Saving~million per year. At 8\,\% over 30 years the objective difference covers about \$\BreakEven{}/kW. The assumed \$\PlantKW{}/kW for both technologies gives \$\PlantCapital~million in capital, or \$\PlantYear~million annually. Adding it brings F to \$\AllIn~million per year against \$\GridObjective~million for A. The common price is illustrative \cite{nlr}. Maintenance, tax credits and external revenues are excluded.
+\item \textbf{Battery value.} C adds \$\PlanAddStorage~million per year with negligible modeled energy savings. F still selects zero storage when the battery price falls by 40\,\% or 60\,\%. The model excludes frequency-service revenue, black start and on-site resilience.
+\item \textbf{Sensitivity.} Ten scenarios test prices, financing, load and renewable output. Raising wire costs by 50\,\% drops the Thompsons uprate and gives \$1.49~million per year. The 150 and 450~MW campuses give $-\$20.63$ and $+\$23.47$~million before plant capital. Each change in financing or grid costs has a matching reference.
+\end{itemize}
+
+\clearpage
+\section{Steady-State Security}\label{sec:ac}
+\result{Plan F introduces \textbf{one new intact violation} at Sonora in the evening. It introduces no material outage violations across four snapshots. Local voltage support corrects the intact crossing. Residual grid-wide problems require separate assessment.}
+
+\subsection{Load flow and single outages}
+The AC model tests 3,206 branch outages per snapshot. \Cref{tab:ac} counts violations by monitored element and outage. A single outage can affect several buses. The final column applies only to incremental impact.
+
+\begin{table}[H]\small\setlength{\tabcolsep}{4pt}\caption[AC check of the plans]{AC screen before local voltage support. The three N-1 violation columns count material, pre-existing and marginal violations. Unsolved counts refer to outages.}\label{tab:ac}
+\begin{tabularx}{\linewidth}{@{}lYrrrrrl@{}}\toprule
+\textbf{Plan} & \textbf{Snapshot} & \textbf{New N-0} & \textbf{Material} & \textbf{Existing} & \textbf{Marginal} & \textbf{Unsolved} & \textbf{Screen}\\\midrule
+F & System peak & \ACFPeak\\
+F & Evening peak & \ACFEvening\\
+F & High renewables & \ACFHigh\\
+F & Lightest load & \ACFLight\\\midrule
+C & System peak & \ACCPeak\\
+C & Evening peak & \ACCEvening\\
+C & High renewables & \ACCHigh\\
+C & Lightest load & \ACCLight\\\midrule
+A & System peak & \ACAPeak\\
+A & Evening peak & \ACAEvening\\
+A & High renewables & \ACAHigh\\
+A & Lightest load & \ACALight\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Interpreting the counts.} The planning dispatch ignores voltage. At the published operating point there are only nine outage violations. The economic dispatch creates thousands at peak. All \SharedUnsolved{} unsolved Plan F outages also fail to solve in the reference. Each snapshot has 450 islanding outcomes. Five isolate demand. The voltage and loading tests apply to the main grid.
+
+\textbf{Evening remedy.} Sonora (3009) falls from 0.950114 to 0.949978~pu with F. A 5~Mvar source raises it to \SonoraFix~pu. Rechecking all 3,206 outages gives no new material violation and \SonoraMarginal{} marginal crossings. The source reaches its reactive limit. Its annual capital charge of \$\SonoraAnnual{} raises F to \$\PlanFixed~million before renewable capital.
+
+\textbf{Campus-only comparison.} At Mabank (5061), the no-project voltage is already 0.949954~pu. Plan A gives 0.949801~pu. A separate 5~Mvar option gives \MabankFix~pu and raises A to \$\GridFixed~million annually. This is an optional improvement to an existing low voltage.
+
+\textbf{Commitment sensitivity.} The economic screen relaxes thermal minima and allows idle units to regulate voltage. Disconnecting machines below 2\,\% of rating exposes twelve material low-voltage violations at peak, all under outages 814 and 815. Both light-load snapshots also fail. The next section tests corrective actions.
+
+\clearpage
+\subsection{What changes under revised assumptions?}\label{sec:revision}
+\result{The weather comparison favors Abilene in each of five years. The light-load AC cases can also meet the main-grid limits, but the tested remedy requires substantial investment across the network. These are separate experiments.}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{decision_checks}
+\caption[Weather and voltage sensitivities]{(a) Annual objective difference for the same 300~MW campus with no battery. Positive values favor Abilene. (b) Intact voltages before and after changing commitment and network support. Green shading marks 0.95--1.05~pu.}\label{fig:decision}
+\end{figure}
+
+\textbf{Site comparison.} Each city represents a grid point in the ERA5 weather archive \cite{era}. For 2020--2024, the study converts 100~m wind speed and horizontal irradiance to hourly output, then averages it into the original 24 blocks. Abilene leads by \$\WeatherLow{}--\$\WeatherHigh~million annually. Each solver gap is below \$24,000. The result reflects proxy power curves and regional weather. The averaging reduces Abilene's 2022 maximum from 800 to 461~MW, so it cannot establish peak deliverability.
+
+\textbf{Light-load remedy.} With idle units offline, the study restores the original minimum outputs of online thermal units and starts nine or ten more to reach at least 2,400~MW of headroom. Both grids receive \SupportQ~Mvar of reactive support at 16 buses and six further rating increases of 50\,\%. Four contingency-specific shunt actions include a split bank at Bay City. These cases test steady-state feasibility, excluding start times, ramp rates and commitment costs.
+
+\begin{table}[H]\small\caption[Corrected light-load AC cases]{Main-grid results after corrective actions. Each row covers 3,206 branch outages. The voltage ranges and maximum loading include all solved main islands.}\label{tab:revised}
+\begin{tabularx}{\linewidth}{@{}Ylrrr@{}}\toprule
+\textbf{Snapshot} & \textbf{Grid} & \textbf{Reserve, MW} & \textbf{Voltage, pu} & \textbf{Loading, \%}\\\midrule
+High renewables & Reference & \ResultsHighRef\\
+ & Plan F & \ResultsHighPlan\\
+Lightest load & Reference & \ResultsLightRef\\
+ & Plan F & \ResultsLightPlan\\\bottomrule
+\end{tabularx}\end{table}
+
+All \SupportOutages{} runs meet the absolute main-grid limits. Of \SupportIslands{} islanding outcomes, 20 isolate demand, up to \SupportLost~MW. The equipment costs \$\SupportCapital~million, or \$\SupportAnnual~million annually before switching and operating costs.
+
+\clearpage
+\subsection{Thermal margin and peak operating conditions}
+
+\textbf{Thin thermal margin.} Loss of Brenham--Caldwell puts 97.985~MVA on the 98~MVA Caldwell--Somerville line. A separate \$8.67~million rating increase to 147~MVA reduces the highest loading in the light-load cases from 99.984\,\% to 98.84\,\%. The 13 events above 95\,\% were rechecked. With impedance unchanged, other loadings can only stay equal or fall.
+
+
+
+\begin{table}[H]\small\caption[Targeted thermal sensitivity]{Loading after loss of Brenham--Caldwell at high renewable output. Each entry is the highest loading across all monitored branches during that outage.}\label{tab:headroom}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+\textbf{Case} & \textbf{98 MVA line} & \textbf{147 MVA line}\\\midrule
+Reference & 97.88\,\% & 84.92\,\%\\
+Plan F & 99.98\,\% & 84.70\,\%\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Why the peak matters.} At system peak, switching off idle units removes three Pearsall machines in the project case and one in the reference. The grids lose different sources of voltage control. Outages 814 and 815 account for eight and four material voltage violations respectively. The outages can affect multiple buses. The evening sensitivity has no material violations under the same attribution rule.
+
+\textbf{Peak support experiment.} Both grids use the light-load equipment and respect thermal minima. After outage 296, lowering Uvalde's target to 0.98~pu cuts reference loading from 101.22 to 99.29\,\%. After outage 891, disconnecting 62.5~Mvar at Fort Worth lowers the evening maximum for F from 1.10012 to 1.05647~pu.
+
+\begin{table}[H]\small\caption[Corrected peak AC cases]{Absolute main-grid checks at the two peaks. Each row covers 3,206 outages. Ratings and voltage ranges include all solved main islands.}\label{tab:peaks}
+\begin{tabularx}{\linewidth}{@{}Ylrrr@{}}\toprule
+\textbf{Snapshot} & \textbf{Grid} & \textbf{Reserve, MW} & \textbf{Voltage, pu} & \textbf{Loading, \%}\\\midrule
+System peak & Reference & \ResultsSystemRef\\
+ & Plan F & \ResultsSystemPlan\\
+Evening peak & Reference & \ResultsEveningRef\\
+ & Plan F & \ResultsEveningPlan\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Shared cost.} Adding \PeakMvar~Mvar at \PeakLocations{} sites and nine uprates costs \$\PeakCapital~million. The combined package has \CombinedQ~Mvar at \CombinedBuses{} sites and \CombinedRatings{} uprates. It costs \$\CombinedCapital~million, or \$\CombinedAnnual~million annually before fuel, starts and switching. This includes Sonora once. Across \CombinedOutages{} corrected cases, \CombinedIsolated{} isolate demand, up to \CombinedLost~MW.
+
+\textbf{Peak margin.} The evening reference reaches \PeakLargest\,\% on Lufkin--Willis after outage 1379. Rechecking all 104 peak events over 95\,\% shows that five rating increases costing \$\PeakOption~million limit peak loading to \PeakBound\,\%. With Caldwell--Somerville, the six options add \$\CombinedOption~million. The overall upper bound becomes \CombinedLimit\,\%.
+
+\clearpage
+\subsection{Fault levels at the connection points}
+\Cref{tab:fault} gives screening currents for alternative source assumptions. The no-project and project cases also differ in load.
+
+\begin{table}[!htbp]\small\caption[Fault current at the connection points]{Fault current at the two connection points, in kA at system peak, as the converters are added. Each converter is a source of 1.2 times its rating.}\label{tab:fault}
+\begin{tabularx}{\linewidth}{@{}L{32mm}Yrrrr@{}}\toprule
+\textbf{Bus} & \textbf{Converters} & \textbf{3-phase} & \textbf{Line-line} & \textbf{Line-ground} & \textbf{Double line-ground}\\\midrule
+Wadsworth, 500~kV & none, or all & 24.3 & 21.1 & 24.0 & 24.4\\\midrule
+Abilene, 230~kV & none & 14.9 & 12.9 & 14.7 & 15.1\\
+ & existing plants & 18.7 & 16.2 & 16.9 & 18.1\\
+ & and the project's & 21.1 & 18.3 & \textbf{24.2} & 23.5\\\bottomrule
+\end{tabularx}\end{table}
+
+The converters hardly change the fault level at Wadsworth. At Abilene the project raises the three-phase current by 13\,\%, on top of what existing wind and solar plants add. It raises the line-to-ground current by 43\,\%, under the assumed transformer grounding. Equipment selection would require verified grounding and sequence data. The fault levels in \cref{tab:siting} are lower because they leave out the loads and all converters, which is the cautious choice for the SCR.
+
+\section{Voltage Stability}
+\result{At system peak the last converged loading increments are about \textbf{5,220~MW} intact and \textbf{4,230~MW} with Point Comfort--Wadsworth out. These are numerical endpoints. The outage curve already crosses 0.90~pu by 3,250~MW of additional load.}
+
+The load at Wadsworth was raised in steps until the load flow stopped converging. \Cref{tab:pv} lists the margins and \cref{fig:pv} shows the curves.
+
+\begin{table}[!htbp]\small\caption[Voltage-stability margin at Wadsworth]{Voltage-stability margin at Wadsworth. The margin without the project is counted from zero load; with the project, from the 300~MW campus.}\label{tab:pv}
+\begin{tabularx}{\linewidth}{@{}YYrr@{}}\toprule
+\textbf{Case} & \textbf{Grid} & \textbf{Initial pu} & \textbf{Added MW}\\\midrule
+Without project, system peak & intact & 1.007 & 5,170\\
+\textbf{Plan F, system peak} & \textbf{intact} & 1.004 & \textbf{5,220}\\
+Without project, system peak & Point Comfort--Wadsworth out & 0.967 & 4,370\\
+\textbf{Plan F, system peak} & \textbf{Point Comfort--Wadsworth out} & 0.968 & \textbf{4,230}\\
+Plan F, high renewables & intact & 1.003 & $\geq$ 6,000\\
+Plan F, high renewables & Point Comfort--Wadsworth out & 0.966 & 4,300\\\bottomrule
+\end{tabularx}\end{table}
+
+\fig{pv_curves}{Voltage at Wadsworth as the load grows}{Voltage at Wadsworth as the load there grows, at (a) system peak and (b) high renewables with low load. Both intact curves in (b) reach the 6,000~MW search ceiling. Other curves end at the last converged load flow. Thermal and voltage limits can bind earlier. The dotted line marks the 300~MW campus.}{fig:pv}

@@ -1,0 +1,5 @@
+out,t_s,step_mw,load_mw,ups_margin_s
+generator switchgear section,20.000000,14.850000,14.850000,280.000000
+generator switchgear section,30.000000,14.850000,29.700000,270.000000
+generator switchgear section,40.000000,14.850000,44.550000,260.000000
+generator switchgear section,50.000000,5.450000,50.000000,250.000000

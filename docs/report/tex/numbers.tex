@@ -1,0 +1,157 @@
+\newcommand{\GFLmin}{2.5}
+\newcommand{\GFLmax}{3.2}
+\newcommand{\PSa}{2.70 / 2.85 / 2.85}
+\newcommand{\PSb}{2.80 / 2.95 / 3.00}
+\newcommand{\PSc}{3.10 / 3.15 / 3.20}
+\newcommand{\PSd}{1.1 / 1.1 / 1.2}
+\newcommand{\PSCADruns}{111}
+\newcommand{\PSCADdips}{The 32 cases in each program cover a dip to 0.3 pu and a single-phase fault, with an averaged and a switching bridge, GFL from SCR 3 to 10 and GFM from SCR 2 to 20. Both programs show eventual recovery in all 32 cases.  The voltage during the fault agrees within 0.003 pu in every case.}
+\newcommand{\PSCADindep}{PSCAD solves the electrical network with its own method and library parts, but its control block uses the same control method as the MATLAB model. The agreement therefore confirms the network solution and the time stepping, not the choice of control gains.}
+\newcommand{\Saving}{42.70}
+\newcommand{\SavingMWh}{18}
+\newcommand{\BreakEven}{600}
+\newcommand{\PlantKW}{1,100}
+\newcommand{\PlantCapital}{880}
+\newcommand{\PlantYear}{78.17}
+\newcommand{\AllIn}{79.56}
+\newcommand{\SwingMatched}{544}
+\newcommand{\SwingMatchedFix}{57}
+\newcommand{\ACAPeak}{0 & 0 & 6,764 & 0 & 1 & Pass}
+\newcommand{\ACAEvening}{0 & 0 & 3,721 & 3 & 2 & Pass}
+\newcommand{\ACAHigh}{0 & 0 & 27 & 0 & 0 & Pass}
+\newcommand{\ACALight}{0 & 0 & 11 & 0 & 0 & Pass}
+\newcommand{\ACCPeak}{0 & 0 & 6,610 & 0 & 1 & Pass}
+\newcommand{\ACCEvening}{1 & 0 & 3,733 & 2,740 & 2 & Fail}
+\newcommand{\ACCHigh}{0 & 0 & 22 & 0 & 0 & Pass}
+\newcommand{\ACCLight}{0 & 0 & 12 & 0 & 0 & Pass}
+\newcommand{\ACFPeak}{0 & 0 & 6,610 & 0 & 1 & Pass}
+\newcommand{\ACFEvening}{1 & 0 & 3,733 & 2,740 & 2 & Fail}
+\newcommand{\ACFHigh}{0 & 0 & 22 & 0 & 0 & Pass}
+\newcommand{\ACFLight}{0 & 0 & 12 & 0 & 0 & Pass}
+\newcommand{\BaseCount}{160}
+\newcommand{\BaseCapital}{875.35}
+\newcommand{\PlanBattery}{28.82}
+\newcommand{\PlanPremium}{29.64}
+\newcommand{\PlanAddStorage}{27.42}
+\newcommand{\PlanRefCost}{178,937}
+\newcommand{\PlanGap}{3,936}
+\newcommand{\PlanSiteGap}{0.148}
+\newcommand{\PlanObjective}{1.40}
+\newcommand{\GridObjective}{44.10}
+\newcommand{\PlanFuel}{0.887}
+\newcommand{\PlanWire}{0.509}
+\newcommand{\PlanDirect}{1.40}
+\newcommand{\PlanPenalty}{0.000}
+\newcommand{\PlantFuelSaving}{42.73}
+\newcommand{\MarginalCount}{2,740}
+\newcommand{\SharedUnsolved}{3}
+\newcommand{\ReplayHz}{0.578}
+\newcommand{\ReplayGain}{8.8}
+\newcommand{\ReplayBefore}{508}
+\newcommand{\ReplayAfter}{57}
+\newcommand{\ReplayFull}{518}
+\newcommand{\ReplayFullFix}{58}
+\newcommand{\ReplayGrid}{58.55}
+\newcommand{\ReplayPlan}{58.11}
+\newcommand{\ReplaySpread}{58.22}
+\newcommand{\ReplayRaised}{59.69}
+\newcommand{\ReplayRoom}{0.84}
+\newcommand{\ReplayExtra}{3.92}
+\newcommand{\ReplayFuel}{8,930}
+\newcommand{\ReplayPss}{173}
+\newcommand{\ReplayDamping}{1.08}
+\newcommand{\ReplayControl}{7.96}
+\newcommand{\ResultsSystemRef}{2,679 & 0.9042--1.0920 & 99.80}
+\newcommand{\ResultsSystemPlan}{3,068 & 0.9065--1.0925 & 99.77}
+\newcommand{\ResultsEveningRef}{3,014 & 0.9220--1.0925 & 99.99}
+\newcommand{\ResultsEveningPlan}{2,837 & 0.9201--1.0931 & 99.66}
+\newcommand{\ResultsHighRef}{2,840 & 0.9051--1.0941 & 98.84}
+\newcommand{\ResultsHighPlan}{2,793 & 0.9042--1.0915 & 99.98}
+\newcommand{\ResultsLightRef}{2,574 & 0.9196--1.0962 & 98.05}
+\newcommand{\ResultsLightPlan}{2,577 & 0.9239--1.0963 & 96.06}
+\newcommand{\SupportCapital}{310.07}
+\newcommand{\SupportAnnual}{26.83}
+\newcommand{\PeakCapital}{236.79}
+\newcommand{\CombinedCapital}{546.86}
+\newcommand{\CombinedAnnual}{47.02}
+\newcommand{\CombinedOutages}{25,648}
+\newcommand{\PeakMvar}{750}
+\newcommand{\PeakLocations}{18}
+\newcommand{\CombinedRatings}{15}
+\newcommand{\PeakLargest}{99.994}
+\newcommand{\PeakBound}{98.789}
+\newcommand{\PeakOption}{81.54}
+\newcommand{\CombinedOption}{90.21}
+\newcommand{\CombinedLimit}{98.84}
+\newcommand{\CombinedTotal}{637.07}
+\newcommand{\CombinedLost}{43.3}
+\newcommand{\CombinedIsolated}{40}
+\newcommand{\CombinedQ}{2,590}
+\newcommand{\CombinedBuses}{34}
+\newcommand{\SupportQ}{1,840}
+\newcommand{\SupportOutages}{12,824}
+\newcommand{\SupportIslands}{1,800}
+\newcommand{\SupportLost}{23.4}
+\newcommand{\MabankFix}{0.960467}
+\newcommand{\SonoraFix}{0.958074}
+\newcommand{\SonoraAnnual}{39,972}
+\newcommand{\SonoraMarginal}{0}
+\newcommand{\PlanFixed}{1.44}
+\newcommand{\PlanAllFixed}{79.60}
+\newcommand{\GridFixed}{44.14}
+\newcommand{\WeatherLow}{10.86}
+\newcommand{\WeatherHigh}{12.37}
+\newcommand{\NadirNow}{58.57}
+\newcommand{\NadirSpread}{59.37}
+\newcommand{\NadirRaised}{59.69}
+\newcommand{\NadirBoth}{59.86}
+\newcommand{\DampPeakNow}{1.0}
+\newcommand{\DampPeakPss}{7.8}
+\newcommand{\DampLightNow}{3.9}
+\newcommand{\DampLightPss}{7.4}
+\newcommand{\NadirNowGrid}{58.60}
+\newcommand{\NadirSpreadGrid}{59.38}
+\newcommand{\NadirRaisedGrid}{59.69}
+\newcommand{\NadirBothGrid}{59.86}
+\newcommand{\DampPeakNowGrid}{1.1}
+\newcommand{\DampPeakPssGrid}{8.0}
+\newcommand{\DampLightNowGrid}{4.0}
+\newcommand{\DampLightPssGrid}{7.3}
+\newcommand{\DampCoast}{2.6}
+\newcommand{\DampFive}{3.5}
+\newcommand{\DampThree}{3.8}
+\newcommand{\DampBoth}{7.7}
+\newcommand{\NCoast}{55}
+\newcommand{\NFive}{40}
+\newcommand{\NThree}{69}
+\newcommand{\NPss}{173}
+\newcommand{\RoomSpread}{1.5}
+\newcommand{\CostSpread}{2,100}
+\newcommand{\RoomRaised}{3.9}
+\newcommand{\CostRaised}{7,700}
+\newcommand{\RoomNow}{1.55}
+\newcommand{\RoomUnits}{8}
+\newcommand{\RespUnits}{131}
+\newcommand{\RoomHydro}{1.35}
+\newcommand{\SwingHz}{0.58}
+\newcommand{\SwingGain}{9.2}
+\newcommand{\SwingGainFix}{0.9}
+\newcommand{\SwingGainLight}{3.5}
+\newcommand{\SwingLo}{0.55}
+\newcommand{\SwingHi}{0.61}
+\newcommand{\SwingSine}{485}
+\newcommand{\SwingSineLin}{614}
+\newcommand{\SwingSquare}{631}
+\newcommand{\SwingSquareFix}{58}
+\newcommand{\SwingSlow}{38}
+\newcommand{\SwingSlowLin}{42}
+\newcommand{\TieFlow}{4,625}
+\newcommand{\SwingLimit}{22}
+\newcommand{\SwingLimitFix}{210}
+\newcommand{\RideF}{60.24}
+\newcommand{\RideV}{1.06}
+\newcommand{\AreaMW}{1,550}
+\newcommand{\AreaF}{60.47}
+\newcommand{\AreaV}{1.11}
+\newcommand{\AreaFPeak}{60.39}
+\newcommand{\AreaVPeak}{1.08}

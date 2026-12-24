@@ -1,0 +1,128 @@
+{
+  "original": {
+    "run": "original",
+    "status": "inconclusive",
+    "v_re_terminal": -0.0031049721978603,
+    "v_poi": 0.00664486541624,
+    "max_g": 5.755396159656813e-13,
+    "iq_re_initial_pu": -0.7797575615014759,
+    "poi_lower_bound_pu": 0.00974696951876845,
+    "reason": "Negative RE terminal voltage magnitude on the frozen-state branch"
+  },
+  "step_limits": {
+    "f_nadir": 0.001,
+    "f_peak": 0.001,
+    "f_final": 0.001,
+    "max_angle_deg": 0.2,
+    "v_campus_min": 0.005,
+    "v_re_fault_min": 0.005,
+    "v_re_min": 0.005,
+    "v_re_post_peak": 0.005,
+    "v_re_end": 0.005,
+    "v_system_min_end": 0.005,
+    "v_bess_terminal_min": 0.005,
+    "v_bess_terminal_peak": 0.005
+  },
+  "retry": {
+    "runs": [
+      "retry",
+      "retry_fine"
+    ],
+    "step_check": true,
+    "status": "pass",
+    "abs_diff": {
+      "f_nadir": 2.8935185127920704e-06,
+      "f_peak": 1.5107871078612334e-06,
+      "f_final": 1.1881988086770434e-06,
+      "max_angle_deg": 2.7474881889588687e-06,
+      "v_campus_min": 1.1243524422610562e-07,
+      "v_re_fault_min": 5.582631436934493e-05,
+      "v_re_min": 1.165353689103199e-07,
+      "v_re_post_peak": 0.0001574988851484882,
+      "v_re_end": 4.90958376175854e-08,
+      "v_system_min_end": 2.2025063772801445e-08,
+      "v_bess_terminal_min": 0.00021271038812317733,
+      "v_bess_terminal_peak": 5.3409169313844984e-05
+    }
+  },
+  "setpoint": {
+    "runs": [
+      "setpoint",
+      "setpoint_fine"
+    ],
+    "step_check": false,
+    "status": "inconclusive"
+  },
+  "setpoint_refined": {
+    "runs": [
+      "setpoint_refined",
+      "setpoint_refined_fine"
+    ],
+    "step_check": false,
+    "status": "inconclusive"
+  },
+  "coordinated": {
+    "runs": [
+      "coordinated",
+      "coordinated_fine"
+    ],
+    "step_check": true,
+    "status": "pass",
+    "abs_diff": {
+      "f_nadir": 6.676524343163237e-06,
+      "f_peak": 3.174667519090235e-06,
+      "f_final": 2.5805471892681453e-06,
+      "max_angle_deg": 0.0002482491915571927,
+      "v_campus_min": 5.2570798825257725e-08,
+      "v_re_fault_min": 2.230552862695495e-06,
+      "v_re_min": 2.1785157544584877e-07,
+      "v_re_post_peak": 0.00027389774628572283,
+      "v_re_end": 4.97478374050786e-08,
+      "v_system_min_end": 3.685173211032122e-08,
+      "v_bess_terminal_min": 0.0014851664541646239,
+      "v_bess_terminal_peak": 0.0016279521991242607
+    }
+  },
+  "inception": {
+    "original": {
+      "xf_pu": 0.0001,
+      "v_poi": 0.00664486541624,
+      "v_re_terminal": -0.0031049721978603,
+      "v_bess_terminal": 0.3632415927775945,
+      "v_existing_terminal": 0.0058878436343007,
+      "max_g": 5.755396159656813e-13,
+      "project_q_pu": -0.8035847676813571,
+      "bus_3092_q_pu": -0.009306005714275443
+    },
+    "retry_fine": {
+      "xf_pu": 0.005,
+      "v_poi": 0.2531555804152638,
+      "v_re_terminal": 0.2434085280375534,
+      "v_bess_terminal": 0.5221918589521642,
+      "v_existing_terminal": 0.2523985721878844,
+      "max_g": 3.0230395964281337e-10,
+      "project_q_pu": -0.8035847676813571,
+      "bus_3092_q_pu": -0.009306005714275443
+    },
+    "setpoint_refined_fine": {
+      "xf_pu": 0.0001,
+      "v_poi": 0.0066886515682697,
+      "v_re_terminal": 0.0091064861740766,
+      "v_bess_terminal": 0.3586258708970856,
+      "v_existing_terminal": -0.001269189952892,
+      "max_g": 6.252776074688883e-13,
+      "project_q_pu": 0.20311263117226888,
+      "bus_3092_q_pu": -0.09780810079294032
+    },
+    "coordinated_fine": {
+      "xf_pu": 0.0001,
+      "v_poi": 0.006692007974648,
+      "v_re_terminal": 0.0085632875616542,
+      "v_bess_terminal": 0.3582755608913375,
+      "v_existing_terminal": 0.0081662317340651,
+      "max_g": 4.911626660941694e-13,
+      "project_q_pu": 0.15719615212968105,
+      "bus_3092_q_pu": 0.018297751878952682
+    }
+  }
+}

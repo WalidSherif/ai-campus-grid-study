@@ -1,0 +1,28 @@
+name: Study verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install study dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify saved evidence and numerical models
+        run: python -m pytest tests -q
+      - name: Rebuild the evidence matrix and figures
+        run: python -m gridstudy.run_all --only report

@@ -1,0 +1,25 @@
+item,value,limit,status
+"Campus apparent power, MVA",315.7894736842105,,
+"Main transformers, all in service, % load",65.78947368421053,100.0,pass
+"Main transformers, paired, one out, % before losses",131.57894736842107,100.0,FAIL
+"Main transformers, cross-fed coordinated, one out, % before losses",87.71929824561404,100.0,pass
+"Block apparent power, MVA",52.631578947368425,,
+"34.5/13.8 kV transformer, both in, % load",43.85964912280702,100.0,pass
+"34.5/13.8 kV transformer, one out, % load",87.71929824561404,100.0,pass
+"34.5 kV feeder, one path out, % of derated ampacity",79.7806560416357,100.0,pass
+"IT load per block, MW",40.0,,
+"UPS losses per block, MW",1.6666666666666714,,
+"UPS input per block, MW",41.66666666666667,,
+"Cooling and auxiliaries per block, MW",8.333333333333329,,
+"Cooling motor electrical input per block, MW",8.0,,
+"Cooling motor shaft output per block, MW",7.6,,
+"Remaining auxiliaries per block, MW",0.3333333333333286,,
+"LV critical transformers per block, N",19.0,,
+"LV critical transformers, 4-to-make-3",28.0,,
+"LV critical transformers, 2N",38.0,,
+"LV mechanical transformers, N+1",2.0,,
+"UPS modules per block, N",32.0,,
+"UPS modules per block, 2N",64.0,,
+"UPS battery energy per block, MWh",3.4722222222222228,,
+"Standby generators per block, N",19.0,,
+"Standby generators per block, N+2",21.0,,

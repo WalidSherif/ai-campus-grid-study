@@ -1,0 +1,26 @@
+load_mw,re_mw,secure,reason
+0,0,True,secure
+0,400,True,secure
+0,800,True,secure
+0,1200,True,secure
+0,1600,True,secure
+300,0,True,secure
+300,400,True,secure
+300,800,True,secure
+300,1200,True,secure
+300,1600,True,secure
+600,0,True,secure
+600,400,True,secure
+600,800,True,secure
+600,1200,True,secure
+600,1600,False,thermal 102.583 on 3047 for outage 3006
+900,0,True,secure
+900,400,True,secure
+900,800,True,secure
+900,1200,True,secure
+900,1600,False,thermal 105.264 on 3047 for outage 3006
+1200,0,True,secure
+1200,400,True,secure
+1200,800,True,secure
+1200,1200,False,thermal 100.658 on 3047 for outage 3006
+1200,1600,False,low V 0.898 on 274 for outage 113

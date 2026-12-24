@@ -1,0 +1,66 @@
+{
+  "statcom_mvar": 750,
+  "locations": 18,
+  "statcom_usd": 67500000.0,
+  "grid_usd": 169290545.72261074,
+  "capital_usd": 236790545.72261074,
+  "annual_usd": 20192584.25846124,
+  "uprates": [
+    {
+      "branch": 577,
+      "label": "Line 4099 ODEM 0 - 4037 SINTON 0 (115/115 kV, 149 MVA)",
+      "capex_usd": 7197451.923076923
+    },
+    {
+      "branch": 579,
+      "label": "Line 4038 BEEVILLE 0 - 4125 PETTUS 0 (115/115 kV, 98 MVA)",
+      "capex_usd": 9502671.153846154
+    },
+    {
+      "branch": 742,
+      "label": "Line 6264 KENEDY 1 - 4125 PETTUS 0 (115/115 kV, 98 MVA)",
+      "capex_usd": 8001125.0
+    },
+    {
+      "branch": 1311,
+      "label": "Line 5217 NORTH RICHLAND HILLS 2 0 - 5310 FORT WORTH 4 0 (161/161 kV, 187 MVA)",
+      "capex_usd": 1779123.1818181819
+    },
+    {
+      "branch": 1312,
+      "label": "Line 5217 NORTH RICHLAND HILLS 2 0 - 5310 FORT WORTH 4 0 (161/161 kV, 187 MVA)",
+      "capex_usd": 1779123.1818181819
+    },
+    {
+      "branch": 1591,
+      "label": "Line 6001 CONVERSE 0 - 6312 SAN ANTONIO 8 0 (115/115 kV, 221 MVA)",
+      "capex_usd": 3521919.230769231
+    },
+    {
+      "branch": 1906,
+      "label": "Line 6137 AUSTIN 35 0 - 6217 AUSTIN 36 0 (115/115 kV, 98 MVA)",
+      "capex_usd": 1938988.4615384613
+    },
+    {
+      "branch": 2089,
+      "label": "Line 6239 ELMENDORF 0 - 7414 VICTORIA 1 0 (500/500 kV, 2000 MVA)",
+      "capex_usd": 126666666.66666667
+    },
+    {
+      "branch": 3032,
+      "label": "Line 8017 FRANKSTON 0 - 8040 MURCHISON 0 (115/115 kV, 98 MVA)",
+      "capex_usd": 8903476.923076922
+    }
+  ],
+  "combined_statcom_mvar": 2590,
+  "combined_locations": 34,
+  "combined_uprates": 15,
+  "combined_capital_usd": 546863248.95338,
+  "combined_annual_usd": 47017911.45275197,
+  "scope": [
+    "Peak additions are common to the no-project and F grids. The combined cost includes the light-load package once.",
+    "The Sonora device is included here. Do not add the standalone Sonora sensitivity again.",
+    "Peak-only devices are unavailable in the two light-load simulations. Additional line ratings at unchanged impedance cannot worsen those thermal margins.",
+    "Installed capital and annual capital recovery only. Reserve, starts, switching and revised fuel costs are outside this screen."
+  ]
+}

@@ -1,0 +1,64 @@
+\pagenumbering{roman}
+\begin{titlepage}
+\raggedright
+{\small\sffamily\bfseries\color{blue1} POWER SYSTEMS\quad / \quad INTERCONNECTION STUDY\hfill DECEMBER 2026\par}
+\vspace{2mm}{\color{navy}\rule{\linewidth}{1.1pt}}\par
+\vspace{11mm}
+{\fontsize{29}{33}\selectfont\bfseries\color{navy} Connecting a 300~MW AI campus\\[2pt] and 800 MW of solar and wind\par}
+\vspace{3mm}
+{\Large\color{mute} A planning study on the 2,000-bus synthetic Texas grid\par}
+\vspace{10mm}
+{\large\bfseries \ReportAuthor\par}
+\vfill
+{\small\sffamily\bfseries\color{blue1} KEY FINDING \quad / \quad AI LOAD VARIABILITY\par}
+{\Large\bfseries\color{navy} A \ReplayHz~Hz load swing excites a grid oscillation\par}
+\smallskip
+\includegraphics[width=\linewidth]{dispatch_swings}\par
+{\small In the simulation, campus demand alternates between 150 and 300~MW. Near resonance, each megawatt of sinusoidal demand variation produces \textbf{\ReplayGain~MW} of variation on the lines into the coastal area. For the square wave at right, stabilizers on \ReplayPss{} units reduce the sampled tie-line amplitude from \textbf{\ReplayBefore{} to \ReplayAfter~MW} over the same two cycles before 40~s.\par}
+\vfill
+{\color{navy}\rule{\linewidth}{.65pt}}\par
+{\small\color{mute} Synthetic benchmark \enspace / \enspace ACTIVSg2000 \hfill Transmission planning and campus design\par}
+{\small\color{mute} These results describe a modeled scenario. They establish neither ERCOT feasibility nor equipment ratings for construction.\par}
+\end{titlepage}
+\pagenumbering{roman}\setcounter{page}{2}
+\section*{Executive Summary}\addcontentsline{toc}{section}{Executive Summary}
+
+\result{With 500~MW of solar and 300~MW of wind specified, carry \textbf{Plan F} forward. Connect the 300~MW campus at \textbf{Wadsworth 500~kV} and generation at \textbf{Abilene 230~kV}. Uprate the Abilene line and Thompsons transformer. The model selects no battery. Add 5~Mvar at Sonora for evening voltage control.}
+
+\textbf{Who pays for the plants?} With renewables supplied, Plan F adds \$\PlanObjective~million per year in fuel and wires. Including plant capital at \$\PlantKW{}/kW and a 5~Mvar device at Sonora raises this to \textbf{\$\PlanAllFixed~million}, versus \textbf{\$\GridObjective~million} for the campus alone. These figures exclude shared network measures. Under these assumptions, buying grid power costs less.
+
+\begin{table}[H]\small\caption[Principal results and limitations]{What Plan F changes relative to the synthetic grid.}\label{tab:key}
+\begin{tabularx}{\linewidth}{@{}L{33mm}YL{46mm}@{}}\toprule
+\textbf{Question} & \textbf{Evidence} & \textbf{Interpretation}\\\midrule
+Grid security & One new low voltage in four snapshots. Sonora rises from 0.949978 to \SonoraFix~pu with support. & Before correction, \MarginalCount{} marginal crossings and \SharedUnsolved{} shared non-convergences.\\
+Shared support & Main-grid limits met in \CombinedOutages{} corrected outage cases. Maximum loading is \PeakLargest\,\%. \CombinedIsolated{} cases isolate demand. & \$\CombinedCapital~million in shared equipment. Cost allocation is open.\\
+Inverter control & The fixed benchmark completes 35 of 36 original runs. A modified controller case completes the stalled event. & Battery terminal peak 1.50~pu and current at least 4.42~pu.\\
+Peak unit trip & The revised dispatch gives \ReplayGrid~Hz without the project and \ReplayPlan~Hz with it. Spreading reserve gives \ReplaySpread~Hz. & Increasing reserve gives \ReplayRaised~Hz against a 59.3~Hz screen.\\
+AI load swings & At \ReplayHz~Hz the tie-line response is \ReplayGain{} times the input. Stabilizers raise peak-case damping from \ReplayDamping{} to \ReplayControl\,\%. & Check actual load spectra and controls.\\
+Converter stability & The site short-circuit ratio of 4.52 exceeds the largest grid-following threshold of \GFLmax. & Test the actual plant and its current limiter.\\
+Campus design & A main outage loads one transformer to 145.1\,\%. Revised feeds and transfers reduce this to 94.4\,\%. & Requires coordinated switching with all ties open.\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{What could change the decision?} Five years of regional weather favor Abilene. With the same generation profile at both sites, Paris 2 costs \$\PlanSiteGap~million less per year. Confirm site production before choosing. Verify the corrective switching and reserve changes together. The frequency test and shared equipment study use separate dispatches.
+
+\textbf{Verification.} A separate calculation checks line flows and charges for all 31 schedules. The original PowerFactory benchmark covers 240 sampled outages. Matching the generator equations in ANDES reproduces the two vendors' nine-bus stability ranges. The revised dispatch and campus topology use Python simulations. Utility cases and validated equipment models are still required.
+
+\ifdefined\BriefOnly\else
+\clearpage
+{\setlength{\parskip}{0pt}\setstretch{.97}\tableofcontents
+\clearpage
+{\fontsize{9.5}{11.3}\selectfont\listoffigures
+\listoftables}}
+\subsection*{Abbreviations}
+{\footnotesize\renewcommand{\arraystretch}{1.07}\begin{tabularx}{\linewidth}{@{}lY@{\hspace{6mm}}lY@{}}
+AC, DC & alternating, direct current & N-0, N-1 & intact grid; one element out of service\\
+EMT & electromagnetic transient simulation & PCC & point of common coupling\\
+GFL & grid-following converter control & PLL & phase-locked loop\\
+GFM & grid-forming converter control & POI & point of interconnection\\
+MILP & mixed-integer linear program & pu & per unit\\
+RMS & phasor-based dynamic simulation & TDD & total demand distortion (current)\\
+SCR & short-circuit ratio & UPS & uninterruptible power supply\\
+X/R & ratio of reactance to resistance & 2N & two complete, independent supplies
+\end{tabularx}}
+\clearpage\pagenumbering{arabic}
+\fi

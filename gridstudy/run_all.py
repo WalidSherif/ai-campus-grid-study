@@ -1,0 +1,87 @@
+"""Run the Python workflow from the repository, using the archived vendor exports.
+
+    python -m gridstudy.run_all            # everything
+    python -m gridstudy.run_all --from validate
+    python -m gridstudy.run_all --only campus,emt
+
+Vendor simulations are separate. See docs/crosscheck/README.md.
+"""
+from __future__ import annotations
+import argparse, subprocess, sys, time
+
+STAGES = [
+    ("base", "gridstudy.stage_base", "AC base case, reconciliation, N-1 of the existing grid"),
+    ("baseline_plan", "gridstudy.stage_baseline_plan", "reference expansion plan without the project"),
+    ("siting", "gridstudy.stage_siting", "POI screen, hosting capacity, short-circuit strength"),
+    ("optimize", "gridstudy.stage_optimize", "security-constrained DC MILP, alternatives A-F, sensitivities"),
+    ("flow_audit", "gridstudy.flow_audit", "reprice archived schedules from nodal flows and all connected DC outages"),
+    ("site_check", "gridstudy.site_check", "the two renewable sites compared with the same sun and wind"),
+    ("weather", "gridstudy.weather", "five years of ERA5 weather at both candidate sites"),
+    ("validate", "gridstudy.validate", "AC N-0 / N-1 revalidation of the chosen plans"),
+    ("voltage_support", "gridstudy.voltage_support", "offline units and a reserve and voltage support alternative"),
+    ("thermal_margin", "gridstudy.thermal_margin", "Caldwell–Somerville rating sensitivity after voltage support"),
+    ("campus_voltage", "gridstudy.campus_voltage", "evening support at Sonora for F/C and optional Mabank support for A"),
+    ("peak_support", "gridstudy.peak_support", "absolute AC limits and support cost in the peak hours"),
+    ("peak_margin", "gridstudy.peak_margin", "test optional rating increases for near-limit peak flows"),
+    ("fault_share", "gridstudy.pf_plan share", "fault current at the connection points, with and without the project"),
+    ("dispatch_check", "gridstudy.dispatch_check", "peak trip and oscillation replay on the costed dispatch"),
+    ("dynamics", "gridstudy.stage_dynamics", "fixed-dispatch ANDES benchmark, GFL versus GFM"),
+    ("dynamics_long", "gridstudy.stage_dynamics --long", "60 s runs of the trips whose frequency is still falling at 15 s"),
+    ("stability", "gridstudy.stage_stability", "eigenvalues and PV-curve voltage margin of plan F"),
+    ("stabilize", "gridstudy.stabilize", "stabilizers and spread reserve: damping and lowest frequency before and after"),
+    ("ai_load", "gridstudy.ai_load", "data center ride-through and AI power swings on the full grid"),
+    ("emt", "gridstudy.stage_emt", "averaged EMT, SCR 2/3/5/10, X/R sweep"),
+    ("campus", "gridstudy.campus", "campus load flow, faults, coordination, arc flash, harmonics, redundancy"),
+    ("standby", "gridstudy.standby", "three independent campus supply trains under combined failures"),
+    ("packages", "gridstudy.packages", "PSCAD and ETAP input sheets and target values"),
+    ("etap_raw", "gridstudy.etap_raw", "ETAP campus import in PSS/E v30 RAW format"),
+    ("etap_check", "gridstudy.etap_check", "ETAP load flow, faults and arc flash (saved exports) against Python"),
+    ("harm_check", "gridstudy.harm_check", "PowerFactory harmonics (saved results) against Python"),
+    ("report", "gridstudy.report", "figures, tables and the traceability matrix"),
+    ("portfolio", "gridstudy.portfolio", "the PDF report, from docs/report/tex"),
+]
+
+# Keep the standalone exporters accessible without rebuilding the figures twice
+# or requiring a vendor workbook for the default workflow.
+OPTIONAL = [
+    ("fault_benchmark", "gridstudy.fault_benchmark", "nine-bus fault with matched machine models"),
+    ("rms_recovery", "gridstudy.rms_recovery", "high-renewable grid-forming fault and numerical checks"),
+    ("figures", "gridstudy.figures", "report figures only"),
+    ("etap_model", "gridstudy.etap_model", "legacy workbook experiment, requires an ETAP template"),
+]
+
+
+def main(argv=None):
+    names = [s[0] for s in STAGES]
+    available = {name: (mod, what) for name, mod, what in STAGES + OPTIONAL}
+    ap = argparse.ArgumentParser(description=__doc__)
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--from", dest="start", choices=names, help="first default stage to run")
+    group.add_argument("--only", help="comma-separated stages in execution order")
+    group.add_argument("--list", action="store_true", help="show stages without running them")
+    a = ap.parse_args(argv)
+    if a.list:
+        for name, (_, what) in available.items():
+            print(f"{name:18} {what}" + (" (optional)" if name not in names else ""))
+        return
+    todo = names
+    if a.only is not None:
+        todo = [n.strip() for n in a.only.split(",")]
+        for name in todo:
+            if name not in available:
+                ap.error(f"unknown stage {name!r}. Use --list to see available stages.")
+    elif a.start:
+        todo = names[names.index(a.start):]
+    for name in todo:
+        mod, what = available[name]
+        print(f"\n=== {name}: {what}", flush=True)
+        t0 = time.time()
+        # each stage in its own interpreter: the ANDES and process-pool stages need a fresh __main__ guard
+        r = subprocess.run([sys.executable, "-m", *mod.split()])
+        if r.returncode:
+            sys.exit(f"stage {name} failed (exit {r.returncode})")
+        print(f"=== {name} done in {time.time() - t0:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,93 @@
+{
+ "case": "case_ACTIVSg2000",
+ "file": "case_ACTIVSg2000.m",
+ "sha256": "8d00618de8fd10bf35a599f59d2deebfecd0d86e28fcff73219ad7c4ebab860b",
+ "buses": 2000,
+ "branches": 3206,
+ "generators": 544,
+ "load_mw": 67109.21,
+ "losses_mw": 1617.0644378219868,
+ "v_min": 0.9768314113285581,
+ "v_max": 1.0400000000000003,
+ "max_loading_pct": 92.72934087354417,
+ "max_dv_vs_published": 6.64900074140995e-05,
+ "pandapower": {
+  "pandapower_limit_logic_dv_vs_published": 0.030651871217930005,
+  "max_dv_pu": 1.3327430132825668e-06,
+  "max_dp_mw": 0.000565062962778029,
+  "max_dq_mvar": 0.02194145546089743,
+  "branches_outside_tolerance": 0,
+  "losses_pandapower_mw": 1617.1986209676093,
+  "losses_here_mw": 1617.1984204398009,
+  "passed": true
+ },
+ "n0_violations": 0,
+ "n1_status": {
+  "ok": 2756,
+  "islanded": 450
+ },
+ "n1_violations": 9,
+ "top_loading": [
+  [
+   "Transformer 3056 WINGATE 3 - 3053 WINGATE 0 (13.8/230 kV, 200 MVA)",
+   92.72934087354417
+  ],
+  [
+   "Transformer 5343 LEWISVILLE 1 2 - 5341 LEWISVILLE 1 0 (13.8/161 kV, 240 MVA)",
+   90.03292230855054
+  ],
+  [
+   "Transformer 4142 SARITA 1 2 - 4140 SARITA 1 0 (13.8/230 kV, 168 MVA)",
+   85.49197698123889
+  ],
+  [
+   "Transformer 7099 WADSWORTH 4 - 7095 WADSWORTH 0 (13.8/500 kV, 1600 MVA)",
+   85.16247686349887
+  ],
+  [
+   "Transformer 3057 WINGATE 4 - 3053 WINGATE 0 (13.8/230 kV, 220 MVA)",
+   84.20671342454037
+  ],
+  [
+   "Transformer 5262 GLEN ROSE 1 2 - 5260 GLEN ROSE 1 0 (13.8/500 kV, 1450 MVA)",
+   83.61326698678687
+  ],
+  [
+   "Transformer 7078 BAYTOWN 2 2 - 7077 BAYTOWN 2 1 (115/230 kV, 220 MVA)",
+   83.02071567891174
+  ],
+  [
+   "Transformer 6083 MARBLE FALLS 1 2 - 6081 MARBLE FALLS 1 0 (13.8/115 kV, 80 MVA)",
+   82.6491281813912
+  ],
+  [
+   "Transformer 6294 CEDAR CREEK 1 2 - 6293 CEDAR CREEK 1 1 (115/230 kV, 218 MVA)",
+   82.37617414595388
+  ],
+  [
+   "Transformer 7188 HOUSTON 4 2 - 7187 HOUSTON 4 1 (115/230 kV, 600 MVA)",
+   82.23075537177142
+  ],
+  [
+   "Transformer 7188 HOUSTON 4 2 - 7187 HOUSTON 4 1 (115/230 kV, 600 MVA)",
+   82.23075537177142
+  ],
+  [
+   "Transformer 7188 HOUSTON 4 2 - 7187 HOUSTON 4 1 (115/230 kV, 600 MVA)",
+   82.22949126459326
+  ],
+  [
+   "Transformer 7188 HOUSTON 4 2 - 7187 HOUSTON 4 1 (115/230 kV, 600 MVA)",
+   82.22949126459326
+  ],
+  [
+   "Transformer 1052 MONAHANS 1 5 - 1047 MONAHANS 1 0 (18/115 kV, 110 MVA)",
+   82.16657821283522
+  ],
+  [
+   "Transformer 6077 LA GRANGE 2 - 6076 LA GRANGE 1 (115/230 kV, 185 MVA)",
+   81.55481423252444
+  ]
+ ],
+ "python": "3.14.8"
+}

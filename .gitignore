@@ -1,0 +1,33 @@
+data/raw/*
+!data/raw/README.md
+__pycache__/
+.pytest_cache/
+*.pyc
+*.gf42/
+.venv/
+.ruff_cache/
+desktop.ini
+DesktopFolder-*.ico
+tmp/
+dist/
+docs/report/tex/report.pdf
+docs/report/tex/brief.pdf
+# Historical design notes predate the implemented model and refer to a private proposal.
+docs/superpowers/
+docs/report/tex/*.aux
+docs/report/tex/*.log
+docs/report/tex/*.out
+docs/report/tex/*.toc
+docs/report/tex/*.lof
+docs/report/tex/*.lot
+# Local session logs, vendor metadata and obsolete dashboard snapshots.
+results/**/*.log
+results/dash/
+results/etap/RawDataImport_Log.*
+results/etap/format_dump.txt
+results/etap/*/I*StudyCase.csv
+results/psse/psse_log.txt
+results/psse/*.outx
+results/psse/*.sav
+results/etap/*.xls
+results/etap/*.xlsx

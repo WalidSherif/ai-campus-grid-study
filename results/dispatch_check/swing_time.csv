@@ -1,0 +1,3 @@
+block,stabilizers,hz,shape,swing_mw,finished,t_end,amp_mhz,at,tie_amp_mw,tie_mw,v_pp_pct,seconds
+system peak,none,0.578,square,150.0,True,40.0,90.12791279757693,1073 ODESSA 1 2,517.6260906652183,4915.532911820559,2.029006715174886,307
+system peak,200 MVA and above,0.578,square,150.0,True,40.0,6.6878361741160575,7063 POINT COMFORT 2 5,57.82984329097053,4915.532911820559,0.31344123852505845,503

@@ -1,0 +1,136 @@
+layout,main_out,path_mw,bus,v_pu,status,study
+paired,none,25.0,34.5 kV section,1.02,pass,loadflow
+paired,none,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+paired,none,25.0,13.8 kV,1.03177456958802,pass,loadflow
+paired,none,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+paired,none,25.0,480 V,1.0371989882880146,pass,loadflow
+paired,A1,25.0,34.5 kV section,1.02,pass,loadflow
+paired,A1,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+paired,A1,25.0,13.8 kV,1.03177456958802,pass,loadflow
+paired,A1,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+paired,A1,25.0,480 V,1.0371989882880146,pass,loadflow
+paired,A1,50.0,34.5 kV section,1.02,pass,loadflow
+paired,A1,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+paired,A1,50.0,13.8 kV,1.016681885786729,pass,loadflow
+paired,A1,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+paired,A1,50.0,480 V,1.0213896138318517,pass,loadflow
+paired,A2,25.0,34.5 kV section,1.02,pass,loadflow
+paired,A2,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+paired,A2,25.0,13.8 kV,1.03177456958802,pass,loadflow
+paired,A2,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+paired,A2,25.0,480 V,1.0371989882880146,pass,loadflow
+paired,A2,50.0,34.5 kV section,1.02,pass,loadflow
+paired,A2,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+paired,A2,50.0,13.8 kV,1.016681885786729,pass,loadflow
+paired,A2,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+paired,A2,50.0,480 V,1.0213896138318517,pass,loadflow
+paired,B1,25.0,34.5 kV section,1.02,pass,loadflow
+paired,B1,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+paired,B1,25.0,13.8 kV,1.03177456958802,pass,loadflow
+paired,B1,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+paired,B1,25.0,480 V,1.0371989882880146,pass,loadflow
+paired,B1,50.0,34.5 kV section,1.02,pass,loadflow
+paired,B1,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+paired,B1,50.0,13.8 kV,1.016681885786729,pass,loadflow
+paired,B1,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+paired,B1,50.0,480 V,1.0213896138318517,pass,loadflow
+paired,B2,25.0,34.5 kV section,1.02,pass,loadflow
+paired,B2,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+paired,B2,25.0,13.8 kV,1.03177456958802,pass,loadflow
+paired,B2,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+paired,B2,25.0,480 V,1.0371989882880146,pass,loadflow
+paired,B2,50.0,34.5 kV section,1.02,pass,loadflow
+paired,B2,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+paired,B2,50.0,13.8 kV,1.016681885786729,pass,loadflow
+paired,B2,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+paired,B2,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, local transfer only",none,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",none,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, local transfer only",none,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, local transfer only",none,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, local transfer only",none,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, local transfer only",A1,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",A1,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, local transfer only",A1,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, local transfer only",A1,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, local transfer only",A1,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, local transfer only",A1,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",A1,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, local transfer only",A1,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, local transfer only",A1,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, local transfer only",A1,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, local transfer only",A2,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",A2,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, local transfer only",A2,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, local transfer only",A2,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, local transfer only",A2,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, local transfer only",A2,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",A2,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, local transfer only",A2,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, local transfer only",A2,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, local transfer only",A2,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, local transfer only",B1,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",B1,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, local transfer only",B1,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, local transfer only",B1,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, local transfer only",B1,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, local transfer only",B1,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",B1,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, local transfer only",B1,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, local transfer only",B1,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, local transfer only",B1,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, local transfer only",B2,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",B2,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, local transfer only",B2,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, local transfer only",B2,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, local transfer only",B2,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, local transfer only",B2,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, local transfer only",B2,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, local transfer only",B2,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, local transfer only",B2,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, local transfer only",B2,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, coordinated",none,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",none,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, coordinated",none,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, coordinated",none,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, coordinated",none,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, coordinated",A1,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",A1,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, coordinated",A1,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, coordinated",A1,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, coordinated",A1,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, coordinated",A1,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",A1,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, coordinated",A1,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, coordinated",A1,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, coordinated",A1,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, coordinated",A2,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",A2,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, coordinated",A2,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, coordinated",A2,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, coordinated",A2,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, coordinated",A2,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",A2,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, coordinated",A2,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, coordinated",A2,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, coordinated",A2,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, coordinated",B1,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",B1,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, coordinated",B1,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, coordinated",B1,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, coordinated",B1,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, coordinated",B1,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",B1,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, coordinated",B1,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, coordinated",B1,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, coordinated",B1,50.0,480 V,1.0213896138318517,pass,loadflow
+"cross-fed, coordinated",B2,25.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",B2,25.0,34.5 kV switchgear,1.0188257405550571,pass,loadflow
+"cross-fed, coordinated",B2,25.0,13.8 kV,1.03177456958802,pass,loadflow
+"cross-fed, coordinated",B2,25.0,13.8 kV LV feeder,1.0311481971187602,pass,loadflow
+"cross-fed, coordinated",B2,25.0,480 V,1.0371989882880146,pass,loadflow
+"cross-fed, coordinated",B2,50.0,34.5 kV section,1.02,pass,loadflow
+"cross-fed, coordinated",B2,50.0,34.5 kV switchgear,1.0175466924294656,pass,loadflow
+"cross-fed, coordinated",B2,50.0,13.8 kV,1.016681885786729,pass,loadflow
+"cross-fed, coordinated",B2,50.0,13.8 kV LV feeder,1.016045378455884,pass,loadflow
+"cross-fed, coordinated",B2,50.0,480 V,1.0213896138318517,pass,loadflow

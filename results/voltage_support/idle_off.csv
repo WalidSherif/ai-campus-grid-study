@@ -1,0 +1,3 @@
+block,converged_ref,converged,caps_off_ref,caps_off,load_mw,losses_mw,vmin,vmax,max_loading,n0_new,n1_violations,n1_project,n1_preexisting,n1_marginal,n1_unresolved,n1_islanding,n1_unresolved_preexisting,n1_unresolved_project,status
+"high renewables, low load",True,True,143,143,36203.42735,688.9630641313797,0.8791506313939191,1.0715353149696565,85.06161462689623,4,45179,213,44871,95,6,447,5,1,FAIL
+lightest load,True,True,142,142,28401.9816875,570.3060446606187,0.9098918768188888,1.0917730407584987,84.9327241089566,0,182,3,179,0,5,449,5,0,FAIL

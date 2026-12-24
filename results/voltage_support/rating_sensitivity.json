@@ -1,0 +1,14 @@
+{
+  "branch": 2010,
+  "label": "Line 6193 CALDWELL 1 - 6326 SOMERVILLE 0 (115/115 kV, 98 MVA)",
+  "original_mva": 98.0,
+  "revised_mva": 147.0,
+  "events": 12824,
+  "threshold_pct": 95.0,
+  "rechecked": 13,
+  "capital_usd": 8672548.076923076,
+  "annual_usd": 727281.28235236,
+  "initial_peak_pct": 99.98430409780066,
+  "revised_upper_bound_pct": 98.83893402464855,
+  "additional_to_shared_package": true
+}

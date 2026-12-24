@@ -1,0 +1,91 @@
+layout,main_out,block,path_A,path_B,A_MW,B_MW,extra_transfer
+paired,none,1,A1,B1,25.0,25.0,False
+paired,none,2,A2,B2,25.0,25.0,False
+paired,none,3,A1,B1,25.0,25.0,False
+paired,none,4,A2,B2,25.0,25.0,False
+paired,none,5,A1,B1,25.0,25.0,False
+paired,none,6,A2,B2,25.0,25.0,False
+paired,A1,1,A1,B1,0.0,50.0,False
+paired,A1,2,A2,B2,25.0,25.0,False
+paired,A1,3,A1,B1,0.0,50.0,False
+paired,A1,4,A2,B2,25.0,25.0,False
+paired,A1,5,A1,B1,0.0,50.0,False
+paired,A1,6,A2,B2,25.0,25.0,False
+paired,A2,1,A1,B1,25.0,25.0,False
+paired,A2,2,A2,B2,0.0,50.0,False
+paired,A2,3,A1,B1,25.0,25.0,False
+paired,A2,4,A2,B2,0.0,50.0,False
+paired,A2,5,A1,B1,25.0,25.0,False
+paired,A2,6,A2,B2,0.0,50.0,False
+paired,B1,1,A1,B1,50.0,0.0,False
+paired,B1,2,A2,B2,25.0,25.0,False
+paired,B1,3,A1,B1,50.0,0.0,False
+paired,B1,4,A2,B2,25.0,25.0,False
+paired,B1,5,A1,B1,50.0,0.0,False
+paired,B1,6,A2,B2,25.0,25.0,False
+paired,B2,1,A1,B1,25.0,25.0,False
+paired,B2,2,A2,B2,50.0,0.0,False
+paired,B2,3,A1,B1,25.0,25.0,False
+paired,B2,4,A2,B2,50.0,0.0,False
+paired,B2,5,A1,B1,25.0,25.0,False
+paired,B2,6,A2,B2,50.0,0.0,False
+"cross-fed, local transfer only",none,1,A1,B1,25.0,25.0,False
+"cross-fed, local transfer only",none,2,A2,B2,25.0,25.0,False
+"cross-fed, local transfer only",none,3,A1,B1,25.0,25.0,False
+"cross-fed, local transfer only",none,4,A2,B2,25.0,25.0,False
+"cross-fed, local transfer only",none,5,A1,B2,25.0,25.0,False
+"cross-fed, local transfer only",none,6,A2,B1,25.0,25.0,False
+"cross-fed, local transfer only",A1,1,A1,B1,0.0,50.0,False
+"cross-fed, local transfer only",A1,2,A2,B2,25.0,25.0,False
+"cross-fed, local transfer only",A1,3,A1,B1,0.0,50.0,False
+"cross-fed, local transfer only",A1,4,A2,B2,25.0,25.0,False
+"cross-fed, local transfer only",A1,5,A1,B2,0.0,50.0,False
+"cross-fed, local transfer only",A1,6,A2,B1,25.0,25.0,False
+"cross-fed, local transfer only",A2,1,A1,B1,25.0,25.0,False
+"cross-fed, local transfer only",A2,2,A2,B2,0.0,50.0,False
+"cross-fed, local transfer only",A2,3,A1,B1,25.0,25.0,False
+"cross-fed, local transfer only",A2,4,A2,B2,0.0,50.0,False
+"cross-fed, local transfer only",A2,5,A1,B2,25.0,25.0,False
+"cross-fed, local transfer only",A2,6,A2,B1,0.0,50.0,False
+"cross-fed, local transfer only",B1,1,A1,B1,50.0,0.0,False
+"cross-fed, local transfer only",B1,2,A2,B2,25.0,25.0,False
+"cross-fed, local transfer only",B1,3,A1,B1,50.0,0.0,False
+"cross-fed, local transfer only",B1,4,A2,B2,25.0,25.0,False
+"cross-fed, local transfer only",B1,5,A1,B2,25.0,25.0,False
+"cross-fed, local transfer only",B1,6,A2,B1,50.0,0.0,False
+"cross-fed, local transfer only",B2,1,A1,B1,25.0,25.0,False
+"cross-fed, local transfer only",B2,2,A2,B2,50.0,0.0,False
+"cross-fed, local transfer only",B2,3,A1,B1,25.0,25.0,False
+"cross-fed, local transfer only",B2,4,A2,B2,50.0,0.0,False
+"cross-fed, local transfer only",B2,5,A1,B2,50.0,0.0,False
+"cross-fed, local transfer only",B2,6,A2,B1,25.0,25.0,False
+"cross-fed, coordinated",none,1,A1,B1,25.0,25.0,False
+"cross-fed, coordinated",none,2,A2,B2,25.0,25.0,False
+"cross-fed, coordinated",none,3,A1,B1,25.0,25.0,False
+"cross-fed, coordinated",none,4,A2,B2,25.0,25.0,False
+"cross-fed, coordinated",none,5,A1,B2,25.0,25.0,False
+"cross-fed, coordinated",none,6,A2,B1,25.0,25.0,False
+"cross-fed, coordinated",A1,1,A1,B1,0.0,50.0,False
+"cross-fed, coordinated",A1,2,A2,B2,25.0,25.0,False
+"cross-fed, coordinated",A1,3,A1,B1,0.0,50.0,False
+"cross-fed, coordinated",A1,4,A2,B2,25.0,25.0,False
+"cross-fed, coordinated",A1,5,A1,B2,0.0,50.0,False
+"cross-fed, coordinated",A1,6,A2,B1,50.0,0.0,True
+"cross-fed, coordinated",A2,1,A1,B1,25.0,25.0,False
+"cross-fed, coordinated",A2,2,A2,B2,0.0,50.0,False
+"cross-fed, coordinated",A2,3,A1,B1,25.0,25.0,False
+"cross-fed, coordinated",A2,4,A2,B2,0.0,50.0,False
+"cross-fed, coordinated",A2,5,A1,B2,50.0,0.0,True
+"cross-fed, coordinated",A2,6,A2,B1,0.0,50.0,False
+"cross-fed, coordinated",B1,1,A1,B1,50.0,0.0,False
+"cross-fed, coordinated",B1,2,A2,B2,25.0,25.0,False
+"cross-fed, coordinated",B1,3,A1,B1,50.0,0.0,False
+"cross-fed, coordinated",B1,4,A2,B2,25.0,25.0,False
+"cross-fed, coordinated",B1,5,A1,B2,0.0,50.0,True
+"cross-fed, coordinated",B1,6,A2,B1,50.0,0.0,False
+"cross-fed, coordinated",B2,1,A1,B1,25.0,25.0,False
+"cross-fed, coordinated",B2,2,A2,B2,50.0,0.0,False
+"cross-fed, coordinated",B2,3,A1,B1,25.0,25.0,False
+"cross-fed, coordinated",B2,4,A2,B2,50.0,0.0,False
+"cross-fed, coordinated",B2,5,A1,B2,50.0,0.0,False
+"cross-fed, coordinated",B2,6,A2,B1,0.0,50.0,True

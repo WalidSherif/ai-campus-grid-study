@@ -1,0 +1,62 @@
+{
+  "events": 12824,
+  "rechecked": 104,
+  "threshold_pct": 95.0,
+  "candidate_threshold_pct": 99.0,
+  "cases_over_trigger": 14,
+  "upgrades": [
+    {
+      "branch": 481,
+      "label": "Line 3126 SABINAL 0 - 6059 D HANIS 0 (115/115 kV, 98 MVA)",
+      "original_mva": 98.0,
+      "revised_mva": 147.0,
+      "peak_pct": 99.29489826428873,
+      "capital_usd": 10363313.461538462,
+      "in_light_option": false
+    },
+    {
+      "branch": 1210,
+      "label": "Line 5374 BALCH SPRINGS 0 - 5158 MESQUITE 2 0 (161/161 kV, 500 MVA)",
+      "original_mva": 500.0,
+      "revised_mva": 750.0,
+      "peak_pct": 99.06819975302905,
+      "capital_usd": 2460138.545454545,
+      "in_light_option": false
+    },
+    {
+      "branch": 1211,
+      "label": "Line 5374 BALCH SPRINGS 0 - 5158 MESQUITE 2 0 (161/161 kV, 500 MVA)",
+      "original_mva": 500.0,
+      "revised_mva": 750.0,
+      "peak_pct": 99.06819975302905,
+      "capital_usd": 2460138.545454545,
+      "in_light_option": false
+    },
+    {
+      "branch": 1686,
+      "label": "Line 6217 AUSTIN 36 0 - 6032 AUSTIN 37 0 (115/115 kV, 98 MVA)",
+      "original_mva": 98.0,
+      "revised_mva": 147.0,
+      "peak_pct": 99.79787490681004,
+      "capital_usd": 2201453.846153846,
+      "in_light_option": false
+    },
+    {
+      "branch": 2578,
+      "label": "Line 8004 LUFKIN 3 0 - 7150 WILLIS 2 0 (230/230 kV, 647 MVA)",
+      "original_mva": 647.0,
+      "revised_mva": 970.5,
+      "peak_pct": 99.9943699731011,
+      "capital_usd": 64051320.00000001,
+      "in_light_option": false
+    }
+  ],
+  "initial_peak_pct": 99.9943699731011,
+  "revised_upper_bound_pct": 98.78895917459786,
+  "capital_usd": 81536364.39860141,
+  "annual_usd": 6837652.686637292,
+  "extra_to_light_option_usd": 81536364.39860141,
+  "combined_margin_capital_usd": 90208912.47552449,
+  "combined_margin_annual_usd": 7564933.968989651,
+  "added_to_support_package": false
+}

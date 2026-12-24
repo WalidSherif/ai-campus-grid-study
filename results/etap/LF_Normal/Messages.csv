@@ -1,0 +1,3 @@
+﻿"Code","Type","Category","Description","ElemType1","ElemID1","ElemType2","ElemID2","CalcValue","LimitValue"
+"11200","OutRange","30","Impedance of this branch, compared to average of other impedances, is larger than the limit. 
+","IMPEDANCE","Branch_58_1","","                         ","0.030712","0.006373"

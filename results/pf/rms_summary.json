@@ -1,0 +1,12 @@
+{
+ "cct_powerfactory": [
+  0.1,
+  0.12
+ ],
+ "cct_andes": [
+  0.07,
+  0.08
+ ],
+ "fault_applied_s": 0.0167,
+ "note": "Nine-bus PowerFactory example, exciters and governors out of service. Clearing time is when both ends of Line 2 open."
+}

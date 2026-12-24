@@ -1,0 +1,22 @@
+{
+ "tag": "A",
+ "load_poi": 1502,
+ "re_poi": null,
+ "bess_mw": 0.0,
+ "optimizer_uprates": [
+  1963,
+  2941
+ ],
+ "final_uprates": [
+  1963,
+  2941
+ ],
+ "statcom": {},
+ "chosen_iteration": 0,
+ "project_issues": 0,
+ "labels": {
+  "1963": "Line 6280 SEGUIN 2 1 - 6163 SEGUIN 1 2 (115/115 kV, 149 MVA)",
+  "2941": "Transformer 7348 THOMPSONS 2 - 7347 THOMPSONS 1 (115/230 kV, 407 MVA)"
+ },
+ "passed": true
+}

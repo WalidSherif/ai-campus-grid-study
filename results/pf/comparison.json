@@ -1,0 +1,18 @@
+{
+ "buses_matched": 2000,
+ "buses_ours": 2000,
+ "noqlim": {
+  "max_dv_pu": 0.03522421538711207,
+  "mean_dv_pu": 0.004087920969687458,
+  "buses_over_0p001": 1509,
+  "max_dangle_deg": 0.6164135546286502
+ },
+ "qlim": {
+  "max_dv_pu": 2.1581763356426364e-05,
+  "mean_dv_pu": 7.519885848503716e-07,
+  "buses_over_0p001": 0,
+  "max_dangle_deg": 0.00017126181279536468
+ },
+ "passed": true,
+ "note": "PowerFactory 15.1 load flow (ComLdf) on the PSS/E v32 export. 'qlim' enforces reactive limits like gridstudy; 'noqlim' does not and is shown only to make clear that the limits drive the 0.035 pu spread."
+}

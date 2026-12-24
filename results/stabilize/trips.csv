@@ -1,0 +1,11 @@
+block,project,measure,event,detail,finished,t_end,f_nadir,t_nadir,f_end,v_swing_last_5s,seconds
+system peak,False,as planned,largest unit trip,"7422 ALVIN 0, 1507 MW",True,60.0,58.602609883252896,31.18384080977444,58.69361919367138,0.0041179789026764,804
+system peak,False,reserve spread,largest unit trip,"7422 ALVIN 0, 1507 MW",True,60.0,59.377181047518135,16.125099999999726,59.876453477066086,0.005342649710296854,497
+system peak,False,reserve spread and raised,largest unit trip,"7422 ALVIN 0, 1508 MW",True,60.0,59.688418027008915,5.791766666666746,59.85742873004153,0.0017172819047801546,392
+system peak,False,reserve raised and stabilizers,largest unit trip,"7422 ALVIN 0, 1508 MW",True,60.0,59.85852411041138,46.808433333331315,59.85887559297396,2.1331179373307307e-05,343
+system peak,True,as planned,largest unit trip,"7422 ALVIN 0, 1506 MW",True,60.0,58.57432170157933,32.82185722902268,58.65110641594882,0.0046778248192447,828
+system peak,True,reserve spread,largest unit trip,"7422 ALVIN 0, 1505 MW",True,60.0,59.374368257453256,16.066766666666396,59.860553272026394,0.006094749056446913,519
+system peak,True,reserve spread and raised,largest unit trip,"7422 ALVIN 0, 1508 MW",True,60.0,59.690119647724075,5.758433333333411,59.862354536394115,0.00223213877414985,457
+system peak,True,reserve raised and stabilizers,largest unit trip,"7422 ALVIN 0, 1508 MW",True,60.0,59.85904454629231,47.19176666666463,59.85937395184376,2.225457864413194e-05,305
+system peak,True,as planned,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.89675887375587,9.75851666666675,59.94318713822879,0.0438684119061399,200
+system peak,True,reserve raised and stabilizers,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.90722447876728,3.3322666666666585,60.01748951937212,0.00018052878132768235,131
