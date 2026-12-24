@@ -1,42 +1,61 @@
 # Commercial cross-checks
 
-The [technical report](../report/Portfolio_Report.pdf) uses archived vendor runs to check calculations
-against the same inputs. **The revised dispatch and campus design have been tested in Python only.**
-The commercial results establish agreement for the original benchmark under its own assumptions.
+Commercial programs were run on the first design and again on the final design. They use the input data of this study, so they check the calculation and not the data. Results of the first design are not used as evidence for the final one.
 
-| Study | Archived comparison | Revised Python evidence |
-|---|---|---|
-| Grid | PowerFactory on the original 2,000-bus case and earlier Plan F, plus PSS/E on the earlier 28-bus equivalent | [Current dispatch and outage counts](../../results/validate/summary.csv), [evening support](../../results/campus_voltage/plan_F/blocks.csv), [peak](../../results/peak_support/corrected.csv) and [light-load](../../results/voltage_support/corrected.csv) corrective cases |
-| Campus | ETAP on the original paired feeds at nominal taps, and PowerFactory and PSS/E on the earlier block equivalents | [Revised fault calculations](../../results/campus/faults.csv), [cross-fed transfer study](../../results/campus/transformer_outages.csv) and [individual feeder outages](../../results/campus/path_outages.csv) |
-| Controls | Nine-bus PowerFactory and PSS/E fault records, and separate MATLAB and PSCAD converter experiments | [Matched nine-bus replays](../../results/fault_benchmark/summary.json) test the underlying machine assumptions. Equipment limits and full-grid behavior require separate checks. |
+## Final design
 
-For example, the [archived Plan F branch table](../../results/pf/plan_F/peak_branch_python.csv)
-uses 407 MVA for the Thompsons transformer, branch 2941. The [revised Plan F](../../results/validate/plan_F.json)
-adds a 50% uprate to 610.5 MVA. The old outage comparison cannot establish the new loading margin.
+| Program | What was run | Largest difference from Python | Evidence |
+|---|---|---|---|
+| PowerFactory 15.1 | Load flow of the 2,000-bus grid at four operating points with Plan F | 2.2e-5 pu | [Comparison](../../results/pf/final/comparison_loadflow_n1.csv) |
+| PowerFactory 15.1 | 240 outages, 60 at each point, all solved | 0.003 points of loading | [Comparison](../../results/pf/final/comparison_loadflow_n1.csv) |
+| PowerFactory 15.1 | Faults at system peak, with and without converters | 0.002 % of positive-sequence impedance, 5.1 % of line-to-ground current | [Comparison](../../results/pf/final/comparison_faults.csv) |
+| PowerFactory 15.1 | Revised campus, 45 states with one or two elements out | 6.2e-6 pu, fault currents 1.0 % lower to 4.4 % higher | [Summary](../../results/pf/campus_revised/summary.json) |
+| PSS/E 36.7 Xplore | 26-bus equivalent, two operating points, 28 outages | about 1e-7 pu, 27 outages solved | [Comparison](../../results/psse/final/comparison_grid.csv) |
+| ETAP 19 | Revised campus, load flow and IEC faults, 55 buses | 3.9e-7 pu, 3.4e-5 % of fault current | [Summary](../../results/etap/revised/summary.json) |
+| MATLAB R2024b | Frequency model, the 16 events with the lowest frequency | 1.5e-6 Hz | [Comparison](../../results/reserve_check/matlab/comparison.csv) |
+| MATLAB R2024b and PSCAD 4.5 | Circuit of the plant in the severe fault, 16 runs with Python | 0.003 pu of voltage, 0.010 pu on a weaker network | [Guide](../../results/emt/fault_plant/README.md) |
 
-## Verify the archived results
+Differences that needed an explanation:
 
-From the repository root, run the following command in the study environment. No vendor software is required.
+- **Ground faults, 5.1 %.** PowerFactory gives every transformer that is grounded on both sides a zero-sequence magnetizing branch of 100 times its leakage impedance. The model of this study has none. With this branch the largest difference falls to 0.36 % ([test](../../results/pf/final/ground_fault_cause.csv)).
+- **Outage loading, 98.3 % against 93.2 %.** The exported case lets one plant balance all additional losses, which loads its own transformer. The outage screen shares them among all plants. With one plant, Python gives the PowerFactory value.
+- **PSS/E, one outage without a solution.** The line from Point Comfort to Wadsworth at high renewables has no solution on the equivalent in Python either. On the full grid it has one.
+- **Campus faults, 4.4 %.** The simplified calculation leaves out the motors of the neighboring blocks at 34.5 kV. A pandapower model with these motors agrees within 1.8 %.
+- **ETAP fault currents.** The import treats the whole campus load as motors, and the comparison repeats this in Python. It checks the network data and the method, not the equipment duty.
+
+Not covered by any commercial program: the planning model and its costs, the full-grid simulations of plant losses, faults, damping and load swings, and protection, arc flash and harmonics of the revised campus.
+
+### Repeating the final runs
+
+1. Write the exchange files: `python -m gridstudy.run_all --only final_check,frequency_check,fault_plant,campus_revised`, and `python -m gridstudy.crosscheck.campus_check` for the campus states.
+2. **PowerFactory.** Run [run_plan.py](../../gridstudy/crosscheck/powerfactory/run_plan.py) and [run_faults.py](../../gridstudy/crosscheck/powerfactory/run_faults.py) with `D` set to `results/pf/final` and `PREFIX='FinalF_'`, then [run_campus.py](../../gridstudy/crosscheck/powerfactory/run_campus.py). The variables are explained in the section on PowerFactory below.
+3. **PSS/E.** `python gridstudy/crosscheck/psse/run_psse.py final` with the Python version that PSS/E supports.
+4. **MATLAB.** [run_frequency.m](../../gridstudy/crosscheck/matlab/run_frequency.m) and [run_fault_plant.m](../../gridstudy/crosscheck/matlab/run_fault_plant.m).
+5. **PSCAD.** `python -m gridstudy.crosscheck.fault_plant pscad <folder>` writes the solver input, builds it with GFortran 4.2.1 and runs it without the PSCAD window. The case has no drawing.
+6. **ETAP.** Import [campus_revised_v30.raw](../../results/etap/revised/campus_revised_v30.raw), run the load flow and the IEC maximum short circuit, and extract the tables with [etap_read.ps1](../../gridstudy/crosscheck/etap_read.ps1).
+7. Compare: `python -m gridstudy.run_all --only vendor_compare`. This also works on the saved exports without any commercial program.
+
+## Verify the saved results
+
+From the repository root, run the following commands in the study environment. No vendor software is required.
 
 ```powershell
-python -m pytest tests/test_commercial.py tests/test_crosschecks.py tests/test_campus_routes.py tests/test_standby.py -q
+python -m gridstudy.run_all --only vendor_compare
+python -m pytest tests/test_commercial.py tests/test_crosschecks.py tests/test_final_configuration.py tests/test_fault_study.py -q
 ```
 
 The tests check bus and outage IDs, compare selected summary values with exported data, and verify the
 recorded failures as well as the successful cases. A passing test means the stored evidence supports the
 reported outcome. It does not establish that every simulated case passed.
 
-To rebuild the comparison tables, use these commands in a separate working copy. They replace derived
-files. PowerFactory grid comparisons read the paired archived files. ETAP replays its exported inputs.
-The PSS/E campus and harmonic comparisons also read current Python results, so regenerated columns may
-differ from the archived ones. None of the commands below launches the commercial programs.
+The first command rebuilds every comparison table from the saved exports. The Python columns come from the current results, so
+they can differ slightly from an earlier copy.
 
-```powershell
-python -m gridstudy.crosscheck.pf_plan compare
-python -m gridstudy.crosscheck.psse_check compare
-python -m gridstudy.crosscheck.etap_check
-python -m gridstudy.crosscheck.harm_check
-```
+# First design
+
+The sections below describe the runs on the published grid, the first Plan F and the first campus. They stay in the repository because
+they test the solvers and the converter model. The [first Plan F](../../results/pf/plan_F/peak_branch_python.csv) in these runs predates two later rating
+increases, so its loadings are not those of any current plan.
 
 The [agreement chart data](../report/agreement.csv) separate absolute differences in voltage and loading
 in percentage points (pp) from relative differences in other quantities (%). For example, an absolute
@@ -74,7 +93,7 @@ and 2.245% in the archived PowerFactory case, against the
 study threshold of 2.5%. The [order-by-order export](../../results/pf/harmonics/orders.csv) preserves the input
 for this comparison. Assumed spectra and aggregate distortion checks do not establish full IEEE 519 compliance.
 
-### Repeating a PowerFactory run
+### Repeating a PowerFactory run of the first design
 
 1. To repeat the archived comparison, use the supplied RAW files and matching Python tables in a working
    copy. For a fresh comparison of the revised economic dispatch, `python -m gridstudy.crosscheck.pf_plan export`
@@ -170,7 +189,7 @@ rounded impedances and study-specific motor reactances. These comparisons cover 
 | IEEE 1584-2002 incident energy | 0.032% at the same fault currents and clearing times | [Arc energy](../../results/etap/comparison_arc_flash.csv) |
 | IEEE 1584-2018 incident energy | ETAP only. About 7–14% below the 2002 values for these two cases. | [ETAP export](../../results/etap/AF_2018/BusArcFlash.csv) |
 
-### Revised campus design
+### Cross-fed campus of the first design
 
 The [controlled load-flow screen](../../results/campus/transformer_outages.csv) holds the 34.5 kV
 sections at 1.02 pu using a continuous main tap within ±10%. The mid- and low-voltage stages each use
@@ -196,9 +215,9 @@ campus draw at the grid connection to 301.42 MW normally and 302.03 MW after a c
 The external planning model uses 300 MW. The [original pickup](../../results/campus/generator_steps.csv)
 assumes all 21 sets and reaches full load in 40 s. The [three-train sensitivity](../../results/standby/summary.json)
 uses 11 sets per train, tests the available grid connections and reaches 50 s in the worst original event.
-It requires a separate equipment and cost assessment.
+The final design replaces it with four trains of ten sets ([layouts](../../results/standby_options/README.md)).
 
-Run `python -m gridstudy.run_all --only campus,standby,packages,etap_raw,etap_check,harm_check` to
+Run `python -m gridstudy.run_all --only campus,standby,packages,etap_raw,vendor_compare` to
 rebuild the Python studies, [input table](etap_inputs.csv) and two exchange files. The
 [cross-fed v30 RAW](../../results/etap/campus_crossfed_v30.raw) represents the revised intact topology
 at nominal taps with one detailed board. The [harmonic section](../../results/etap/campus_harmonic_v30.raw)

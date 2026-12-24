@@ -145,17 +145,23 @@ def block_job(j):
 
 
 def main(workers=5):
-    """All 24 blocks on both grids for 30 s, and the four binding blocks with the two largest losses for 60 s."""
+    """The two largest losses of all 24 blocks on both grids, for 60 s in the four named blocks and for 30 s in the others.
+
+    Two losses, because the frequency model is too low for a plant whose loss also pulls down the voltage and with it the load
+    around it. The second plant can then give the lower frequency in the full simulation."""
     OUT.mkdir(parents=True, exist_ok=True)
     named = set(blocks().values())
-    jobs = [(t, g, 2, 60.0) for t in named for g in ("no project", "Plan F")]
-    jobs += [(t, g, 1, 30.0) for t in range(24) if t not in named for g in ("no project", "Plan F")]
+    jobs = [(t, g, 2, 60.0 if t in named else 30.0) for t in range(24) for g in ("no project", "Plan F")]
     rows = []
     with ProcessPoolExecutor(workers, max_tasks_per_child=1) as ex:
         for got in ex.map(block_job, jobs):
             rows += got
             for x in got:
                 print({k: round(v, 3) if isinstance(v, float) else v for k, v in x.items()}, flush=True)
+    save(rows)
+
+
+def save(rows):
     t = pd.DataFrame(rows).sort_values(["t", "case", "lost_mw"], ascending=[True, True, False])
     t.to_csv(OUT / "trips.csv", index=False)
     (OUT / "summary.json").write_text(json.dumps(dict(

@@ -11,6 +11,33 @@ def value(text):
         return text
 
 
+def tests(m):
+    """Tests of the final design: test, result, limit, status."""
+    return [
+        ("Loss of any large plant", f"At least {m['RvLowProject']} Hz in {m['RvRuns']} runs", "59.3 Hz", "Pass"),
+        ("Severe fault at the converters", f"At most {m['SfPeakMax']} pu, power back in {m['SfRestore']} ms", "1.20 pu, 1 s", "Pass"),
+        (f"Single outages, {m['InCases']} cases", f"Loading at most {m['InLoadMax']} %, voltage {m['InVmin']} to {m['InVmax']} pu", "95 % target, 0.90 to 1.10 pu", "Pass"),
+        ("Damping, with stabilizers", f"At least {m['InDamp']} %", "5 % screen", "Pass"),
+        ("Campus standby supply", f"All {m['RedCases']} original cases and {m['ExtraAll']} maintenance pairs supplied", "No lost load", "Pass"),
+        ("Fault at the campus, low load", f"Frequency settles at {m['SfCampusEnd']} Hz", "0.02 Hz band", "Missed"),
+    ]
+
+
+def programs(m):
+    """Commercial programs run on the final design: program, scope, largest difference from Python."""
+    return [
+        ("PowerFactory 15.1", f"2,000-bus load flow, {m['CvOutages']} outages, faults, campus", f"{m['CvDV']} pu on the grid"),
+        ("PSS/E 36.7", f"{m['CvPsseBuses']}-bus equivalent and campus", "about 1e-7 pu on the equivalent"),
+        ("ETAP 19", f"Campus load flow and faults, {m['CvEtapBuses']} buses", "below 1e-6 pu"),
+        ("MATLAB R2024b", "16 plant losses and the severe fault circuit", f"1.5e-6 Hz, {m['DuProgramDV']} pu"),
+        ("PSCAD 4.5", "Severe fault circuit", f"{m['DuProgramDV']} pu"),
+    ]
+
+
+def table(rows):
+    return "\n".join("| " + " | ".join("**Missed**" if c == "Missed" else c for c in r) + " |" for r in rows)
+
+
 def write_brief(macros):
     m = {k: value(v) for k, v in macros.items()}
     text = f"""# Connecting a 300 MW AI data center to a 2,000-bus grid
@@ -39,12 +66,7 @@ All tests use one configuration ([results/integrated](../../results/integrated/R
 
 | Test | Result | Limit | Status |
 |---|---|---|---|
-| Loss of any large plant | At least {m['RvLowProject']} Hz in {m['RvRuns']} runs | 59.3 Hz | Pass |
-| Severe fault at the converters | At most {m['SfPeakMax']} pu, power back in {m['SfRestore']} ms | 1.20 pu, 1 s | Pass |
-| Single outages, {m['InCases']} cases | Loading at most {m['InLoadMax']} %, voltage {m['InVmin']} to {m['InVmax']} pu | 95 % target, 0.90 to 1.10 pu | Pass |
-| Damping, with stabilizers | At least {m['InDamp']} % | 5 % screen | Pass |
-| Campus standby supply | All {m['RedCases']} original cases and {m['ExtraAll']} maintenance pairs supplied | No lost load | Pass |
-| Fault at the campus, low load | Frequency settles at {m['SfCampusEnd']} Hz | 0.02 Hz band | **Missed** |
+{table(tests(m))}
 
 ## What was corrected
 
@@ -57,11 +79,7 @@ All tests use one configuration ([results/integrated](../../results/integrated/R
 
 | Program | Final design | Largest difference |
 |---|---|---|
-| PowerFactory 15.1 | 2,000-bus load flow, {m['CvOutages']} outages, faults, campus | {m['CvDV']} pu on the grid |
-| PSS/E 36.7 | {m['CvPsseBuses']}-bus equivalent and campus | about 1e-7 pu on the equivalent |
-| ETAP 19 | Campus load flow and faults, {m['CvEtapBuses']} buses | below 1e-6 pu |
-| MATLAB R2024b | 16 plant losses and the severe fault circuit | 1.5e-6 Hz, {m['DuProgramDV']} pu |
-| PSCAD 4.5 | Severe fault circuit | {m['DuProgramDV']} pu |
+{table(programs(m))}
 
 The programs share the input data, so they check the calculation and not the data. The stability runs of the whole grid exist in Python only. The [comparison guide](../crosscheck/README.md) lists every run and its limits.
 

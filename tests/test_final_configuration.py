@@ -183,3 +183,17 @@ def test_costs_add_up_and_stay_on_their_level():
     assert s["with_plants_and_om_musd_yr"] == pytest.approx(s["plan_f"]["net_musd_yr"] + s["plants"]["capital_musd_yr"] + s["plants"]["om_musd_yr"])
     assert s["frequency_security_musd_yr"] == pytest.approx(-a[a.tag == "unsecured"].net_cost.iloc[0])
     assert not np.isclose(s["plan_f"]["net_musd_yr"], s["plan_f"]["original_net_musd_yr"], atol=0.01)
+
+
+def test_two_plants_are_tripped_in_every_block():
+    """The frequency model is too low for Brownsville, so a single trip per block could miss the lowest frequency."""
+    t = pd.read_csv(RESULTS / "reserve_check/trips.csv")
+    assert t.groupby(["t", "case"]).lost.nunique().eq(2).all() and len(t) == 96
+    assert t.above_limit.all() and t.finished.all()
+
+
+def test_ground_fault_difference_has_a_known_cause():
+    """The zero-sequence magnetizing branch that PowerFactory adds by default explains the difference."""
+    t = pd.read_csv(RESULTS / "pf/final/ground_fault_cause.csv")
+    without, with_branch = t[t.magnetizing_times_leakage == 0], t[t.magnetizing_times_leakage == 100]
+    assert without.max_pct.max() > 4 and with_branch.max_pct.max() < 0.4

@@ -28,8 +28,9 @@ Each folder holds the output of one study. The report, the figures and the tests
 | [fault_study](fault_study/) | Cause and mitigation of the severe fault beside the converters | `fault_study` | [fault_study.py](../gridstudy/stability/fault_study.py) |
 | [integrated](integrated/) | Outage screen, dynamic checks and severe fault with all measures together | `integrated`, `integrated_dynamics`, `integrated_fault` | [integrated.py](../gridstudy/steady_state/integrated.py) |
 | [economics](economics/) | Final costs by grid, plant and campus level | `economics` | [economics.py](../gridstudy/planning/economics.py) |
-| [pf](pf/) | PowerFactory exchange files and exported results | `fault_share`, `harm_check` | [pf_plan.py](../gridstudy/crosscheck/pf_plan.py) |
-| [psse](psse/) | PSS/E exchange files and exported results | Run separately | [psse_check.py](../gridstudy/crosscheck/psse_check.py) |
-| [etap](etap/) | ETAP import file and exported results | `etap_raw`, `etap_check` | [etap_check.py](../gridstudy/crosscheck/etap_check.py) |
+| [emt/fault_plant](emt/fault_plant/) | Severe fault as a circuit in Python, MATLAB and PSCAD | `fault_plant`, `vendor_compare` | [fault_plant.py](../gridstudy/crosscheck/fault_plant.py) |
+| [pf](pf/) | PowerFactory exchange files and exported results. `final` and `campus_revised` belong to the final design | `fault_share`, `final_check`, `vendor_compare` | [pf_plan.py](../gridstudy/crosscheck/pf_plan.py) |
+| [psse](psse/) | PSS/E exchange files and exported results. `final` belongs to the final design | `final_check`, `vendor_compare` | [psse_check.py](../gridstudy/crosscheck/psse_check.py) |
+| [etap](etap/) | ETAP import files and exported results. `revised` belongs to the final design | `etap_raw`, `vendor_compare` | [etap_check.py](../gridstudy/crosscheck/etap_check.py) |
 
 The `pf`, `psse`, `etap`, `emt/matlab` and `emt/pscad` folders contain exports from licensed programs. The [comparison guide](../docs/crosscheck/README.md) explains how to repeat them.

@@ -20,7 +20,7 @@ STAGES = [
     ("validate", "gridstudy.steady_state.validate", "AC N-0 / N-1 revalidation of the chosen plans"),
     ("existing", "gridstudy.steady_state.existing", "how many elements stand behind the violations that exist without the project"),
     ("voltage_support", "gridstudy.steady_state.voltage_support", "offline units and a reserve and voltage support alternative"),
-    ("thermal_margin", "gridstudy.steady_state.thermal_margin", "Caldwell–Somerville rating sensitivity after voltage support"),
+    ("thermal_margin", "gridstudy.steady_state.thermal_margin", "Caldwell-Somerville rating sensitivity after voltage support"),
     ("campus_voltage", "gridstudy.steady_state.campus_voltage", "evening support at Sonora for F/C and optional Mabank support for A"),
     ("peak_support", "gridstudy.steady_state.peak_support", "absolute AC limits and support cost in the peak hours"),
     ("peak_margin", "gridstudy.steady_state.peak_margin", "test optional rating increases for near-limit peak flows"),
@@ -48,15 +48,17 @@ STAGES = [
     ("economics", "gridstudy.planning.economics", "final costs by grid, plant and campus level"),
     ("packages", "gridstudy.crosscheck.packages", "PSCAD and ETAP input sheets and target values"),
     ("etap_raw", "gridstudy.crosscheck.etap_raw", "ETAP campus import in PSS/E v30 RAW format"),
-    ("etap_check", "gridstudy.crosscheck.etap_check", "ETAP load flow, faults and arc flash (saved exports) against Python"),
-    ("harm_check", "gridstudy.crosscheck.harm_check", "PowerFactory harmonics (saved results) against Python"),
+    ("vendor_compare", "gridstudy.crosscheck.vendor_compare", "every saved export of a commercial program against Python, both designs"),
     ("report", "gridstudy.reporting.report", "figures, tables and the traceability matrix"),
+    ("dashboard", "gridstudy.reporting.dashboard", "interactive page with the results of the final design"),
     ("portfolio", "gridstudy.reporting.portfolio", "the PDF report and the brief, from docs/report/latex and docs/report/tex"),
 ]
 
 # Keep the standalone exporters accessible without rebuilding the figures twice
 # or requiring a vendor workbook for the default workflow.
 OPTIONAL = [
+    ("etap_check", "gridstudy.crosscheck.etap_check", "ETAP comparison only, part of vendor_compare"),
+    ("harm_check", "gridstudy.crosscheck.harm_check", "PowerFactory harmonics comparison only, part of vendor_compare"),
     ("fault_benchmark", "gridstudy.stability.fault_benchmark", "nine-bus fault with matched machine models"),
     ("rms_recovery", "gridstudy.stability.rms_recovery", "high-renewable grid-forming fault and numerical checks"),
     ("figures", "gridstudy.reporting.figures", "report figures only"),

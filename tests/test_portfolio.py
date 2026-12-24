@@ -145,6 +145,7 @@ def test_reader_links_resolve():
         ROOT / "data/weather/README.md",
         ROOT / "results/fault_benchmark/README.md",
         ROOT / "results/rms_recovery/README.md",
+        *(ROOT / "results" / f / "README.md" for f in ("reserve", "reserve_check", "standby_options", "fault_study", "integrated", "economics", "emt/fault_plant")),
     ]:
         for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
             if not target.startswith(("https://", "http://", "#")):

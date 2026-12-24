@@ -5,7 +5,7 @@ type: software
 authors:
   - given-names: "Walid Sherif"
     family-names: "Saeed"
-version: 1.0.0
+version: 2.0.0
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/WalidSherif/ai-campus-grid-study"

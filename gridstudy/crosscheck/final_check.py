@@ -48,7 +48,7 @@ def ground_faults():
             for k, n in (("k1", "line-to-ground current"), ("k2e", "double line-to-ground current")):
                 e = 100 * np.abs(rd(k).ka.to_numpy() / v0 / q[k] - 1)[kv >= pf_plan.KV_GEN]
                 rows.append(dict(converters=tag == "ibr", quantity=n, magnetizing_times_leakage=m or 0, buses=len(e), median_pct=np.median(e), p99_pct=np.quantile(e, 0.99), max_pct=e.max()))
-    d = pd.DataFrame(rows); d.to_csv(PF / "ground_fault_cause.csv", index=False); print(d.to_string())
+    d = pd.DataFrame(rows); d.to_csv(PF / "ground_fault_cause.csv", index=False, float_format="%.6g"); print(d.to_string())
 
 
 def compare():

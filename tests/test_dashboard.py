@@ -1,0 +1,47 @@
+"""The dashboard shows the saved results, needs no network and keeps the missed criterion visible."""
+import json
+import re
+
+import pandas as pd
+import pytest
+
+from gridstudy.core.grid import RESULTS, ROOT
+
+PAGE = ROOT / "docs" / "dashboard" / "index.html"
+
+
+@pytest.fixture(scope="module")
+def data():
+    text = PAGE.read_text(encoding="utf-8")
+    return json.loads(re.search(r"^const D = (\{.*\});$", text, re.M).group(1))
+
+
+def test_page_loads_nothing_from_the_network():
+    text = PAGE.read_text(encoding="utf-8")
+    assert not re.findall(r"""(?:src|href)=["'](?:https?:)?//""", text)
+    assert set(re.findall(r"https?://[^\"'\s]+", text)) == {"http://www.w3.org/2000/svg"}
+    for target in re.findall(r'href="([^"]+)"', text):
+        assert (PAGE.parent / target).exists(), target
+
+
+def test_frequency_and_reserve_match_the_results(data):
+    trips = pd.read_csv(RESULTS / "reserve_check/trips.csv")
+    for case, key in (("Plan F", "project"), ("no project", "grid")):
+        lowest = trips[trips.case == case].groupby("t").nadir_hz.min()
+        assert [b[key]["low"] for b in data["frequency"]["blocks"]] == pytest.approx(lowest.tolist(), abs=5e-4)
+    assert all(b["reserve"] > b["loss"] for b in data["frequency"]["blocks"])
+
+
+def test_outages_costs_and_standby_match_the_results(data):
+    final = pd.read_csv(RESULTS / "integrated/security.csv").query("case == 'F'").set_index("block")
+    for r in data["outages"]:
+        assert r["after"] == pytest.approx(final.n1_loading_pct[r["name"]], abs=5e-3)
+    cost = pd.read_csv(RESULTS / "economics/costs.csv")
+    assert sum(x[2] for x in data["costs"]["levels"]) == pytest.approx(cost.revised_musd_yr.sum(), abs=0.2)
+    lost = {k: sum(cell[1] > 0 for row in data["standby"][k] for cell in row) for k in ("first", "revised")}
+    assert lost == {"first": 6, "revised": 0}
+
+
+def test_missed_criterion_is_shown(data):
+    assert [t[0] for t in data["tiles"] if t[5] is False] == ["Frequency after a fault at the campus"]
+    assert [t[3] for t in data["tests"]].count("Missed") == 1
