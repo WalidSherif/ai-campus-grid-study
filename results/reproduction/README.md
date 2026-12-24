@@ -12,7 +12,8 @@
 - **First design, run in order from the first stage:** base, baseline_plan, siting, optimize, flow_audit, site_check, weather, validate, existing, voltage_support, thermal_margin, campus_voltage, peak_support, peak_margin, fault_share, dispatch_check.
 - **Final design:** campus, standby, standby_options, campus_revised, frequency_check, integrated, other_blocks, integrated_final, fault_plant, final_check, economics, packages, etap_raw, vendor_compare. These stages ran in separate clones of the final code. Each one read the saved
   results of the stages before it, so this confirms each stage and not one unbroken run.
-- **Severe fault:** the cause of the failure and the control cases of `fault_study` were repeated, the later steps of that stage were not.
+- **Severe fault:** the cause of the failure, the solver checks, the control cases and the harder cases of `fault_study` were repeated. Its 30 runs
+  with changed model constants were not.
 - **Plant losses:** 43 of the 96 runs of `reserve_check` were repeated, and every curve is equal to the saved one.
 - **Not repeated, or not completely:** dynamics, dynamics_long, rms_recovery, fault_benchmark, stability, stabilize, ai_load, emt, reserve, reserve_check, fault_study, integrated_dynamics, converter_base, integrated_fault, report, dashboard, portfolio.
 - **Files:** [comparison.csv](comparison.csv) lists every result file. "Not regenerated" and "missing" mark files that no clean copy has
