@@ -34,18 +34,18 @@ The network is [Texas A&M's synthetic ACTIVSg2000 case](https://electricgrids.en
 
 ## Main results
 
-The campus connects at **Wadsworth 500 kV** and the plants at **Abilene 230 kV**, with three network uprates and **no battery**. This plan is called Plan F.
+The campus connects at **Wadsworth 500 kV** and the plants at **Abilene 230 kV**, with nine network uprates and **no battery**. This plan is called Plan F.
 
 A first design was selected on annual cost and tested. The tests exposed weaknesses. Each was traced to its cause, corrected and tested again on one common configuration.
 
 | Test of the final design | First design | Final design | Limit | Evidence |
 |---|---|---|---|---|
-| Lowest frequency after the loss of a large plant | 58.11 Hz | 59.33 Hz in 56 runs | 59.3 Hz | [reserve_check](results/reserve_check/README.md) |
-| Voltage after the severe fault at the converters | no solution | 1.185 pu | 1.20 pu | [fault_study](results/fault_study/README.md), [integrated](results/integrated/README.md) |
-| Highest loading in 25,648 outage cases | 99.994 % | 95.0 % | 95 % target | [integrated](results/integrated/README.md) |
-| Lowest damping of grid oscillations | 1.08 % | 5.1 % with stabilizers | 5 % | [damping.csv](results/integrated/damping.csv) |
+| Lowest frequency after the loss of a large plant | 58.11 Hz | 59.32 Hz in 96 runs | 59.3 Hz | [reserve_check](results/reserve_check/README.md) |
+| Voltage after the severe fault at the converters | no solution | 1.186 pu | 1.20 pu | [fault_study](results/fault_study/README.md), [integrated](results/integrated/README.md) |
+| Highest loading in 153,888 outage cases, all 24 blocks | 99.994 % | 95.0 % of the MVA rating | 95 % target | [integrated](results/integrated/README.md) |
+| Lowest damping of grid oscillations | 1.08 % | 7.6 % with stabilizers | 5 % | [damping.csv](results/integrated/damping.csv) |
 | Standby cases that lose load, of 28 | 6 | 0 | 0 | [standby_options](results/standby_options/README.md) |
-| Frequency after a fault at the campus, low load | not tested | 60.025 Hz, **missed** | 60 ± 0.02 Hz | [severe_fault.csv](results/integrated/severe_fault.csv) |
+| Frequency after a fault at the campus, low load | not tested | 60.018 Hz | 60 ± 0.02 Hz | [severe_fault.csv](results/integrated/severe_fault.csv) |
 
 ![Grid frequency after the loss of the largest plant. The first schedule falls below 59.3 Hz and the secured schedule stays above it, without and with the project.](docs/report/latex/figures/reserve_frequency.png)
 
@@ -53,21 +53,23 @@ A first design was selected on annual cost and tested. The tests exposed weaknes
 
 ### Frequency security
 
-The first planning model had no reserve rule. The new rule counts only the reserve that governors deliver before the frequency reaches 59.3 Hz, for the loss of any plant and in all 24 operating blocks. It costs the grid USD 96 million per year, with or without the project ([method](results/reserve/README.md)).
+The first planning model had no reserve rule. The new rule counts only the reserve that governors deliver before the frequency reaches 59.3 Hz, for the loss of any single plant and in all 24 operating blocks. It costs the grid USD 90 million per year, with or without the project. The two nuclear units at Wadsworth count as two plants. They feed the same 500 kV bus as the campus, and the loss of both is not covered and would take the frequency to about 58.0 Hz ([method](results/reserve/README.md)).
 
 ### Severe fault beside the converters
 
-The first converter model has no solution during this fault, at any time step. A model with a current limit solves it with the original fault and set points. The voltage then rises to 1.384 pu when the fault clears, because the plant still supports a voltage that has already returned. Withdrawing the support once keeps it at 1.185 pu. An earlier setting passed the network simulation, but the circuit model showed an oscillation at 156 Hz, so it was rejected.
+On the first schedule the first converter model has no solution during this fault, at any time step. On the final one it solves only with settings that ANDES leaves on a wrong base, and the voltage is then above the limit. A model with a current limit solves it with the original fault and set points. The voltage then rises to 1.401 pu when the fault clears, because the plant still supports a voltage that has already returned. Withdrawing the support once keeps it at 1.184 pu, and at 1.186 pu in the hardest of three faults.
+
+An existing wind plant shares this connection. A circuit model of both plants showed that their current loops disturb each other and lose their damping on a weaker network, so the loops were retuned as well.
 
 ![Voltage at the connection and plant current during the severe fault, with the original settings and with the selected control.](docs/report/latex/figures/fault_waveforms.png)
 
 *Severe fault: (a) voltage at the connection and (b) plant current.*
 
-The margin is only 0.015 pu and rests on assumed converter data. The existing wind plant beside the connection needs the same change. Without it the voltage reaches 1.222 pu.
+The margin is only 0.014 pu and rests on assumed converter data. The existing wind plant beside the connection needs the same control and current loop. Without them the voltage reaches 1.234 pu.
 
 ### Campus supply
 
-Each 50 MW block has four independent trains of ten 3 MW generators. All 42 original failure cases and all 28 maintenance pairs are covered, in each of the 9,702 placements of the failed parts. Some triple failures, and one failed start in every train, can still interrupt load.
+Each 50 MW block has four independent trains of ten 3 MW generators. All 42 original failure cases and all 28 maintenance pairs are covered, in each of the 9,702 placements of the failed parts. Some triple failures can still interrupt load. With two trains out, one failed generator start can as well, if the other two share the load equally.
 
 ![Generator capacity left for every pair of lost elements, first and revised design.](docs/report/latex/figures/outage_matrix.png)
 
@@ -77,13 +79,13 @@ Each 50 MW block has four independent trains of ten 3 MW generators. All 42 orig
 
 | Scope | USD million |
 |---|---:|
-| Grid cost of Plan F, compared with the secured grid without the project | 1.28 |
-| The same, with capital and maintenance of the solar and wind plants | 96.9 |
-| Grid cost of the campus alone | 44.46 |
+| Grid cost of Plan F, compared with the secured grid without the project | 4.73 |
+| The same, with capital and maintenance of the solar and wind plants | 100.4 |
+| Grid cost of the campus alone | 57.96 |
 | Standby supply and distribution of the campus | 151 |
-| Shared grid measures, needed with or without the project | 163.7 |
+| Shared grid measures, needed with or without the project | 251.7 |
 
-The plants cost more than they save. They break even on fuel only below about USD 360 per kW, against USD 1,100 assumed. The low grid cost comes from relieved congestion: without line limits it would be USD 4.8 million. With output from five years of weather data, Plan F costs USD 10.9 to 12.3 million per year before plant capital, and Abilene leads Paris by USD 10.97 to 12.52 million. All levels are in [results/economics](results/economics/README.md).
+The plants cost more than they save. They break even only below about USD 500 per kW, against USD 1,100 assumed. The solver proves the USD 4.73 million only to within USD 0.2 to 9.9 million. Without line limits the grid cost would be USD 6.0 million, which suggests that the plants relieve some congestion. With output from five years of weather data, Plan F costs USD 16.7 to 18.4 million per year before plant capital, and Abilene leads Paris by USD 13.5 to 15.4 million. La Grange would be USD 0.4 million cheaper than Wadsworth for the campus, which is less than the accuracy of the solver. All levels are in [results/economics](results/economics/README.md).
 
 ### Campus load swings
 
@@ -91,7 +93,7 @@ Without stabilizers, a campus load that swings at a natural frequency of the gri
 
 ### Verification
 
-Five commercial programs were run on the final design. PowerFactory agrees within 2.2e-5 pu on 2,000 buses, and MATLAB and PSCAD agree within 0.003 pu on the severe fault circuit. All programs share the input data, so they check the calculation and not the data. The stability runs of the whole grid exist in Python only. See the [comparison guide](docs/crosscheck/README.md).
+Five commercial programs were run on the final design. PowerFactory agrees within 2.2e-5 pu on 2,000 buses and solves the same 320 outages. MATLAB and PSCAD agree within 0.003 pu on the voltage in the severe fault circuit. All programs share the input data, so they check the calculation and not the data. The stability runs of the whole grid exist in Python only. See the [comparison guide](docs/crosscheck/README.md).
 
 ## Repository structure
 
@@ -140,15 +142,16 @@ python -m venv .venv
 | Simulate the plant losses on the secured schedule | `.\.venv\Scripts\python -m gridstudy.run_all --only reserve_check` |
 | Repeat the severe fault study | `.\.venv\Scripts\python -m gridstudy.run_all --only fault_study,integrated_fault` |
 | Repeat the standby study and the campus design | `.\.venv\Scripts\python -m gridstudy.run_all --only standby_options,campus_revised` |
-| Test the final configuration | `.\.venv\Scripts\python -m gridstudy.run_all --only integrated,integrated_dynamics,integrated_fault` |
+| Test the final configuration | `.\.venv\Scripts\python -m gridstudy.run_all --only integrated,other_blocks,integrated_final,integrated_dynamics,integrated_fault` |
 | Recalculate the costs | `.\.venv\Scripts\python -m gridstudy.run_all --only economics` |
 | Compare the saved vendor exports again | `.\.venv\Scripts\python -m gridstudy.run_all --only vendor_compare` |
 | Repeat the first design | `.\.venv\Scripts\python -m gridstudy.run_all --only baseline_plan,optimize,flow_audit,site_check,weather,validate` |
 | Rebuild figures, tables, evidence matrix and dashboard | `.\.venv\Scripts\python -m gridstudy.run_all --only report,dashboard` |
 | Rebuild both PDF files | `.\.venv\Scripts\python -m gridstudy.run_all --only portfolio` |
 | Run the entire default workflow | `.\.venv\Scripts\python -m gridstudy.run_all` |
+| Compare a fresh run in another folder with these results | `.\.venv\Scripts\python -m gridstudy.compare_runs <folder>` ([result of the last repeat](results/reproduction/README.md)) |
 
-The PDF stage needs [Tectonic](https://tectonic-typesetting.github.io/) on the PATH (or its full path in `TECTONIC`), or a TeX distribution with `latexmk` and XeLaTeX. The full workflow takes several hours and up to 5 GB of memory for each parallel simulation. `--list` shows every stage, and two older fault investigations are optional stages.
+The PDF stage needs [Tectonic](https://tectonic-typesetting.github.io/) on the PATH (or its full path in `TECTONIC`), or a TeX distribution with `latexmk` and XeLaTeX. The full workflow takes several hours and up to 5 GB of memory for each parallel simulation. `--list` shows every stage.
 
 For the published benchmark, leave `data/raw/` free of MATPOWER cases. A local `.m` file takes priority over the packaged case. The original case checksum is in [the base summary](results/base/summary.json). A changed case, assumption or dispatch needs new vendor exports and a review of the text. The default workflow reads saved commercial results and never launches those programs.
 
@@ -170,8 +173,9 @@ For the published benchmark, leave `data/raw/` free of MATPOWER cases. A local `
 
 - **Data.** The [weather sensitivity](data/weather/README.md) uses hourly ERA5 reanalysis via [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Key inputs live in [assumptions.py](gridstudy/core/assumptions.py). The renewable profiles, load shapes, generator and converter parameters, fault data and equipment costs are illustrative. The [commercial guide](docs/crosscheck/README.md) documents the coverage and limits of each comparison, the exchange files and which steps require a licensed installation.
 - **Converters.** Generic models are not adequate for the design of ride-through functions. A real plant needs the validated model of its supplier. Other converter plants of the grid keep the first model, and short voltage peaks of up to 1.33 pu remain near them in the severe fault. Unbalanced faults were not studied with the new model.
-- **Reserve.** One plant is lost at a time. The loss of a whole plant can overload a line to 177 %, with or without the project. Secondary control and load shedding are not modeled.
-- **Shared measures.** The grid itself needs reserve, stabilizers, voltage support and 32 further uprates. They are priced separately and not charged to the project.
+- **Reserve.** One plant is lost at a time. The loss of a whole plant can overload a line to 178 %, with or without the project. Secondary control and load shedding are not modeled.
+- **Shared measures.** The grid itself needs reserve, stabilizers, voltage support and 50 further uprates. They are priced separately and not charged to the project. After 143 of the 153,888 outage cases an existing capacitor bank has to switch automatically to keep the voltage within its limits.
+- **Harmonics.** No tested combination of campus converters and capacitors meets every IEEE 519 limit for single harmonic orders.
 - **First design.** The report keeps it, because it shows how the final one was found. Its commercial runs are not used as evidence for the final design.
 - **Requirements not met.** The [evidence matrix](docs/report/traceability.csv) records failed and inconclusive checks next to the passed ones.
 

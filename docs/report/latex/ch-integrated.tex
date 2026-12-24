@@ -1,6 +1,6 @@
 \chapter{Integrated Validation}\label{ch:integrated}
 \section{Result}
-All improvements work together on one configuration. Every branch stays below \qty{95}{\percent} of its rating in \num{\InCases} outage calculations, every plant can be lost without the frequency falling below \qty{59.3}{\hertz}, every oscillation is damped by at least \qty{\InDamp}{\percent}, and the severe fault meets its criteria. One criterion is missed. After a fault at the campus with low load, the frequency settles at \qty{\SfCampusEnd}{\hertz}, outside the band of \qty{0.02}{\hertz}, because no secondary control was modeled that would bring it back.
+The improvements were tested together on one configuration. After any single outage every branch stays at or below \qty{\InAllLoad}{\percent} of its rating in all 24 blocks of the year (\num{\InAllCases} calculations), any single plant can be lost without the frequency falling below \qty{59.3}{\hertz}, every oscillation is damped by at least \qty{\InDamp}{\percent}, and the severe fault meets its criteria. Four margins are thin. The lowest voltage after an outage is \qty{\InAllVmin}{\pu} with a limit of \qty{0.90}{\pu}, the severe fault comes within \qty{\SfSpare}{\pu} of its limit, and after a fault at the campus with low load the frequency settles at \qty{\SfCampusEnd}{\hertz}, close to the edge of the band of \qty{0.02}{\hertz}. When all large loads of the area leave together, the grid voltage reaches \qty{\InRideV}{\pu} with a limit of \qty{1.10}{\pu}.
 
 \section{Final configuration}
 \Cref{tab:finalconfig} lists the parts. All studies of this chapter use the same dispatch, network and campus demand. The largest change against the separate studies is the battery: the severe fault in \cref{ch:dynamics} was studied with a grid-forming battery, and Plan F has none.
@@ -10,18 +10,19 @@ All improvements work together on one configuration. Every branch stays below \q
 \begin{tabularx}{\linewidth}{@{}L{34mm}Yl@{}}\toprule
 Part & Final design & Chapter\\\midrule
 Connection & Campus at Wadsworth, \qty{500}{\kilo\volt}. Solar and wind at Abilene, \qty{230}{\kilo\volt}. No battery. & \ref{ch:planning}, \ref{ch:reserve}\\
-Dispatch & Primary reserve for the loss of any plant, delivered without overload after the loss of any unit & \ref{ch:reserve}\\
-Network & \RvUpsCap{} uprates of Plan F, the shared voltage support, and \InUprates{} uprates for a loading margin of \qty{5}{\percent} & \ref{ch:planning}, \ref{ch:security}\\
+Dispatch & Primary reserve for the loss of any single plant, delivered without overload after the loss of any unit & \ref{ch:reserve}\\
+Voltage support & The shared devices of \cref{ch:security}, in service in every hour of the year & \ref{ch:security}, \ref{ch:integrated}\\
+Network & \RvUpsCap{} uprates of Plan F, the uprates of the shared voltage support, and \InUprates{} uprates for a loading margin of \qty{5}{\percent} & \ref{ch:planning}, \ref{ch:security}\\
 Stabilizers & On all units of \qty{200}{\mega\VA} and above, \InPssPeak{} in service at system peak and \InPssHigh{} at high renewables & \ref{ch:dynamics}\\
-Converter control & Current limit \qty{1.30}{\pu}, reactive priority, single withdrawal of the voltage support & \ref{ch:fault}, \ref{ch:duty}\\
+Converter control & Current limit \qty{1.30}{\pu}, reactive priority, single withdrawal of the voltage support, retuned current loop & \ref{ch:fault}, \ref{ch:duty}\\
 Campus & Four trains of ten generators per block, \qty{\SbIntake}{\mega\watt} at the connection & \ref{ch:standby}\\\bottomrule
 \end{tabularx}\end{table}
 
 \section{Outages and loading margin}
-The first design loaded one branch to \qty{99.994}{\percent} after an outage. This passes the rule and leaves no room for an error in the load, the ratings or the model. With the secured dispatch the highest loading even reached \qty{\InFirstMax}{\percent}, a violation that exists with and without the project. The final design therefore uses a target of \qty{95}{\percent}. It needs \InUprates{} further uprates with a capital cost of \musd{\EcMarginCapital}, and they serve the grid with or without the project. \Cref{tab:insecurity,fig:insecurity} show the effect.
+In the first design one branch reached \qty{99.994}{\percent} after an outage, and \qty{\InFirstLoadF}{\percent} with Plan~F. This passes the rule and leaves no room for an error in the load, the ratings or the model. The secured dispatch moves output between plants, and the highest loading rises to \qty{\InFirstMax}{\percent}. At the four operating points it causes \InFirstViol{} overloads after outages with the project and \InFirstViolRef{} without it. The final design therefore uses a target of \qty{95}{\percent} of the rating in MVA. It needs \InUpratesPoints{} further uprates at these points and \InUpratesOther{} for the other blocks of the year, with a capital cost of \musd{\EcMarginCapital} together, and they serve the grid with or without the project. \Cref{tab:insecurity,fig:insecurity} show the effect. In terms of current the highest loading is \qty{\InCurrentMax}{\percent}, because the voltage at that branch is below its rated value.
 
 \begin{table}[htb]\centering\small
-\caption[Loading and voltage after outages]{Highest branch loading after any of the \num{3206} outages before and after the rating margin, in percent, and voltage range with Plan F in the final configuration.}\label{tab:insecurity}
+\caption[Loading and voltage after outages]{Highest branch loading after any of the \num{3206} outages before and after the rating margin, in percent of the MVA rating, and voltage range with Plan F in the final configuration.}\label{tab:insecurity}
 \begin{tabular}{@{}lN{3.1}N{2.1}N{3.1}N{2.1}N{1.3}N{1.3}@{}}\toprule
 Operating point & \multicolumn{2}{c}{Without the project} & \multicolumn{2}{c}{Plan F} & \multicolumn{2}{c}{Voltage (pu)}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
  & {before} & {final} & {before} & {final} & {lowest} & {highest}\\\midrule
@@ -32,7 +33,15 @@ Operating point & \multicolumn{2}{c}{Without the project} & \multicolumn{2}{c}{P
 \caption[Security of the final configuration]{Plan F after any single outage. (a) Highest loading before and after the rating margin. (b) Voltage range in the final configuration.}\label{fig:insecurity}
 \end{figure}
 
-Voltage has less room than loading. After outages it reaches \qty{\InVmax}{\pu} at the lightest load, against a limit of \qty{1.10}{\pu}. \InIsolated{} outages disconnect up to \qty{\InIsolatedMw}{\mega\watt} of load on radial lines, as in the published grid.
+Voltage has less room than loading. After outages it ranges from \num{\InVmin} to \qty{\InVmax}{\pu}, with limits of 0.90 and \qty{1.10}{\pu}. The lowest value is only \qty{\InVminGap}{\pu} above the limit.
+
+The secured dispatch also changed the voltage at low load. The first design switched \qty{\InLowDevices}{\mega\var} of reactive support for the peak hours off at low load. With the new dispatch, \InLowOutages{} outages then violate the limits, with \num{\InLowMin} to \qty{\InLowMax}{\pu}. These devices therefore stay in service all year. They would lift the voltage at Alice to \qty{\InAliceV}{\pu} after the loss of the line to Bishop, so the existing capacitor bank of \qty{\InAliceBank}{\mega\var} there opens after this outage. Both changes apply with and without the project and need no new equipment.
+
+\num{\InIslanded} of the \num{\InCases} calculations separate a small part of the grid, in most cases a power plant behind its only transformer, and the study continues with the main part. \InIsolated{} of these outages at each operating point disconnect load on radial lines, at most \qty{\InIsolatedMw}{\mega\watt}, as in the published grid.
+
+The uprates and the voltage support were designed at these four operating points. The design was then tested in the other \InOtherBlocks{} blocks of the year with \num{\InOtherCases} further outage calculations. No branch exceeded its rating, but one reached \qty{\InOtherLoadBefore}{\percent}. Four operating points are therefore not enough to set the rating margin. Another \InUpratesOther{} branches received one rating step on both grids, and the highest loading in these blocks is now \qty{\InOtherLoad}{\percent}. In terms of current it is \qty{\InOtherAmps}{\percent}.
+
+The voltage first missed its limits in \num{\InOtherOut} of these cases, with \num{\InOtherLow} to \qty{\InOtherHigh}{\pu} at weak ends of the network, because the capacitor banks nearby stood in the wrong position for the grid after the outage. The cases come from \InOtherLines{} different branches. In each of them existing banks switch in sections of a quarter after the outage, and the bank with the largest calculated effect on the worst bus moves first. The voltage then stays between \num{\InOtherVmin} and \qty{\InOtherVmax}{\pu}. One bank is enough in \InOtherOne{} of them. The final design therefore needs automatic voltage control at \InOtherBanks{} existing capacitor banks.
 
 \section{Damping and events}
 Without stabilizers the lowest damping ratio on the secured dispatch is \qty{\InDampNo}{\percent}, close to instability and lower than in \cref{ch:dynamics}. The reserve rule spreads the output over more machines and does nothing for damping, so the stabilizers are needed even more (\cref{tab:indamping}).
@@ -45,7 +54,7 @@ Operating point & \multicolumn{2}{c}{Without the project} & \multicolumn{2}{c}{P
 \tabin{indamping}\bottomrule
 \end{tabular}\end{table}
 
-\Cref{tab:inevents} gives the events. All \InRuns{} runs of this section finish with the generators in step. The loss of all solar and wind power was followed for \qty{120}{\second}, long enough for the frequency to settle.
+\Cref{tab:inevents} gives the events. All \InRuns{} runs of this section finish with the generators in step. The loss of all solar and wind power was followed for \qty{\InTripT}{\second}, because the governors need that long to settle. In the last \qty{10}{\second} the frequency changes by at most \qty{\InTripDrift}{\hertz}. After a fault at the campus the final frequency is slightly high. The faulted line is then open, the voltage near the campus is lower, and loads modeled as constant impedance take less power. No secondary control was modeled that would bring the frequency back.
 
 \begin{table}[htb]\centering\small
 \caption[Events on the final configuration]{Lowest and final frequency with Plan F in the final configuration, in Hz. The loss of a power plant is treated in \cref{ch:reserve}.}\label{tab:inevents}
@@ -60,7 +69,7 @@ Event & \multicolumn{2}{c}{System peak} & \multicolumn{2}{c}{High renewables}\\\
 \end{figure}
 
 \section{Behavior of the campus}
-A voltage dip can make the campus change to its own supply. \Cref{tab:inride} gives the result for this campus alone and for all large loads of the area together, \num{\InAreaLo} to \qty{\InAreaHi}{\mega\watt}. The highest frequency is \qty{\InRidePeak}{\hertz}, and the grid voltage reaches up to \qty{\InRideV}{\pu} for a moment. The secured dispatch keeps more machines in service than the first one, which helps in this event.
+A voltage dip can make the campus change to its own supply. \Cref{tab:inride} gives the result for this campus alone and for all large loads of the area together, \num{\InAreaLo} to \qty{\InAreaHi}{\mega\watt}. The highest frequency is \qty{\InRidePeak}{\hertz}, and the grid voltage reaches \qty{\InRideV}{\pu} for a moment, just below the limit of \qty{1.10}{\pu}. The secured dispatch keeps more machines in service than the first one, which helps in this event.
 
 \begin{table}[htb]\centering\small
 \caption[Loss of load after a voltage dip]{Load lost after a voltage dip, highest frequency and highest grid voltage in the final configuration.}\label{tab:inride}
@@ -70,20 +79,34 @@ Behavior & \multicolumn{3}{c}{System peak} & \multicolumn{3}{c}{High renewables}
 \tabin{inride}\bottomrule
 \end{tabular}\end{table}
 
-A swinging campus load still excites the oscillation of the grid if the stabilizers are missing. The largest response is \num{\InSwingHigh}~mHz for each megawatt of swing at high renewables and \num{\InSwingPeak}~mHz at system peak. With stabilizers it falls to \num{\InSwingFix}~mHz (\cref{fig:inswings}). A square swing of \qty{\InSwingMw}{\mega\watt} at the worst frequency, \qty{\InSwingHz}{\hertz}, then moves the frequency by \num{\InSwingMhz}~mHz.
+A swinging campus load still excites the oscillation of the grid if the stabilizers are missing. The largest response is \num{\InSwingHigh}~mHz for each megawatt of swing at high renewables and \num{\InSwingPeak}~mHz at system peak. With stabilizers it falls to \num{\InSwingFix}~mHz (\cref{fig:inswings}). Without them the power on the lines into the coast area would move up to \num{\InTieHigh} times as much as the campus at high renewables and \num{\InTiePeak} times at system peak. With them the largest value is \num{\InTieFix}. A square swing of \qty{\InSwingMw}{\mega\watt} at the worst frequency, \qty{\InSwingHz}{\hertz}, then moves the frequency by \num{\InSwingMhz}~mHz.
 
 \begin{figure}[htb]\centering\includegraphics[width=\linewidth]{integrated_swings}
 \caption[Response to a swinging campus load]{Largest frequency swing at any generator for each megawatt of campus load swing at (a) system peak and (b) high renewables with low load.}\label{fig:inswings}
 \end{figure}
 
+\section{Converter settings in the dynamic model}\label{sec:converterbase}
+The fault study found an error in the generic converter model of ANDES~2.0.0. The program converts most settings of the generic converter model to the rating of the plant and leaves five on a base of \qty{100}{\mega\VA}. A plant of \qty{\CbRating}{\mega\VA} then supports the voltage during a fault with a gain of \num{\CbGain} instead of 2.0. The \CbRuns{} runs in which this matters most were repeated with all five settings converted. \Cref{tab:converterbase} compares them.
+
+\begin{table}[htb]\centering\small
+\caption[Effect of the converter settings]{Final configuration with the converter settings as used in the ANDES runs and converted to the rating of each plant.}\label{tab:converterbase}
+\begin{tabular}{@{}lN{2.3}N{2.3}@{}}\toprule
+Quantity & {As used} & {Converted}\\\midrule
+\tabin{converterbase}\bottomrule
+\end{tabular}\end{table}
+
+\CbFinished{} of the \CbRuns{} runs finish, and no conclusion changes. The other run is the fault at Abilene with high renewables. There the generic model finds no solution when the fault is cleared. This is the severe fault of \cref{ch:fault}, which is therefore judged with the current-limited model only. The other ANDES runs in \cref{ch:dynamics,ch:load,ch:reserve} were not repeated and keep the weaker fault support.
+
 \section{Interactions and trade-offs}
 \begin{itemize}
-\item \textbf{Reserve and line loading.} The reserve moves output between plants. It created the single violation of \qty{\InFirstMax}{\percent} that the rating margin removes. Studying the reserve alone would have missed it.
+\item \textbf{Reserve and line loading.} The reserve moves output between plants and loads some lines up to \qty{\InFirstMax}{\percent} after an outage. The rating margin removes these overloads. Studying the reserve alone would have missed them.
+\item \textbf{Reserve and voltage.} The new dispatch needs the reactive support at low load too, and one existing capacitor bank must open after an outage.
 \item \textbf{Reserve and damping.} More reserve does not add damping. Stabilizers remain a separate measure.
 \item \textbf{Battery and fault voltage.} Without the battery, the severe fault gives a higher voltage. The control had to be selected again on the final configuration, with unchanged limits.
+\item \textbf{Voltage support and fault voltage.} The new static compensators also push the voltage up after the fault. They need the same current limit and control as the plants (\cref{ch:fault}).
 \item \textbf{Fault support and overvoltage.} The plant keeps its full support during the fault. Lower support would leave more voltage margin afterward and less help during the dip.
 \item \textbf{Cost.} The shared measures cost far more than the project's own uprates. \Cref{ch:economics} keeps them apart.
 \end{itemize}
 
 \section{Limits}
-The outage study covers four operating points and single outages. The grid needs voltage support from units that would otherwise be shut down at low load, as in \cref{ch:security}. Load is represented as constant impedance in the time simulations, which gives some relief when the voltage falls. The campus enters the grid model as one load, and its internal transfers are studied separately in \cref{ch:standby}.
+The outage study covers single outages in the 24 blocks that represent the year, not every hour. The damping and the events were studied at two operating points. The runs of plant losses in \cref{ch:reserve} contain no stabilizers. The whole-grid runs in ANDES use the generic converter model, and the selected fault control is part of the severe fault study only. Load is represented as constant impedance in the time simulations, which gives some relief when the voltage falls. The campus enters the grid model as one load, and its internal transfers are studied separately in \cref{ch:standby}.

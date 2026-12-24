@@ -1,17 +1,19 @@
-System peak & 1.149 & 38 & 60.00 & Pass \\
-With the optional battery & 1.170 & 57 & 59.99 & Pass \\
-First schedule, with the battery & 1.165 & 57 & 59.99 & Pass \\
-First schedule, without the battery & 1.178 & 57 & 59.99 & Pass \\
-New converter model at every plant & 1.132 & 54 & 59.99 & Pass \\
-Half the time step & 1.184 & 57 & 59.99 & Pass \\
-Withdrawal after a rise of \qty{0.1}{\pu} & 1.223 & 57 & 59.99 & Fail (overvoltage) \\
-Withdrawal after a rise of \qty{0.3}{\pu} & 1.183 & 58 & 59.99 & Pass \\
-Fast window of \qty{5}{\milli\second} & 1.189 & 57 & 59.99 & Pass \\
+System peak & 1.141 & 37 & 60.00 & Pass \\
+With the optional battery & 1.170 & 56 & 59.99 & Pass \\
+First schedule, with the battery & 1.160 & 56 & 59.99 & Pass \\
+First schedule, without the battery & 1.173 & 56 & 59.99 & Pass \\
+New converter model at every plant & 1.134 & 54 & 60.00 & Pass \\
+New STATCOMs on the generic model & 1.195 & 56 & 59.99 & Pass \\
+Half the time step & 1.184 & 56 & 59.99 & Pass \\
+Withdrawal after a rise of \qty{0.1}{\pu} & 1.226 & 56 & 59.99 & Fail (overvoltage) \\
+Withdrawal after a rise of \qty{0.2}{\pu} & 1.189 & 56 & 59.99 & Pass \\
+Withdrawal after a rise of \qty{0.4}{\pu} & 1.184 & 57 & 59.99 & Pass \\
+Fast window of \qty{5}{\milli\second} & 1.187 & 57 & 59.99 & Pass \\
 Fast window of \qty{20}{\milli\second} & 1.184 & 57 & 59.99 & Pass \\
-Short filter of \qty{1}{\milli\second} & 1.178 & 57 & 59.99 & Pass \\
-Short filter of \qty{3}{\milli\second} & 1.187 & 57 & 59.99 & Pass \\
-Current-loop lag of \qty{2}{\milli\second} & 1.159 & 54 & 59.99 & Pass \\
-Phase-locked loop of \qty{20}{\hertz} & 1.181 & 58 & 59.99 & Pass \\
-Fault at the campus, high renewables & 1.071 & 0 & 59.89 & Fail (final frequency) \\
-Fault at the campus, system peak & 1.055 & 0 & 59.94 & Pass \\
-Selected control at the project plant only & 1.222 & 57 & 59.99 & Fail (overvoltage) \\
+Short filter of \qty{2}{\milli\second} & 1.190 & 57 & 59.99 & Pass \\
+Short filter of \qty{3}{\milli\second} & 1.196 & 58 & 59.99 & Pass \\
+Current-loop lag of \qty{2}{\milli\second} & 1.160 & 99 & 59.99 & Pass \\
+Phase-locked loop of \qty{20}{\hertz} & 1.182 & 59 & 59.99 & Pass \\
+Fault at the campus, high renewables & 1.068 & 0 & 59.92 & Pass \\
+Fault at the campus, system peak & 1.057 & 0 & 59.93 & Pass \\
+Selected control at the project plant only & 1.234 & 56 & 59.99 & Fail (overvoltage) \\

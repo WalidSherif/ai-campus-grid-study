@@ -1,6 +1,6 @@
 \chapter{Converter Current Limiting and Equipment Duty}\label{ch:duty}
 \section{Result}
-In the severe fault the limiter holds the solar and wind plant at \qty{1.30}{\pu} and the optional battery at \qty{1.50}{\pu} of converter rating. Without a limit the controls would ask for \num{\DuDemandPlant} and \num{\DuDemandBattery}~pu. The solar and wind plant leaves its limit after \qty{\DuTimePlant}{\milli\second}. The battery stays there for the whole fault, because it tries to hold the voltage of a short-circuited grid. Three programs agree on these currents.
+In the severe fault the limiter holds the solar and wind plant at \qty{1.30}{\pu} and the optional battery at \qty{1.50}{\pu} of converter rating. Without a limit the controls would ask for \num{\DuDemandPlant} and \num{\DuDemandBattery}~pu. The solar and wind plant leaves its limit after \qty{\DuTimePlant}{\milli\second}. The battery stays there for the whole fault, because it tries to hold the voltage of a short-circuited grid. A circuit of the solar and wind plant and its neighbor gives the same voltages in three programs.
 
 \section{Action of the limiter}
 \Cref{fig:limiter} compares the current that the control requests, $|\underline I_0|$ in \cref{eq:limiter}, with the current that flows. The first grid model of the battery had no limit at all, and its current is the reason why the earlier runs in \cref{sec:recovery} could not be used to judge equipment.
@@ -19,25 +19,25 @@ Quantity & {Solar and wind} & {Battery}\\\midrule
 The plant transformers carry the converter current on a smaller rating, which gives the overload in \cref{tab:duty}. It lasts less than \qty{0.1}{\second}, a short time for a transformer. The converters, their protection and the battery cells have no such reserve. A supplier would have to confirm the current for the whole fault, and for \qty{160}{\milli\second} if the breaker needs that long.
 
 \section{Repetition in PSCAD and MATLAB}
-The plant was built again as a three-phase circuit in PSCAD's solver and in MATLAB. It has the filter, the transformer, the current control with a sampling time of \qty{100}{\micro\second} and one sample of delay, and an equivalent of the network. Each fault phase opens at its own current zero. \Cref{tab:dutyprograms,fig:programs} give the results of \DuRuns{} runs.
+The project plant and the existing wind plant at the same connection were built again as a three-phase circuit in PSCAD's solver and in MATLAB. Each plant has its filter, its transformer and a current control with a sampling time of \qty{100}{\micro\second} and one sample of delay. An equivalent represents the rest of the network. Each fault phase opens at its own current zero. \Cref{tab:dutyprograms,fig:programs} give the results of \DuRuns{} runs.
 
-\begin{table}[htb]\centering\small\setlength{\tabcolsep}{3.2pt}
-\caption[Severe fault in three programs]{Severe fault in three programs, all in pu. The voltage is the highest one-cycle value at the converter terminal, the oscillation is taken \qty{50}{\milli\second} after clearing, and the current is the highest momentary value. The weaker network has \num{\SfWeaker} times the impedance.}\label{tab:dutyprograms}
+\begin{table}[htb]\centering\footnotesize\setlength{\tabcolsep}{2.8pt}
+\caption[Severe fault in three programs]{Severe fault in three programs, all in pu. The voltage is the highest one-cycle value at the terminal of the project plant, the oscillation is taken \qty{50}{\milli\second} after clearing, and the current is the highest momentary value. The weaker network has \num{\SfWeaker} times the impedance.}\label{tab:dutyprograms}
 \begin{tabular}{@{}lN{1.3}N{1.3}N{1.3}N{1.3}N{1.3}N{1.3}N{1.2}N{1.2}N{1.2}@{}}\toprule
 Control and case & \multicolumn{3}{c}{Voltage} & \multicolumn{3}{c}{Oscillation} & \multicolumn{3}{c}{Current}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
  & {Python} & {MATLAB} & {PSCAD} & {Python} & {MATLAB} & {PSCAD} & {Python} & {MATLAB} & {PSCAD}\\\midrule
 \tabin{dutyprograms}\bottomrule
 \end{tabular}\end{table}
 
-\begin{figure}[htb]\centering\includegraphics[width=.9\linewidth]{fault_programs}
+\begin{figure}[htb]\centering\includegraphics[width=.8\linewidth]{fault_programs}
 \caption[Selected control in three programs]{Severe fault with the selected control in three programs. (a) Terminal voltage and (b) plant current, both as momentary values. The curves of MATLAB and PSCAD coincide.}\label{fig:programs}
 \end{figure}
 
-The voltages agree within \qty{\DuProgramDV}{\pu} on the network of the study and within \qty{\DuProgramDVWeak}{\pu} on the weaker one. Halving the time step in PSCAD changes the voltage by \qty{\DuHalf}{\pu}. The comparison also shows two values that the phasor model leaves out:
+The voltages agree within \qty{\DuProgramDV}{\pu} and the highest currents within \qty{\DuProgramDI}{\pu}. All three programs show the lasting oscillation of the first current loop and none with the retuned loop. Its amplitude differs between them, because it depends on the sampling of the control. Halving the time step in PSCAD changes the voltage by \qty{\DuHalf}{\pu}. The comparison also shows two values that the phasor model leaves out:
 \begin{itemize}
-\item The limiter acts on the reference. For a moment the real current reaches up to \qty{\DuInstantI}{\pu}, \qty{\DuOver}{\percent} above the limit, and more with sampled than with continuous control.
-\item While the fault phases open one after the other, the terminal voltage reaches \qty{\DuInstantV}{\pu} for less than one cycle. The insulation and the bridge must tolerate this.
+\item The limiter acts on the reference. With the selected control the real current reaches up to \qty{\DuInstantI}{\pu} for a moment, \qty{\DuOver}{\percent} above the limit. The retuned loop contributes to this. With the original voltage control it would raise the highest momentary current from \num{\DuLoopOld} to \qty{\DuLoopNew}{\pu}.
+\item While the fault phases open one after the other, the terminal voltage reaches \qty{\DuInstantVNew}{\pu} for less than one cycle, and \qty{\DuInstantV}{\pu} with the original settings. The insulation and the bridge must tolerate this.
 \end{itemize}
 
 \section{Limits of the comparison}
-All programs use the same equations and network equivalent, so they check the solution and not the data. The equivalent keeps the other plants at their state before the fault and gives lower voltages than \cref{ch:fault}, whose simulation therefore decides. The bridge is averaged, without transformer saturation and surge arresters. A script wrote the PSCAD case as solver input, without a drawing. The battery limiter was checked in the network simulation only.
+All programs use the same equations and network equivalent, so they check the solution and not the data. The equivalent keeps all other plants at their state before the fault and gives lower voltages than \cref{ch:fault}, whose simulation therefore decides. The bridge is averaged, without transformer saturation and surge arresters. A script wrote the PSCAD case as solver input, without a drawing. The battery limiter was checked in the network simulation only.

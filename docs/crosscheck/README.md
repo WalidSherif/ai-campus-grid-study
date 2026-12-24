@@ -7,28 +7,28 @@ Commercial programs were run on the first design and again on the final design. 
 | Program | What was run | Largest difference from Python | Evidence |
 |---|---|---|---|
 | PowerFactory 15.1 | Load flow of the 2,000-bus grid at four operating points with Plan F | 2.2e-5 pu | [Comparison](../../results/pf/final/comparison_loadflow_n1.csv) |
-| PowerFactory 15.1 | 240 outages, 60 at each point, all solved | 0.003 points of loading | [Comparison](../../results/pf/final/comparison_loadflow_n1.csv) |
+| PowerFactory 15.1 | 320 outages, 80 at each point with the 20 most severe ones of the outage screen, all solved | 0.003 points of loading | [Comparison](../../results/pf/final/comparison_loadflow_n1.csv) |
 | PowerFactory 15.1 | Faults at system peak, with and without converters | 0.002 % of positive-sequence impedance, 5.1 % of line-to-ground current | [Comparison](../../results/pf/final/comparison_faults.csv) |
-| PowerFactory 15.1 | Revised campus, 45 states with one or two elements out | 6.2e-6 pu, fault currents 1.0 % lower to 4.4 % higher | [Summary](../../results/pf/campus_revised/summary.json) |
-| PSS/E 36.7 Xplore | 26-bus equivalent, two operating points, 28 outages | about 1e-7 pu, 27 outages solved | [Comparison](../../results/psse/final/comparison_grid.csv) |
+| PowerFactory 15.1 | Revised campus, 45 states: intact, all 28 single outages and 16 of the 378 pairs | 6.2e-6 pu, fault currents 1.0 % lower to 4.4 % higher | [Summary](../../results/pf/campus_revised/summary.json) |
+| PSS/E 36.7 Xplore | 26-bus equivalent, two operating points, 28 outages | 1.2e-7 pu intact and 2.9e-5 pu after outages, 27 outages solved | [Comparison](../../results/psse/final/comparison_grid.csv) |
 | ETAP 19 | Revised campus, load flow and IEC faults, 55 buses | 3.9e-7 pu, 3.4e-5 % of fault current | [Summary](../../results/etap/revised/summary.json) |
-| MATLAB R2024b | Frequency model, the 16 events with the lowest frequency | 1.5e-6 Hz | [Comparison](../../results/reserve_check/matlab/comparison.csv) |
-| MATLAB R2024b and PSCAD 4.5 | Circuit of the plant in the severe fault, 16 runs with Python | 0.003 pu of voltage, 0.010 pu on a weaker network | [Guide](../../results/emt/fault_plant/README.md) |
+| MATLAB R2024b | Frequency model, the two largest plant losses at four operating points, 16 events | 1.7e-6 Hz | [Comparison](../../results/reserve_check/matlab/comparison.csv) |
+| MATLAB R2024b and PSCAD 4.5 | Circuit of the project plant and its neighbor in the severe fault, 16 runs with Python | 0.003 pu of voltage (one-cycle mean), 0.06 pu of momentary current | [Guide](../../results/emt/fault_plant/README.md) |
 
 Differences that needed an explanation:
 
 - **Ground faults, 5.1 %.** PowerFactory gives every transformer that is grounded on both sides a zero-sequence magnetizing branch of 100 times its leakage impedance. The model of this study has none. With this branch the largest difference falls to 0.36 % ([test](../../results/pf/final/ground_fault_cause.csv)).
-- **Outage loading, 98.3 % against 93.2 %.** The exported case lets one plant balance all additional losses, which loads its own transformer. The outage screen shares them among all plants. With one plant, Python gives the PowerFactory value.
+- **Outage loading, 96.6 % against 93.7 %.** This is the transformer outage at Oilton at evening peak, which loads the line from Sinton to Skidmore. The exported case lets one unit at Wadsworth balance all additional losses, which would take it above its rated output. The outage screen shares them among all plants. With one unit, Python gives the PowerFactory value.
 - **PSS/E, one outage without a solution.** The line from Point Comfort to Wadsworth at high renewables has no solution on the equivalent in Python either. On the full grid it has one.
 - **Campus faults, 4.4 %.** The simplified calculation leaves out the motors of the neighboring blocks at 34.5 kV. A pandapower model with these motors agrees within 1.8 %.
 - **ETAP fault currents.** The import treats the whole campus load as motors, and the comparison repeats this in Python. It checks the network data and the method, not the equipment duty.
 
-Not covered by any commercial program: the planning model and its costs, the full-grid simulations of plant losses, faults, damping and load swings, and protection, arc flash and harmonics of the revised campus.
+Not covered by any commercial program: the planning model and its costs, the full-grid simulations of plant losses, faults, damping and load swings, and protection, arc flash and harmonics of the revised campus. The harmonic comparison below belongs to the first campus.
 
 ### Repeating the final runs
 
 1. Write the exchange files: `python -m gridstudy.run_all --only final_check,frequency_check,fault_plant,campus_revised`, and `python -m gridstudy.crosscheck.campus_check` for the campus states.
-2. **PowerFactory.** Run [run_plan.py](../../gridstudy/crosscheck/powerfactory/run_plan.py) and [run_faults.py](../../gridstudy/crosscheck/powerfactory/run_faults.py) with `D` set to `results/pf/final` and `PREFIX='FinalF_'`, then [run_campus.py](../../gridstudy/crosscheck/powerfactory/run_campus.py). The variables are explained in the section on PowerFactory below.
+2. **PowerFactory.** Run [run_plan.py](../../gridstudy/crosscheck/powerfactory/run_plan.py) and [run_faults.py](../../gridstudy/crosscheck/powerfactory/run_faults.py) with `D` set to `results/pf/final` and `PREFIX='FinalG_'`, then [run_campus.py](../../gridstudy/crosscheck/powerfactory/run_campus.py). The variables are explained in the section on PowerFactory below.
 3. **PSS/E.** `python gridstudy/crosscheck/psse/run_psse.py final` with the Python version that PSS/E supports.
 4. **MATLAB.** [run_frequency.m](../../gridstudy/crosscheck/matlab/run_frequency.m) and [run_fault_plant.m](../../gridstudy/crosscheck/matlab/run_fault_plant.m).
 5. **PSCAD.** `python -m gridstudy.crosscheck.fault_plant pscad <folder>` writes the solver input, builds it with GFortran 4.2.1 and runs it without the PSCAD window. The case has no drawing.
@@ -68,8 +68,8 @@ voltage difference of 0.000022 pu equals 0.0022 percentage points of nominal vol
 | Original 2,000-bus case | Maximum voltage difference of 0.000022 pu with reactive limits and 0.035 pu without them | [Base case](../../results/pf/comparison.json) |
 | Plan F, four operating hours | Maximum differences of 0.000022 pu and 0.050 MVA. All 240 outage checks solved. Peak loading differed by at most 0.00061 pp. | [Load flow and N−1](../../results/pf/plan_F/comparison_loadflow_n1.csv) |
 | Plan F at peak, with and without converters | Positive-sequence fault impedance differed by at most 0.002% across 2,000 buses. Line-to-ground current differed by about 0.16% at the median and 5.18% at worst across 1,551 buses. | [Fault comparison](../../results/pf/plan_F/comparison_faults.csv) |
-| Original campus three-phase faults | PowerFactory currents ranged from 0.2% lower to 7.3% higher than the original Python values. The largest difference occurs at 34.5 kV, where the simplified model omits motor infeed. | [Archived block fault duty](../../results/pf/campus_sc_comparison.csv) |
-| Campus harmonics | All six screening verdicts agreed. Only active-front-end drives with 7% detuned capacitors passed. | [Harmonic comparison](../../results/pf/harmonics/comparison.csv) |
+| Original campus three-phase faults | PowerFactory currents were 0.4% to 7.3% higher than the Python values. The largest difference occurs at 34.5 kV, where the simplified model omits motor infeed. | [Archived block fault duty](../../results/pf/campus_sc_comparison.csv) |
+| Campus harmonics | All six verdicts agreed. No combination meets every IEEE 519 limit. Active-front-end converters with 7% detuned capacitors meet the voltage and TDD limits, but orders 23, 25, 35 and 37 exceed their own limits. | [Harmonic comparison](../../results/pf/harmonics/comparison.csv) |
 
 **Outage coverage.** Each of four operating points used 60 non-islanding branch outages, prioritizing the
 project area and highly loaded branches. The 240 checks cover 62 distinct branches. The original sample
@@ -88,7 +88,7 @@ network topology and switched shunts fixed. Only converter fault contributions c
 
 **Harmonic model.** The agreement chart compares total demand distortion (TDD) with constant resistance in
 both programs. The maximum relative difference is 0.0077%. With frequency-dependent resistance in the main
-Python model, the largest difference is 0.69 percentage points. The passing option gives 2.235% in Python
+Python model, the largest difference is 0.69 percentage points. The option that meets this limit gives 2.235% in Python
 and 2.245% in the archived PowerFactory case, against the
 study threshold of 2.5%. The [order-by-order export](../../results/pf/harmonics/orders.csv) preserves the input
 for this comparison. Assumed spectra and aggregate distortion checks do not establish full IEEE 519 compliance.

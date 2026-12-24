@@ -8,30 +8,30 @@
 The study connects a \qty{300}{\mega\watt} AI data center, \qty{500}{\mega\watt} of solar and \qty{300}{\mega\watt} of wind to the synthetic 2,000-bus Texas grid model ACTIVSg2000. It selects the connection points, the grid reinforcements and the campus supply, and tests the design for outages, faults and frequency. The grid is synthetic, so the results rank alternatives. They do not approve a real connection.
 
 \section{Result}
-The campus connects at Wadsworth, \qty{500}{\kilo\volt}, and the plants at Abilene, \qty{230}{\kilo\volt}. The plan needs \RvUps{} network uprates of its own and no battery. The grid costs \musd{\EcNet} per year more than without the project. With the capital and maintenance of the plants the figure is \musd{\EcAll}, against \musd{\EcCampusOnly} for a campus supplied from the grid alone. The plants would pay for themselves at about USD~\num{\EcBreakEven} per kilowatt, a third of the assumed price.
+The campus connects at Wadsworth, \qty{500}{\kilo\volt}, and the plants at Abilene, \qty{230}{\kilo\volt}. The plan needs \RvUps{} network uprates of its own and no battery. The grid costs \musd{\EcNet} per year more than without the project (proven range USD~\EcNetLo{} to~\EcNetHi{}~million). With the capital and maintenance of the plants the figure is about \musd{\EcAll}, or USD~\EcAllWeatherLo{} to~\EcAllWeatherHi{}~million with weather data of five years. A campus supplied from the grid alone costs \musd{\EcCampusOnly}. The plants would pay for themselves only below USD~\num{\EcBreakEven} per kilowatt, far below the assumed USD~\num{\PlantKW}.
 
 \begin{table}[H]\small
 \caption{Main tests of the final design.}\label{tab:brief}
 \begin{tabularx}{\linewidth}{@{}L{31mm}YL{37mm}L{24mm}@{}}\toprule
 Test & Result & Limit & Status\\\midrule
-Loss of any large plant & Frequency at least \qty{\RvLowProject}{\hertz} in \RvRuns{} runs & \qty{59.3}{\hertz} & Pass\\
+Loss of any single plant & Frequency at least \qty{\RvLowProject}{\hertz} in \RvRuns{} runs & \qty{59.3}{\hertz} & Pass\\
 Severe fault at the converters & Voltage at most \qty{\SfPeakMax}{\pu}, power back in \qty{\SfRestore}{\milli\second} & \qty{1.20}{\pu}, \qty{1}{\second} & Pass\\
-Single outages, \num{\InCases} cases & Loading at most \qty{\InLoadMax}{\percent}, voltage \num{\InVmin} to \qty{\InVmax}{\pu} & \qty{95}{\percent} target, 0.90 to \qty{1.10}{\pu} & Pass\\
+Single outages in all 24 blocks, \num{\InAllCases} cases & Loading at most \qty{\InAllLoad}{\percent}, voltage \num{\InAllVmin} to \qty{\InAllVmax}{\pu} & \qty{95}{\percent} target, 0.90 to \qty{1.10}{\pu} & Pass\\
 Damping of oscillations & At least \qty{\InDamp}{\percent} with stabilizers & \qty{5}{\percent} screen & Pass\\
 Campus standby supply & All \RedCases{} original cases and \ExtraAll{} maintenance pairs supplied & No lost load & Pass\\
-Fault at the campus, low load & Frequency settles at \qty{\SfCampusEnd}{\hertz} & \qty{0.02}{\hertz} band & \textbf{Missed}\\\bottomrule
+Fault at the campus, low load & Frequency settles at \qty{\SfCampusEnd}{\hertz} & \qty{0.02}{\hertz} band & Pass\\\bottomrule
 \end{tabularx}\end{table}
 
 \section{What was corrected}
 The first design was tested, and its weaknesses were traced to their causes. No limit was relaxed and no disturbance was made milder.
 
-\textbf{Frequency.} The planning model had no reserve rule, and the loss of the largest plant took the frequency to \qty{\NewNadir}{\hertz}. Counting only the reserve that governors deliver in time closed the gap (\cref{fig:brieff}). The rule costs the grid \musd{\EcSecurity} per year, and it is needed with or without the project.
+\textbf{Frequency.} The planning model had no reserve rule, and the loss of the largest plant took the frequency to \qty{\NewNadir}{\hertz}. Counting only the reserve that governors deliver in time closed the gap (\cref{fig:brieff}). It covers the loss of any single plant, but not both units of the nuclear station at Wadsworth together. The rule costs the grid \musd{\EcSecurity} per year, and it is needed with or without the project.
 
-\textbf{Severe fault.} The first converter model has no solution during this fault, at any time step. A model with a current limit solves it. The original control then raises the voltage to \qty{\SfPeakOld}{\pu} after the fault. Withdrawing the voltage support once, when the voltage returns, keeps it at \qty{\SfPeakMax}{\pu} (\cref{fig:briefv}). An earlier setting passed the network simulation but oscillated in the circuit model and was rejected.
+\textbf{Severe fault.} On the first schedule the first converter model has no solution during this fault, at any time step. A model with a current limit solves it. The original control then raises the voltage to \qty{\SfPeakOld}{\pu} after the fault. Withdrawing the voltage support once, when the voltage returns, keeps it at \qty{\SfPeakMax}{\pu} (\cref{fig:briefv}). The plant and the wind plant next to it disturb each other through their common connection, so their current loops were retuned as well.
 
 \textbf{Standby supply.} With three trains, \SbPairs{} of \ExtraAll{} maintenance cases lost load. Four trains of ten generators per block cover all of them in every placement of the failed parts.
 
-\textbf{Loading.} The first design loaded one line to \qty{99.994}{\percent} after an outage. \InUprates{} common uprates now hold every branch at \qty{\InLoadMax}{\percent} or less.
+\textbf{Loading.} The first design loaded one line to \qty{99.994}{\percent} after an outage. \InUprates{} common uprates now hold every branch at \qty{\InAllLoad}{\percent} or less in all 24 blocks of the year.
 
 \begin{table}[H]\small
 \caption{Cost per year by scope, in million USD.}\label{tab:briefcost}
@@ -41,8 +41,7 @@ Grid cost of the campus with solar and wind, compared with the grid without the 
 The same with capital and maintenance of the plants & \EcAll\\
 Grid cost of the campus alone & \EcCampusOnly\\
 Standby supply of the campus, middle estimate & \EcStandbyYear\\
-Reserve, needed by the grid with or without the project & \EcSecurity\\
-Voltage support and rating margin, needed by the grid with or without the project & \EcShared\\\bottomrule
+Reserve, voltage support and uprates that the grid needs with or without the project & \EcSharedAll\\\bottomrule
 \end{tabularx}\end{table}
 
 \begin{figure}[H]\centering
@@ -59,10 +58,10 @@ Five commercial programs repeated parts of the work on the final design. PowerFa
 
 \section{Limits and next steps}
 \begin{itemize}\setlength{\itemsep}{0pt}
-\item Converter, governor and cost data are typical values. The margin in the severe fault is about \qty{0.015}{\pu}, so the supplier's validated model must confirm it.
-\item The existing wind plant beside the Abilene connection needs the same control change.
-\item The grid itself needs \InUprates{} uprates, voltage support and stabilizers, with a combined cost outside the figures above.
+\item Converter, governor and cost data are typical values. The margin in the severe fault is \qty{\SfSpare}{\pu}, so the supplier's validated model must confirm it.
+\item The existing wind plant beside the Abilene connection needs the same control and current loop.
+\item The grid itself needs \InUprates{} uprates, voltage support and stabilizers. The stabilizers are not priced.
 \item A swinging campus load can excite the grid if the stabilizers are missing. A limit on load swings should be agreed.
-\item Some triple failures and several failed generator starts at once can still interrupt the campus.
+\item Some triple failures can still interrupt the campus. With two trains out, one failed generator start can as well.
 \end{itemize}
 The technical report holds the method, all results and the sources.

@@ -9,15 +9,15 @@
 \texttt{ETAP-LF} & Campus load flow in ETAP & 31 buses, max difference 0.00001 points. Lowest voltage 95.01\,\% with nominal taps & Reported \\
 \texttt{ETAP-SC} & Campus faults in ETAP, two standards & Max difference $3.0\times10^{-5}$\,\% (IEC), $3.2\times10^{-5}$\,\% (ANSI) & Reported \\
 \texttt{ETAP-AF} & Incident energy at main-breaker clearing & 480 V 16.8, 13.8 kV 10.7 cal/cm\textsuperscript{2} (2002 edition 18.0, 12.5) & Reported (screening) \\
-\texttt{PF-HARM} & Same harmonic verdict in both programs & PowerFactory: 6/6 verdicts identical; max TDD difference 0.69 points & Pass \\
+\texttt{PF-HARM} & Same harmonic verdict in both programs & PowerFactory: 6/6 verdicts identical, 6/6 on the totals alone; max TDD difference 0.69 points & Pass \\
 \texttt{MAT-EMT} & Three-phase converter model with sampled control & MATLAB GFL limit SCR 2.65–3.15, 32/32 dip and single-phase fault runs recover & Reported \\
 \texttt{PSCAD-EMT} & Third EMT model, in PSCAD: three-phase, sampled control, switching & PSCAD: GFL limit SCR 2.70–3.20, within 0.05 of MATLAB; 32/32 fault runs recover & Reported \\
 \texttt{VAL-F-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 1 new violation in 4 snapshots & Fail \\
 \texttt{VAL-F-N1} & No material project N-1 violation or new non-convergence & 0 material, 2740 marginal, 0 new unsolved. Up to 6,610 pre-existing per snapshot & Pass \\
-\texttt{VAL-A-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 0 new violations in 4 snapshots & Pass \\
-\texttt{VAL-A-N1} & No material project N-1 violation or new non-convergence & 0 material, 3 marginal, 0 new unsolved. Up to 6,764 pre-existing per snapshot & Pass \\
 \texttt{VAL-C-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 1 new violation in 4 snapshots & Fail \\
 \texttt{VAL-C-N1} & No material project N-1 violation or new non-convergence & 0 material, 2740 marginal, 0 new unsolved. Up to 6,610 pre-existing per snapshot & Pass \\
+\texttt{VAL-A-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 0 new violations in 4 snapshots & Pass \\
+\texttt{VAL-A-N1} & No material project N-1 violation or new non-convergence & 0 material, 3 marginal, 0 new unsolved. Up to 6,764 pre-existing per snapshot & Pass \\
 \texttt{VAL-F-OFF} & Plan F with idle generators offline & 3 of 4 snapshots fail with idle units offline & Fail \\
 \texttt{PV-syst-intact} & Report the P-V convergence margin & Initial POI voltage 1.004 pu. Last solution at +5219 MW (intact grid, system peak) & Reported \\
 \texttt{PV-syst-outage} & Report the P-V convergence margin & Initial POI voltage 0.968 pu. Last solution at +4227 MW (Point Comfort to Wadsworth out, system peak) & Reported \\
@@ -49,10 +49,10 @@
 \texttt{EMT-LVRT} & Recovery after a 0.3 pu, 150 ms source dip & Recovery by SCR (runs recovered/total). GFL SCR 2 (0 of 6), 3 (3/6), 5 (6/6), 10 (6/6). GFM SCR 2 (6/6), 3 (6/6), 5 (6/6), 10 (6/6) & Mixed \\
 \texttt{EMT-SCR} & POI SCR above the sampled GFL thresholds & Bus 3088, N-1 SCR 4.52 on 1,000 MW base. GFL thresholds Python 2.95, MATLAB 3.15, PSCAD 3.20 & Pass \\
 \texttt{CAMP-SC} & Maximum fault current within breaker interrupting rating & worst duty 69\,\% (480 V switchboard) & Pass \\
-\texttt{CAMP-SC-PF} & Independent check of campus fault currents & PowerFactory $-$0.2 to +7.3\,\% against the Python model; worst duty 71\,\% & Pass \\
+\texttt{CAMP-SC-PF} & Independent check of campus fault currents & PowerFactory +0.4 to +7.3\,\% against the Python model; worst duty 71\,\% & Pass \\
 \texttt{CAMP-PROT} & Grade devices at selected currents with $\geq$ 0.30 s margin & Minimum at selected points 0.30 s & Screen only \\
 \texttt{CAMP-AF} & Report incident energy, clearing time and mode & worst 18.8 cal/cm\textsuperscript{2} at 480 V switchboard (main short-time trip); 34.5 kV outside model range & Reported (screening) \\
-\texttt{CAMP-HARM} & Voltage THD and current TDD at the PCC within limits & 1/6 options pass; plain capacitors resonate near h = 6.7 & One option passes \\
+\texttt{CAMP-HARM} & Voltage THD, current TDD and every current order at the PCC within limits & 0 of 6 options meet all limits; 1/6 meet THD and TDD, with orders 23 25 35 37 above their own limit & Fail \\
 \texttt{CAMP-RED-4-to-make-3} & Maintain IT load for single failures with utility available & 1/7 single failures lose IT load (13.8 kV bus) & Fail \\
 \texttt{CAMP-RED-2N} & Maintain IT load for single failures with utility available & 0/7 single failures lose IT load & Pass \\
 \texttt{CAMP-BACKUP} & Maintain IT load under a single failure during utility loss & 1/7 scenarios lose IT load & Fail \\
@@ -91,16 +91,20 @@
 \texttt{BENCH-PF} & Unsaturated ANDES against PowerFactory & 0/7 pass. Maximum angle error 29.923 degrees & Fail \\
 \texttt{MATCH-PF} & Match PowerFactory windings for the 50 ms fault & 7/7 pass. Maximum angle error 0.116 degrees & Pass \\
 \texttt{LONG-PF} & Match PowerFactory windings for the five-cycle fault & 7/7 pass. Maximum angle error 0.845 degrees & Pass \\
-\texttt{FIN-RES} & Frequency at least 59.3 Hz after the loss of any large plant & 56/56 runs above the limit, lowest 59.33 Hz & Pass \\
-\texttt{FIN-DELIV} & Reserve reaches the load without overload after the loss of any single unit & 174,365 cases, highest loading 97\,\% & Pass \\
-\texttt{FIN-FAULT} & Severe fault: voltage at the connection at most 1.20 pu, power back within 1 s & highest 1.185 pu, power back in 57 ms, three faults & Pass \\
-\texttt{FIN-FAST} & Severe fault: no lasting fast oscillation in the circuit model & 0.006 pu left after 50 ms, damping 5.8\,\% on the weaker network & Pass \\
-\texttt{FIN-CAMPUS} & Frequency back within 0.02 Hz after a fault at the campus, low load & 60.025 Hz at the end & Fail \\
-\texttt{FIN-N1} & Every branch at most 95\,\% loaded and voltage within 0.90–1.10 pu after any outage & 25,648 outage cases, highest loading 95.0\,\%, voltage 0.905–1.099 pu & Pass \\
-\texttt{FIN-DAMP} & Damping at least 5\,\% (screening value) & lowest 5.1\,\% with stabilizers & Pass \\
+\texttt{FIN-RES} & Frequency at least 59.3 Hz after the loss of any single plant & 96/96 runs above the limit, lowest 59.32 Hz & Pass \\
+\texttt{FIN-STATION} & Frequency at least 59.3 Hz after the loss of both units of the largest nuclear station & 2,587 MW lost, lowest 58.0 Hz & Fail \\
+\texttt{FIN-DELIV} & Reserve reaches the load without overload after the loss of any single unit & 103,774 cases, highest loading 98\,\% & Pass \\
+\texttt{FIN-FAULT} & Severe fault: voltage at the connection at most 1.20 pu, power back within 1 s & highest 1.186 pu, power back in 57 ms, three faults & Pass \\
+\texttt{FIN-FAST} & Severe fault: no lasting fast oscillation in the circuit model & 0.005 pu left after 50 ms, damping 15.8\,\% on the weaker network & Pass \\
+\texttt{FIN-CAMPUS} & Frequency back within 0.02 Hz after a fault at the campus, low load & 60.018 Hz at the end & Pass \\
+\texttt{FIN-N1} & Every branch at most 95\,\% loaded and voltage within 0.90–1.10 pu after any outage & 25,648 outage cases, highest loading 95.0\,\%, voltage 0.900–1.093 pu & Pass \\
+\texttt{FIN-N1-REST} & The same limits in the 20 other blocks, with existing capacitor banks switched after an outage where needed & 128,240 outage cases, highest loading 94.6\,\%, voltage 0.900–1.099 pu & Pass \\
+\texttt{FIN-AREA} & All large loads of the area leave: grid voltage at most 1.10 pu from 50 ms after clearing & highest 1.098 pu, frequency up to 60.31 Hz & Pass \\
+\texttt{FIN-BASE} & Critical runs repeated with every converter setting on its plant rating & 17/18 runs finish, lowest frequency 59.32 Hz & Reported \\
+\texttt{FIN-DAMP} & Damping at least 5\,\% (screening value) & lowest 7.6\,\% with stabilizers & Pass \\
 \texttt{FIN-STANDBY} & Campus supplied in every original case and every maintenance pair & 70 categories, 9,702 placements, 0 categories lose load & Pass \\
-\texttt{FIN-PF} & Final configuration solves in PowerFactory & largest voltage difference $2.2\times10^{-5}$ pu; 240/240 outages solve & Pass \\
+\texttt{FIN-PF} & Final configuration solves in PowerFactory & largest voltage difference $2.2\times10^{-5}$ pu; 320/320 outages solve & Pass \\
 \texttt{FIN-ETAP} & Revised campus load flow in ETAP & 55 buses, largest voltage difference $3.9\times10^{-7}$ pu & Reported \\
-\texttt{FIN-EMT} & Severe fault circuit in PSCAD and MATLAB & voltage peak of the selected control within 0.0002 pu of Python & Reported \\
-\texttt{FIN-COST} & Annual cost by owner & USD 96.9 million per year with the plants, estimated unit costs & Reported \\
+\texttt{FIN-EMT} & Severe fault circuit in PSCAD and MATLAB & voltage peak of the selected control within 0.0008 pu of Python & Reported \\
+\texttt{FIN-COST} & Annual cost by owner & USD 100.4 million per year with the plants, estimated unit costs & Reported \\
 \texttt{PROC-US} & Large-load and generation interconnection studies follow the TSP/ERCOT process & study methods mirror the steady-state, short-circuit and stability screens; no ERCOT data or approval & Not assessed \\
