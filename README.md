@@ -142,7 +142,7 @@ python -m venv .venv
 | Simulate the plant losses on the secured schedule | `.\.venv\Scripts\python -m gridstudy.run_all --only reserve_check` |
 | Repeat the severe fault study | `.\.venv\Scripts\python -m gridstudy.run_all --only fault_study,integrated_fault` |
 | Repeat the standby study and the campus design | `.\.venv\Scripts\python -m gridstudy.run_all --only standby_options,campus_revised` |
-| Test the final configuration | `.\.venv\Scripts\python -m gridstudy.run_all --only integrated,other_blocks,integrated_final,integrated_dynamics,integrated_fault` |
+| Test the final configuration | `.\.venv\Scripts\python -m gridstudy.run_all --only integrated,other_blocks,integrated_final,integrated_dynamics,converter_base,integrated_fault` |
 | Recalculate the costs | `.\.venv\Scripts\python -m gridstudy.run_all --only economics` |
 | Compare the saved vendor exports again | `.\.venv\Scripts\python -m gridstudy.run_all --only vendor_compare` |
 | Repeat the first design | `.\.venv\Scripts\python -m gridstudy.run_all --only baseline_plan,optimize,flow_audit,site_check,weather,validate` |
