@@ -1,4 +1,4 @@
-\chapter{Input Data and Assumptions}\label{app:data}
+\chapter{Input Data and Assumptions}\label[appendix]{app:data}
 All values in this appendix are assumptions of the study unless a source is given. The project files hold the complete data.
 
 \section{Costs}
@@ -30,7 +30,7 @@ Winter & 120 & 0.50 & 0.66 & 0.55 & 0.42 & 0.08\\
 Mild, high renewables & 155 & 0.41 & 0.56 & 0.80 & 0.52 & 0.12\\\bottomrule
 \end{tabular}\end{table}
 
-The output of the new plant is multiplied by a resource factor for its area, which ranges from 0.90 to 1.10 for wind and from 0.80 to 1.10 for solar. For a gas or coal unit with cost $c_0+c_1P+c_2P^2$, dispatch uses $c_1+c_2P_{\max}$ per MWh, the average variable cost at full output. The fixed term is excluded. Dispatchable units have no minimum output in the planning model. Hydro units run at \qty{45}{\percent} of their capacity times the load level.
+The output of the new plant is multiplied by a resource factor for its area, which ranges from 0.90 to 1.10 for wind and from 0.80 to 1.10 for solar. For a gas or coal unit with cost $c_0+c_1P+c_2P^2$, dispatch uses $c_1+c_2P_{\max}$ per MWh, the average variable cost at full output. In the first design the fixed term is excluded and units have no minimum output. The reserve model of \cref{ch:reserve} includes both, with the values of the published case. Hydro units run at \qty{45}{\percent} of their capacity times the load level.
 
 \section{Dynamic data}
 \begin{table}[H]\centering\small
@@ -78,8 +78,27 @@ Generators & \qty{3}{\mega\watt}, loaded to at most \qty{90}{\percent}, load ste
 Harmonic spectra, 5th, 7th, 11th, 13th & active front end \qtylist{2.0;1.5;1.0;0.8}{\percent}; 12-pulse rectifier \qtylist{1.5;1.0;6.0;4.5}{\percent}\\\bottomrule
 \end{tabularx}\end{table}
 
-\chapter{Requirements and Results}\label{app:trace}
-\Cref{tab:trace} links each requirement of the project to its result. ``Reported'' marks a result without a pass criterion. RMS, PSS, RES and AI-SWING use the earlier control benchmark. TRIP-NEW, TRIP-PLUS and AI-NEW use the revised dispatch.
+\section{Data of the final design}
+\begin{table}[H]\centering\small
+\caption[Data of the final design]{Data added for the final design.}\label{tab:finaldata}
+\begin{tabularx}{\linewidth}{@{}YL{88mm}@{}}\toprule
+Item & Value\\\midrule
+Responsive governors & all hydro and a fixed random \qty{40}{\percent} of the gas and coal plants, droop \qty{5}{\percent}; nuclear plants do not respond\\
+Battery reserve & grid-forming control with \qty{2}{\percent} droop, \qty{1}{\hour} of stored energy behind each credited megawatt\\
+Plant maintenance & \qty{17.16}{USD\per\kilo\watt} per year for solar and \qty{29.64}{USD\per\kilo\watt} for wind~\cite{eia}\\
+Converter of solar and wind & reactance 0.15, resistance 0.005, current limit 1.30, reactive priority, lag of the current loops \qty{1}{\milli\second}, phase-locked loop \qty{10}{\hertz} with damping 0.7\\
+Voltage support & 2~pu of current per pu of voltage change, deadband 0.02, limit 1.05, filter and delay \qty{20}{\milli\second} each, active below 0.85 and above 1.15\\
+Single withdrawal & after a rise of 0.20 above the lowest voltage or above 0.85, short filter \qty{2}{\milli\second}, for \qty{10}{\milli\second}\\
+Active current after a fault & at most 10~pu per second\\
+Grid-forming battery & reactance 0.15, current limit 1.50, droop \qty{2}{\percent} in frequency and \qty{4.5}{\percent} in reactive power, other gains from the published example values~\cite{regfma}\\
+Standby generators, per kilowatt & USD 600, 650 and \num{2140}~\cite{bofa,reopt,irecruit}\\
+UPS and battery, per kilowatt & USD 400, 600 and 800; the middle value is assumed, the others follow~\cite{bofa}\\
+Block transformers, per \unit{\mega\VA} & USD \num{14000}, \num{30000} and \num{45000}, assumed\\
+Low-voltage unit with board, each & USD \num{350000}, \num{600000} and \num{1000000}, assumed\\\bottomrule
+\end{tabularx}\end{table}
+
+\chapter{Requirements and Results}\label[appendix]{app:trace}
+\Cref{tab:trace} links each requirement of the project to its result. ``Reported'' marks a result without a pass criterion. RMS, PSS, RES and AI-SWING use the earlier control benchmark. TRIP-NEW, TRIP-PLUS and AI-NEW use the dispatch of Plan F in the first design. Cases that begin with FIN belong to the final design. A failed case of the first design stays in the table, and the matching FIN case gives the result after the correction.
 
 \begingroup\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{35mm}L{43mm}L{54mm}L{19mm}@{}}

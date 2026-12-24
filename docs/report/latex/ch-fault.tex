@@ -1,0 +1,97 @@
+\chapter{Severe Fault Diagnosis and Mitigation}\label{ch:fault}
+\section{Result}
+The three-phase fault beside the converters, which the first design could not simulate, now solves with its original impedance, duration and operating point. The first converter model has no solution at the instant of the fault, so no solver setting could have helped. A converter model with a proper current limit solves, and it shows that the original control settings are not acceptable: the voltage at the connection rises to \qty{\SfPeakOld}{\pu} after the fault. One change to the control lowers this peak to \qty{\SfPeakNew}{\pu}. The limit is \qty{1.20}{\pu}, so the margin is small and depends on assumed converter data.
+
+The disturbance is the same in every case of this chapter. It is a three-phase fault with a reactance of \qty{0.0001}{\pu} at the Abilene connection that lasts \qty{83}{\milli\second} and ends when the most loaded line opens, at high renewable output and low load.
+
+\section{Cause of the failed simulation}
+The first converter model injects a current that is locked to the angle of its own terminal voltage. Before the fault the plant absorbs a reactive current $I_q$. When the voltage collapses, the low-voltage logic removes the active current and $I_q$ remains. With the terminal voltage $V\ge0$ as the reference and the transformer impedance $R+\mathrm jX$, the voltage at the connection is
+\begin{equation}\label{eq:existence}
+\underline V_{\mathrm{POI}}=V+X I_q-\mathrm jR I_q,\qquad\text{so}\qquad |\underline V_{\mathrm{POI}}|\ge I_q\sqrt{R^2+X^2}.
+\end{equation}
+The plant needs at least \qty{\SfNeed}{\pu} at its connection. During the fault the whole network can supply at most \qty{\SfHave}{\pu}, whatever the angle of the converter. A solution therefore does not exist, and a search from \SfStarts{} random starting points found none. ANDES reports convergence with a residual of \num{\SfRootResidual}, but on a voltage magnitude of \qty{\SfRoot}{\pu}. This is the negative root of the same equation. Smaller time steps and tighter tolerances return the same value.
+
+\begin{figure}[htb]\centering\includegraphics[width=.82\linewidth]{fault_cause}
+\caption[Limit of the first converter model]{Smallest fault reactance for which the first converter model has a solution. The lines follow \cref{eq:existence}, and the markers come from the network solution.}\label{fig:faultcause}
+\end{figure}
+
+At this fault the project plant could absorb at most about \qty{\SfAbsorbPlant}{\mega\var}, and it absorbs \qty{\SfAbsorbed}{\mega\var} (\cref{fig:faultcause}). An existing wind plant nearby could absorb only about \qty{\SfAbsorbWind}{\mega\var}. This explains the earlier observation in \cref{sec:recovery} that raising the voltage set points of both plants makes the case solve. It does not make the case acceptable. In that run the voltage reaches \qty{\SfFirstPeakRaised}{\pu}, and the battery carries \num{\SfFirstCurrent} times its rated current, which no converter of that size can deliver.
+
+\section{Converter model with a current limit}
+The replacement model keeps an internal voltage $\underline E$ behind the filter impedance $\underline Z_{\mathrm f}$, in a frame that turns with the phase-locked loop and not with the terminal voltage. The current follows from
+\begin{equation}\label{eq:limiter}
+\underline I=\underline I_0\,\min\!\left(1,\frac{I_{\max}}{|\underline I_0|}\right),\qquad \underline I_0=\frac{\underline E-\underline V}{\underline Z_{\mathrm f}}.
+\end{equation}
+The size of this current falls steadily as the limiter acts, so exactly one solution exists at every grid voltage, including zero. The structure follows published models for grid-following~\cite{regcc} and grid-forming converters~\cite{regfma}. The solver was written for this project, because ANDES has no such model. In \SfValid{} cases that both programs can solve, the largest differences are \qty{\SfValidHz}{\hertz} in frequency and \qty{\SfValidV}{\pu} in the voltage at the connection.
+
+\section{Acceptance criteria}
+A finished simulation is not enough. \Cref{tab:faultcriteria} lists what a setting must achieve. The limits for the network were written down before the first comparison and were never changed. The two limits on fast oscillations were added later, after the finding in \cref{sec:fastoscillation}, and make the test stricter.
+
+\begin{table}[htb]\centering\small
+\caption[Acceptance criteria for the severe fault]{Acceptance criteria for the severe fault.}\label{tab:faultcriteria}
+\begin{tabularx}{\linewidth}{@{}YL{58mm}L{36mm}@{}}\toprule
+Quantity & Limit & Basis\\\midrule
+Voltage at the connection after clearing & at most \qty{1.20}{\pu}, and at most \qty{1}{\second} above \qty{1.10}{\pu} & PRC-029-2~\cite{prc029}\\
+Active power & \qty{95}{\percent} within \qty{1}{\second} of the return of the voltage & PRC-029-2~\cite{prc029}, tolerance assumed\\
+Current of the solar and wind plant & \qty{1.30}{\pu} & setting of this study\\
+Current of the battery & \qty{1.50}{\pu} & lower end of the published range~\cite{regfma}\\
+Voltage at the converter terminal & at most \qty{1.40}{\pu}, and at most \qty{15}{\milli\second} above \qty{1.20}{\pu} & assumed\\
+Frequency & at least \qty{59.3}{\hertz}, and at the end within \qty{0.02}{\hertz} of \qty{60}{\hertz} & assumed\\
+Fast oscillation in the circuit & at most \qty{\SfRingLimit}{\pu}, \qty{50}{\milli\second} after clearing & assumed\\
+Damping of the fast mode & at least \qty{\SfDampLimit}{\percent}, also at \num{\SfWeaker} times the network impedance & assumed\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Cause of the overvoltage}
+During the fault the plant feeds reactive current to support the voltage. The control sees the voltage through a filter of \qty{20}{\milli\second}. When the fault clears, the filtered value still shows a dip, and the plant pushes up to \qty{\SfQOld}{\mega\var} into a grid whose voltage has already returned (\cref{fig:faultpower}). Limiting the current, giving priority to active current or slowing the recovery hardly changes this. The support has to stop when the voltage comes back.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{fault_waveforms}
+\caption[Voltage and current in the severe fault]{Severe fault on the final configuration with the original settings and with the selected control. (a) Voltage at the connection. (b) Current of the solar and wind plant. The shaded band is the fault.}\label{fig:faultwaveforms}
+\end{figure}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{fault_power}
+\caption[Power recovery after the severe fault]{(a) Active and (b) reactive power of the solar and wind plant in the same two runs.}\label{fig:faultpower}
+\end{figure}
+
+\section{Fast oscillation and choice of the control}\label{sec:fastoscillation}
+The first correction added a permanent fast path that withdraws the support through a filter of 1 or \qty{2}{\milli\second}. With \qty{1}{\milli\second} it met every criterion in the network simulation and was selected at first. A circuit model of the plant then showed that it cannot be used. The terminal voltage oscillates at about \qty{\SfRingHz}{\hertz}, and \qty{50}{\milli\second} after clearing the amplitude is still \qty{\SfRing}{\pu}. Python, MATLAB and PSCAD all show the same oscillation (\cref{fig:faultdamping}). The network simulation works with phasors and cannot represent it, and averages over one cycle hide it.
+
+The fast path closes a second voltage loop that is quick enough to act against the current control. Its damping ratio is \qty{\SfDampFast}{\percent}, so it is unstable, and the oscillation ends only because the control has a deadband. The selected control therefore acts once per dip. When the voltage has risen by \qty{0.2}{\pu} above its lowest value, the slow filter restarts at the reference value and follows the voltage quickly for \qty{10}{\milli\second}. After that the original slow loop is back unchanged. The damping returns to the \qty{\SfDampNew}{\percent} of the original settings, and the remaining oscillation is at most \qty{\SfRingNew}{\pu}.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{fault_damping}
+\caption[Fast oscillation of the rejected control]{Rejected and selected control. (a) Terminal voltage after clearing in PSCAD. (b) Damping of the least damped fast mode when the network is weaker or stronger than in the study.}\label{fig:faultdamping}
+\end{figure}
+
+\Cref{tab:faultcontrols} compares the \SfControlWord{} settings on the final configuration. \SfNetworkPass{} of them pass the network criteria for the original fault, a fault without impedance and a fault of \qty{160}{\milli\second}. Only the single withdrawal also passes in the circuit. The same rule selects it on the first schedule.
+
+\begin{table}[htb]\centering\small
+\caption[Compared control settings]{Control settings compared on the final configuration. The voltage is the highest value of the three faults, and the oscillation is the amplitude \qty{50}{\milli\second} after clearing. Fast path means permanent fast withdrawal with the given filter time.}\label{tab:faultcontrols}
+\begin{tabularx}{\linewidth}{@{}YN{1.0}N{1.3}N{1.3}N{+2.1}N{+2.1}l@{}}\toprule
+Setting & {Changes} & {Voltage at} & {Oscil-} & \multicolumn{2}{c}{Damping (\%), network} & Result\\\cmidrule(lr){5-6}
+ & & {connection} & {lation} & {as in the} & {\num{\SfWeaker} times} & \\
+ & & {(pu)} & {(pu)} & {study} & {weaker} & \\\midrule
+\tabin{faultcontrols}\bottomrule
+\end{tabularx}\end{table}
+
+\section{Checks with changed conditions}
+\Cref{tab:faultchecks} repeats the fault with the selected control under other conditions. \SfChecksPass{} of \SfChecks{} cases pass.
+
+\begin{table}[htb]\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption[Checks of the selected control]{Selected control under changed conditions. The fault is the benchmark fault unless the case names another one. Both overvoltage failures also exceed the limit at the converter terminal.}\label{tab:faultchecks}
+\begin{tabular}{@{}lN{1.3}N{3.0}N{2.2}l@{}}\toprule
+Case & {Voltage at} & {Power back} & {Lowest} & Result\\
+ & {connection (pu)} & {(ms)} & {frequency (Hz)} & \\\midrule
+\tabin{faultchecks}\bottomrule
+\end{tabular}\end{table}
+
+Three cases fail. If the withdrawal is set to act on a rise of only \qty{0.1}{\pu}, it acts during the fault, because the plant's own current raises its terminal voltage by about \qty{\SfOwnRise}{\pu} across the transformer. The single withdrawal is then used up before the grid voltage returns. The setting must stay above this rise, and the selected \qty{0.2}{\pu} does. If only the project plant gets the new control, the existing wind plant next to it still pushes the voltage to \qty{\SfProjectOnly}{\pu}. The change is therefore needed at both plants. The third failure is the fault at the campus with low load. The voltage criteria are met there, but the frequency settles at \qty{\SfCampusEnd}{\hertz}, just outside the band, since no secondary control was modeled.
+
+A further \SfConstants{} runs on the first schedule each change one constant of the converters, such as the filter reactance, the support gain or the ramp of the active current. All of them pass, with at most \qty{\SfConstantsMax}{\pu} at the connection.
+
+\section{Limits of the finding}
+\begin{itemize}
+\item The filter, the control bandwidths and the withdrawal itself are assumptions and not manufacturer data. The generic models used in planning are not meant for the design of ride-through functions~\cite{epri}, so a real plant needs the validated model of its supplier.
+\item The withdrawal must also be set at the existing wind plant next to the connection, which the project does not own. Without it the limit is missed.
+\item The other converter plants of the grid keep the generic model. After the fault they still produce short peaks of up to \qty{\SfOtherMax}{\pu} elsewhere on the high-voltage grid. With the new model at every plant the highest value is \qty{\SfAllNew}{\pu}.
+\item The plant itself loses its damping when the network impedance rises to about \num{\SfLimitZ} times the value of the study, at a short-circuit ratio of \num{\SfLimitScr}. This also happens with the original settings.
+\item Only balanced faults were studied.
+\end{itemize}

@@ -1,5 +1,5 @@
 \chapter{AI Load Behavior}\label{ch:load}
-This chapter uses the fixed benchmark dispatch. On the revised schedule, the response peaks at \qty{\NewHz}{\hertz} with a gain of \num{\NewGain}. The matched square-wave amplitudes are \qty{\NewSwing}{\mega\watt} before and \qty{\NewSwingFix}{\mega\watt} after stabilizers (\cref{tab:replay}).
+The results of this chapter belong to the earlier dispatch. On the dispatch of Plan F, the response peaks at \qty{\NewHz}{\hertz} with a gain of \num{\NewGain}. The matched square-wave amplitudes are \qty{\NewSwing}{\mega\watt} before and \qty{\NewSwingFix}{\mega\watt} after stabilizers (\cref{tab:replay}).
 
 \section{Disconnection after a fault}
 In July 2024 a fault on a \qty{230}{\kilo\volt} line caused about \qty{1500}{\mega\watt} of data center load in the United States to move to backup supply~\cite{nercload}. The simulation repeats this behavior at Wadsworth. The campus leaves the grid when its voltage falls below \qty{0.90}{\pu}. Four responses were tested. The campus stays connected, or returns after \qty{0.5}{\second} of healthy voltage with a one-second ramp, or leaves for good at the first dip, or counts dips and leaves at the third. The thresholds and times of the return are assumed. A last case removes the load of the surrounding area together with the campus.

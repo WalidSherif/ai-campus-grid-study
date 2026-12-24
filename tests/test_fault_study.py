@@ -111,6 +111,26 @@ def test_overvoltage_response_and_blocking():
     d.clip(x, np.array([0.5 + 0j])); assert abs(d.current(x, np.array([0.5 + 0j]))[0]) > 0
 
 
+def test_single_withdrawal_acts_once_per_dip():
+    d, x = device(quick=2.0); d.dt = 0.001
+    v = lambda slow, fast: (x.__setitem__(4, slow), x.__setitem__(7, fast), d.clip(x, np.array([1.0 + 0j])), float(x[4][0]))[-1]
+    assert v(1.03, 1.03) == 1.03 and d.left[0] == 0                    # nothing happens at normal voltage
+    assert v(0.5, 0.05) == 0.5 and v(0.1, 0.20) == 0.1                 # in the dip, and after a small rise
+    assert v(0.1, 0.30) == pytest.approx(1.03) and d.left[0] == pytest.approx(0.010)     # 0.25 pu above the lowest value: withdrawn
+    assert v(0.4, 0.60) == 0.4 and d.left[0] == pytest.approx(0.009)   # not a second time in the same dip
+    assert v(0.8, 1.00) == 0.8                                         # and not when the voltage passes the end of the dip
+    assert v(0.3, 0.30) == 0.3 and v(0.3, 0.90) == pytest.approx(1.03) # a new dip is a new event
+    d, x = device(quick=0.0); d.dt = 0.001
+    assert v(0.1, 0.05) == 0.1 and v(0.1, 1.0) == 0.1 and d.left[0] == 0
+
+
+def test_permanent_fast_withdrawal_is_unstable_and_the_single_one_is_not():
+    d = pd.read_csv(OUT / "emt_check.csv").set_index("case")
+    assert d.mode_damping_pct["once"] == pytest.approx(d.mode_damping_pct["improved"]) and d.mode_damping_pct["once"] > 5 and d.mode_damping_weaker_pct["once"] > 0
+    assert d.mode_damping_pct["quick"] < 0 and not d.circuit_ok["quick"] and d.circuit_ok["once"]
+    assert fs.chosen() == "once"
+
+
 def test_improved_model_solves_the_original_fault_within_its_limits(improved):
     w = improved; m = w["meta"]
     assert m["status"] == "completed" and m["max_residual"] < 1e-9

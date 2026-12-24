@@ -194,11 +194,12 @@ ALL = (siting, joint, voltage_range, pv, frequency, replay_frequency, fault_reco
 
 def main():
     plt.rcdefaults(); plt.rcParams.update(STYLE)     # gridstudy.reporting.figures sets its own style when it is imported
-    FIG.mkdir(parents=True, exist_ok=True); bad = 0
-    for f in ALL:
+    from .final_figures import FIGURES                # imported here because that module uses the helpers above
+    FIG.mkdir(parents=True, exist_ok=True); bad = 0; todo = ALL + FIGURES
+    for f in todo:
         try: f()
         except Exception as e: bad += 1; print(f"{f.__name__}: {type(e).__name__}: {e}")
-    print(len(ALL) - bad, "figures drawn,", bad, "failed")
+    print(len(todo) - bad, "figures drawn,", bad, "failed")
     return bad
 
 

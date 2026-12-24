@@ -1,19 +1,23 @@
 {
- "selected": "quick_1ms",
- "label": "Fast withdrawal, 1 ms filter",
+ "selected": "once",
+ "label": "Single withdrawal when the voltage returns",
  "settings": {
-  "quick": 1.0,
-  "thv": 0.001
+  "quick": 2.0
  },
  "accepted": [
-  "quick_1ms",
-  "quick_k1_1ms",
-  "quick_k1_over"
+  "once"
  ],
- "on_original_schedule": "quick",
- "rule": "passes every criterion for the original, the bolted and the 160 ms fault and settles in the averaged circuit, then fewest changed functions, then lowest POI peak",
+ "on_original_schedule": "once",
+ "circuit_criteria": {
+  "damping_pct": 5.0,
+  "weaker": 1.5,
+  "ring_pu": 0.02
+ },
+ "rule": "passes every criterion for the original, the bolted and the 160 ms fault and stays damped in the averaged circuit, then fewest changed functions, then lowest POI peak",
  "failed_checks": {
   "original converter model": "poi_overvoltage, terminal_overvoltage",
-  "fault at the campus": "final_state"
+  "rise 0.1 pu": "poi_overvoltage, terminal_overvoltage",
+  "fault at the campus": "final_state",
+  "selected control at the project only": "poi_overvoltage, terminal_overvoltage"
  }
 }

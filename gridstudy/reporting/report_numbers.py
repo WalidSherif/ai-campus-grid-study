@@ -441,7 +441,7 @@ def verify():
     put("PfBranches", len(k))
     z, s = f[f.quantity.str.contains("Z1")], f[f.quantity == "line-to-ground current"]; put("PfZ", z.max_pct.max(), 3); put("PfSlg", s.max_pct.max(), 1); put("PfSlgMed", s.median_pct.max(), 2); put("PfSlgN", int(s.buses.iloc[0]))
     put("PsseBuses", int(g.buses.iloc[0])); put("PsseOut", int(g.outages.sum())); put("PsseSolved", int(g.solved_psse.sum())); put("PsseDV", sci(g.max_dv_pu.max())); put("PsseCampus", c.psse_vs_pf_pct.abs().max(), 1)
-    e = csv("etap/comparison_loadflow.csv"); put("EtapDV", sci((e.etap_pct - e.python_pct).abs().max())); put("EtapIEC", csv("etap/comparison_SC_IEC_Max.csv").filter(regex="^diff_").abs().max().max(), 2)
+    e = csv("etap/comparison_loadflow.csv"); put("EtapDV", sci((e.etap_pct - e.python_pct).abs().max())); put("EtapIEC", sci(csv("etap/comparison_SC_IEC_Max.csv").filter(regex="^diff_").abs().max().max()))
     put("EtapArc", csv("etap/comparison_arc_flash.csv").diff_2002_pct.abs().max(), 2)
     h = csv("pf/harmonics/comparison.csv"); put("HarmDiff", (h.pf_tdd_hv - h.python_tdd_hv).abs().max(), 2)
     b = js("fault_benchmark/summary.json"); n = csv("psse/comparison_ninebus.csv").set_index("machine"); q = b["cct_duration_ms"]; rg = lambda k: f"{q[k][0]:.1f}--{q[k][1]:.1f}"
@@ -513,7 +513,8 @@ STAGES = (base, siting, planning, security, faults, voltage, dynamics, ai, repla
 
 def main(out=OUT):
     out = Path(out); (out / "tables").mkdir(parents=True, exist_ok=True); M.clear(); T.clear(); bad = 0
-    for f in STAGES:
+    from .report_final import STAGES as FINAL       # imported here because that module uses the helpers above
+    for f in STAGES + FINAL:
         try: f()
         except Exception as e: bad += 1; print(f"{f.__name__}: {type(e).__name__}: {e}")
     (out / "numbers.tex").write_text("% Written by gridstudy.reporting.report_numbers from results/. Do not edit.\n" + "".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in M.items()), encoding="utf-8")
@@ -523,4 +524,5 @@ def main(out=OUT):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from gridstudy.reporting.report_numbers import main as run     # the module that report_final fills, not this copy of it
+    sys.exit(run())

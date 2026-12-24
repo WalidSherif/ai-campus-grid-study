@@ -1,25 +1,33 @@
 \chapter{Conclusions and Recommendations}\label{ch:conclusions}
 \section{Answers to the study questions}
-Wadsworth, \qty{500}{\kilo\volt}, reaches the campus screening ceiling. For the renewable plant, Abilene, \qty{230}{\kilo\volt}, leads Paris 2 in all five weather years. Paris 2 costs less at equal output. The proposed Abilene connection depends on redispatch and reinforcement.
+\textbf{Connection.} The campus connects at Wadsworth, \qty{500}{\kilo\volt}, and the generation at Abilene, \qty{230}{\kilo\volt}. Abilene leads Paris 2 in all five weather years.
 
-The best plan with solar and wind contains \NUpFWord{} and no battery. The plants save \musd{\FuelSave} of fuel per year on the assumed output, and less on the conservative weather estimate. Neither value repays their capital cost at \usd{\PlantKW} per kilowatt, so a campus supplied from the grid is cheaper.
+\textbf{Lines and storage.} Plan F stays the best plan with solar and wind after the reserve rule was added. It contains \RvUps{} uprates and no battery. The plants save \musd{\EcSaving} per year of fuel and commitment cost and cost \musd{\EcPlantAll}, so a campus supplied from the grid is cheaper. This holds at the assumed cost of \usd{\PlantKW} per kilowatt and at the higher published costs.
 
-With \qty{\SonoraQ}{\mega\var} of reactive support at Sonora, the project adds no violation to the intact grid and no material violation after a single outage. The grid itself needs more. It lacks responsive reserve, stabilizers on the large plants, and reactive support when idle generators are shut down. Two of these findings are serious. The loss of the largest plant fails the frequency limit with or without the project, and the cheapest schedule with the project leaves even less reserve than the one without it. A load swing near \qty{\NewHz}{\hertz} excites an oscillation that the grid already has.
+\textbf{Security and stability.} With the final schedule, the loss of any plant keeps the frequency above \qty{59.3}{\hertz}, and no outage loads a branch above \qty{\InLoadMax}{\percent}. The grid needs responsive reserve, stabilizers, voltage support and \InUprates{} uprates for this, with or without the project.
 
-At the selected plant rating, the averaged grid-following model recovers from the specified voltage dip with either current priority. On the larger \qty{1000}{\mega\watt} base only reactive priority succeeds at the matched X/R. The separate grid-forming model shows a risk of loss of synchronism on a strong grid.
+\textbf{Converter control.} Reactive current priority and a proper current limit are needed. The voltage support must also stop when the voltage returns. A single withdrawal meets the voltage limit after the hardest fault. A permanent fast withdrawal proved unstable in the circuit model.
 
-Crossed feeders and a coordinated transfer correct the main-transformer overload. Three independent trains with \SetsThree{} generators per block cover the \RedCases{} original cases. When utility loss coincides with a fault during maintenance, \ExtraFail{} of \ExtraAll{} further cases still interrupt load.
+\textbf{Campus.} Four independent trains of ten generators per block cover every failure case and every maintenance case studied, in all placements of the failed parts.
 
 \section{Recommendations}
 \begin{enumerate}
-\item Add a responsive reserve of at least the largest plant, and voltage limits, to the planning model, and repeat the outage and frequency studies with the new dispatch.
-\item Test the coordinated transfer of the campus feeders with real relay and switching times.
-\item Agree on a limit on periodic load swings with the campus operator, together with a measurement at the connection point.
-\item Study the loss of several data centers together, because the loss of \qty{\AreaMW}{\mega\watt} exceeds the voltage limit and the loss of this campus does not.
-\item Verify reactive current priority and protection settings with the manufacturer’s model at both grid strengths.
-\item Require proof of recovery at an SCR of 20 or more from any supplier of grid-forming equipment.
-\item Assess faster fault clearing at \qty{480}{\volt} and \qty{13.8}{\kilo\volt}, and measure the harmonic spectrum of the cooling drives before fixing the capacitor design.
+\item Obtain the validated converter model of the supplier and repeat the severe fault with it. The margin to the voltage limit is only about \qty{0.015}{\pu}.
+\item Agree on the same control change with the owner of the wind plant next to Abilene. The project alone cannot meet the limit.
+\item Agree on a limit for periodic load swings with the campus operator, and measure them.
+\item Fit or tune stabilizers on all units of \qty{200}{\mega\VA} and above before a load of this kind connects.
+\item Verify that the four standby trains have separate routes, fuel and controls, and test the transfers.
+\item Study the loss of several data centers together with the operator. The loss of about \qty{1550}{\mega\watt} raises the frequency to \qty{\InRidePeak}{\hertz}.
+\item Assess faster fault clearing in the campus, and measure the harmonics of the cooling drives.
 \end{enumerate}
 
-\section{Remaining uncertainty}
-The largest uncertainty lies in the data. Dynamic, zero-sequence, cost and harmonic data are typical values, and only the output of the new plant was compared with weather data, which gave a lower yield. The support package, the raised reserve and the stabilizers were each shown to work, but not all together on one operating point. The largest gap in the models is the recovery of a grid-forming battery from a nearby fault, which the grid model represents without a realistic current limit. Archived commercial exports cover selected original cases. Python checks cover the revised dispatch and campus routing. A real connection would need the utility's own model, equipment data from the manufacturers, a chronological year of operating points and a review by the grid operator.
+\section{Remaining limitations}
+\begin{itemize}
+\item \textbf{Data.} The grid is synthetic. Dynamic, zero-sequence, cost and harmonic data are typical values. Only the output of the new plants was compared with weather data.
+\item \textbf{Converters.} The filter, the control bandwidths and the withdrawal are assumed. Unbalanced faults were not studied with the new model. Other plants keep a generic model, and short voltage peaks of up to \qty{\SfOtherMax}{\pu} remain elsewhere on the grid in the severe fault.
+\item \textbf{Frequency.} One plant is lost at a time. No secondary control was modeled, which is the reason for the one missed criterion. Loss of a whole plant can overload a line to \qty{\RvDeliveryWorst}{\percent}, with or without the project.
+\item \textbf{Operating points.} Twenty-four blocks represent the year, and the outage study covers four of them. Start-up cost, ramp limits and a second loss are left out.
+\item \textbf{Campus.} Triple outages and simultaneous failed starts can still interrupt load.
+\item \textbf{Verification.} The programs share their input data. Whole-grid stability was studied in Python only.
+\end{itemize}
+A real connection would need the utility's model, manufacturer data, a chronological year of operating points and a review by the grid operator.

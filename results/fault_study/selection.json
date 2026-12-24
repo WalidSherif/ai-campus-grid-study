@@ -1,6 +1,6 @@
 {
-  "selected": "quick",
-  "label": "Fast withdrawal of the voltage-dependent current, 2 ms",
+  "selected": "once",
+  "label": "Single withdrawal when the voltage returns",
   "criteria": {
     "residual_pu": 1e-07,
     "v_poi_max": 1.2,
@@ -57,18 +57,29 @@
       1800.0
     ]
   ],
-  "rule": "passes every criterion, settles in the EMT circuit, then fewest changed settings, then lowest POI peak",
+  "rule": "passes every criterion, stays damped in the EMT circuit, then fewest changed settings, then lowest POI peak",
   "reference_only": {
     "k0": "withdraws voltage-dependent current"
   },
   "accepted": [
     "k0",
     "quick",
+    "once",
     "quick_k1",
     "quick_k3",
     "quick_over"
   ],
-  "rejected_by_emt": [],
+  "rejected_by_emt": [
+    "quick",
+    "quick_k1",
+    "quick_k3",
+    "quick_over"
+  ],
+  "circuit_criteria": {
+    "damping_pct": 5.0,
+    "weaker": 1.5,
+    "ring_pu": 0.02
+  },
   "failed": {
     "original": "no solution",
     "original_bases": "no solution",

@@ -1,34 +1,24 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[a4paper,left=25mm,right=25mm,top=27mm,bottom=25mm,headheight=14pt]{geometry}
-\usepackage{fontspec,amsmath,unicode-math}
+\documentclass[10pt,a4paper]{article}
+% Two-page brief, built by gridstudy.reporting.portfolio. Its numbers are the macros of the report in ../latex/numbers.tex.
+\usepackage{amsmath,fontspec,unicode-math}
 \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \setmathfont{texgyretermes-math.otf}
-\usepackage{booktabs,tabularx,longtable,array,multirow,siunitx,graphicx,xcolor,caption,titlesec,fancyhdr,enumitem,microtype,tikz,float,setspace,needspace}
-\usetikzlibrary{arrows.meta,positioning,calc}
-\definecolor{navy}{HTML}{1F3A5F}\definecolor{blue1}{HTML}{2F6DB5}\definecolor{soft}{HTML}{EEF2F7}\definecolor{mute}{HTML}{5B6673}
-\usepackage[hidelinks,pdftitle={\ReportTitle},pdfauthor={\ReportAuthor}]{hyperref}
-\usepackage[nameinlink,capitalise]{cleveref}
-\graphicspath{{../figures/}}
-\sisetup{group-separator={,},group-minimum-digits=4,range-units=single,range-phrase=--,per-mode=symbol}
-\DeclareSIUnit\pu{pu}\DeclareSIUnit\MVAr{Mvar}\DeclareSIUnit\cal{cal}\DeclareSIUnit\VA{VA}
-% --- headings, running heads, captions
-\titleformat{\section}{\needspace{11\baselineskip}\Large\bfseries\color{navy}}{\thesection}{.7em}{}
-\titleformat{\subsection}{\needspace{6\baselineskip}\large\bfseries\color{navy}}{\thesubsection}{.7em}{}
-\titlespacing*{\section}{0pt}{2.2ex plus .6ex}{1.1ex}\titlespacing*{\subsection}{0pt}{1.7ex plus .5ex}{.7ex}
-\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.4pt}
-\fancyhead[L]{\small\color{mute}\ShortTitle}\fancyhead[R]{\small\color{mute}\ReportAuthor}\fancyfoot[C]{\small\thepage}
-\captionsetup{font=small,labelfont={bf,color=navy},labelsep=period,justification=justified,singlelinecheck=false,skip=6pt}
-\captionsetup[table]{position=top}
-\setlength{\parindent}{0pt}\setlength{\parskip}{.55em}\setstretch{1.06}
-\setlist{itemsep=.25em,topsep=.25em,parsep=0pt,leftmargin=1.6em}
-\renewcommand{\arraystretch}{1.18}\emergencystretch=2em\widowpenalty=10000\clubpenalty=10000
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.2cm,bottom=1.9cm,headheight=14pt]{geometry}
+\usepackage{microtype,graphicx,booktabs,tabularx,array,siunitx,float}
+\sisetup{group-digits=integer,group-separator={,},group-minimum-digits=4,per-mode=symbol}
+\DeclareSIUnit{\pu}{pu}\DeclareSIUnit{\VA}{VA}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\captionsetup[table]{position=top,skip=4pt}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.3ex plus .4ex}{0.5ex}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\doctitle}{Interconnection Study of a 300~MW AI Data Center}
+\newcommand{\docauthor}{Walid Sherif Saeed}
+\fancyhead[L]{\small\doctitle: Executive Brief}\fancyhead[R]{\small\docauthor}\fancyfoot[C]{\small\thepage\ of 2}
+\usepackage[hidelinks,pdftitle={Interconnection Study of a 300 MW AI Data Center: Executive Brief},pdfauthor={Walid Sherif Saeed}]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\graphicspath{{../latex/figures/}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-% --- the main result of a section, stated first
-\newcommand{\result}[1]{\par\smallskip\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{navy}Result.} #1}}\par\smallskip}
-\newcommand{\fig}[5][\linewidth]{\begin{figure}[!htbp]\centering\includegraphics[width=#1]{#2}\caption[#3]{#4}\label{#5}\end{figure}}
-\renewcommand{\topfraction}{.92}\renewcommand{\bottomfraction}{.85}\renewcommand{\textfraction}{.06}\renewcommand{\floatpagefraction}{.85}
-\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
-\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt}
-\renewcommand*\l@section[2]{\addpenalty{-\@highpenalty}\vskip 3pt\begingroup\@tempdima 1.7em\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth\leavevmode\bfseries\advance\leftskip\@tempdima\hskip-\leftskip #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par\endgroup}
-\renewcommand*\l@subsection{\@dottedtocline{2}{1.7em}{2.4em}}\renewcommand*\l@figure{\@dottedtocline{1}{0em}{2em}}\let\l@table\l@figure
-\makeatother
+\newcommand{\musd}[1]{USD~\num{#1}~million}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.45em}\renewcommand{\arraystretch}{1.12}\emergencystretch=1.5em

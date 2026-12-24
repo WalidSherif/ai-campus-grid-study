@@ -1,44 +1,68 @@
-\pagenumbering{roman}
-\begin{titlepage}
-\raggedright
-{\small\sffamily\bfseries\color{blue1} POWER SYSTEMS\quad / \quad INTERCONNECTION STUDY\hfill DECEMBER 2026\par}
-\vspace{2mm}{\color{navy}\rule{\linewidth}{1.1pt}}\par
-\vspace{11mm}
-{\fontsize{29}{33}\selectfont\bfseries\color{navy} Connecting a 300~MW AI campus\\[2pt] and 800 MW of solar and wind\par}
-\vspace{3mm}
-{\Large\color{mute} A planning study on the 2,000-bus synthetic Texas grid\par}
-\vspace{10mm}
-{\large\bfseries \ReportAuthor\par}
-\vfill
-{\small\sffamily\bfseries\color{blue1} KEY FINDING \quad / \quad AI LOAD VARIABILITY\par}
-{\Large\bfseries\color{navy} A \ReplayHz~Hz load swing excites a grid oscillation\par}
-\smallskip
-\includegraphics[width=\linewidth]{dispatch_swings}\par
-{\small In the simulation, campus demand alternates between 150 and 300~MW. Near resonance, each megawatt of sinusoidal demand variation produces \textbf{\ReplayGain~MW} of variation on the lines into the coastal area. For the square wave at right, stabilizers on \ReplayPss{} units reduce the sampled tie-line amplitude from \textbf{\ReplayBefore{} to \ReplayAfter~MW} over the same two cycles before 40~s.\par}
-\vfill
-{\color{navy}\rule{\linewidth}{.65pt}}\par
-{\small\color{mute} Synthetic benchmark \enspace / \enspace ACTIVSg2000 \hfill Transmission planning and campus design\par}
-{\small\color{mute} These results describe a modeled scenario. They establish neither ERCOT feasibility nor equipment ratings for construction.\par}
-\end{titlepage}
-\pagenumbering{roman}\setcounter{page}{2}
-\section*{Executive Summary}\addcontentsline{toc}{section}{Executive Summary}
+\begin{center}
+{\Large\bfseries\doctitle\par}\vspace{0.3em}
+{Executive brief\par}\vspace{0.3em}
+{\docauthor\quad December 2026\par}
+\end{center}
 
-\result{With 500~MW of solar and 300~MW of wind specified, carry \textbf{Plan F} forward. Connect the 300~MW campus at \textbf{Wadsworth 500~kV} and generation at \textbf{Abilene 230~kV}. Uprate the Abilene line and Thompsons transformer. The model selects no battery. Add 5~Mvar at Sonora for evening voltage control.}
+\section{Purpose}
+The study connects a \qty{300}{\mega\watt} AI data center, \qty{500}{\mega\watt} of solar and \qty{300}{\mega\watt} of wind to the synthetic 2,000-bus Texas grid model ACTIVSg2000. It selects the connection points, the grid reinforcements and the campus supply, and tests the design for outages, faults and frequency. The grid is synthetic, so the results rank alternatives. They do not approve a real connection.
 
-\textbf{Annual cost comparison.} The increase in fuel and wire costs is \$\PlanObjective~million per year on assumed output and \$\WeatherPlanLow{} to \$\WeatherPlanHigh~million with regional weather profiles. Under the assumed profile, plant capital raises the annual cost to \$\AllIn~million. Including Sonora brings it to \textbf{\$\PlanAllFixed~million}, versus \textbf{\$\GridObjective~million} for the campus alone. These comparisons exclude shared network costs.
+\section{Result}
+The campus connects at Wadsworth, \qty{500}{\kilo\volt}, and the plants at Abilene, \qty{230}{\kilo\volt}. The plan needs \RvUps{} network uprates of its own and no battery. The grid costs \musd{\EcNet} per year more than without the project. With the capital and maintenance of the plants the figure is \musd{\EcAll}, against \musd{\EcCampusOnly} for a campus supplied from the grid alone. The plants would pay for themselves at about USD~\num{\EcBreakEven} per kilowatt, a third of the assumed price.
 
-\begin{table}[H]\small\caption[Principal results and limitations]{What Plan F changes relative to the synthetic grid.}\label{tab:key}
-\begin{tabularx}{\linewidth}{@{}L{33mm}YL{46mm}@{}}\toprule
-\textbf{Question} & \textbf{Evidence} & \textbf{Interpretation}\\\midrule
-Grid security & One new low voltage in four snapshots. Sonora rises from 0.949978 to \SonoraFix~pu with support. & Before correction, \MarginalCount{} marginal crossings and \SharedUnsolved{} shared non-convergences.\\
-Shared support & Main-grid limits met in \CombinedOutages{} corrected outage cases. Maximum loading is \PeakLargest\,\%. \CombinedIsolated{} cases isolate demand. & \$\CombinedCapital~million in shared equipment. Cost allocation is open.\\
-Inverter control & All 36 benchmark cases finish in step. Four use a modified fault or time step. & Severe fault at original settings still unverified.\\
-Peak plant trip & The minima over 60~s are \ReplayGrid~Hz without the project and \ReplayPlan~Hz with it. Redistributed reserve gives \ReplaySpread~Hz. & Raising reserve gives \ReplayRaised~Hz against the 59.3~Hz screen.\\
-AI load swings & At \ReplayHz~Hz the tie-line response is \ReplayGain{} times the input. Stabilizers raise peak-case damping from \ReplayDamping{} to \ReplayControl\,\%. & Check actual load spectra and controls.\\
-Converter stability & At SCR \SitePlantSCR{} (800~MW), the plant model recovers with either current priority. & At SCR \SiteCombinedSCR{} (1,000~MW), only reactive priority recovers at X/R \MatchedXR.\\
-Campus design & A main outage loads one transformer to 145.1\,\%. Revised feeds and transfers reduce this to 94.4\,\%. & Requires coordinated switching with all ties open.\\\bottomrule
+\begin{table}[H]\small
+\caption{Main tests of the final design.}\label{tab:brief}
+\begin{tabularx}{\linewidth}{@{}L{31mm}YL{37mm}L{24mm}@{}}\toprule
+Test & Result & Limit & Status\\\midrule
+Loss of any large plant & Frequency at least \qty{\RvLowProject}{\hertz} in \RvRuns{} runs & \qty{59.3}{\hertz} & Pass\\
+Severe fault at the converters & Voltage at most \qty{\SfPeakMax}{\pu}, power back in \qty{\SfRestore}{\milli\second} & \qty{1.20}{\pu}, \qty{1}{\second} & Pass\\
+Single outages, \num{\InCases} cases & Loading at most \qty{\InLoadMax}{\percent}, voltage \num{\InVmin} to \qty{\InVmax}{\pu} & \qty{95}{\percent} target, 0.90 to \qty{1.10}{\pu} & Pass\\
+Damping of oscillations & At least \qty{\InDamp}{\percent} with stabilizers & \qty{5}{\percent} screen & Pass\\
+Campus standby supply & All \RedCases{} original cases and \ExtraAll{} maintenance pairs supplied & No lost load & Pass\\
+Fault at the campus, low load & Frequency settles at \qty{\SfCampusEnd}{\hertz} & \qty{0.02}{\hertz} band & \textbf{Missed}\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{What could change the decision?} Five years of regional weather favor Abilene. With the same generation profile at both sites, Paris 2 costs \$\PlanSiteGap~million less per year. Confirm site production before choosing. Three standby trains cover 42 original cases but lose load in six of 28 additional combinations. Verify switching and reserve changes together. The frequency test and shared equipment study use separate dispatches.
+\section{What was corrected}
+The first design was tested, and its weaknesses were traced to their causes. No limit was relaxed and no disturbance was made milder.
 
-\textbf{Verification.} A separate calculation checks line flows and charges for all 31 schedules. The original PowerFactory benchmark covers 240 sampled outages. Matching the generator equations in ANDES reproduces the two vendors' nine-bus stability ranges. The revised dispatch and campus topology use Python simulations. Utility cases and validated equipment models are still required.
+\textbf{Frequency.} The planning model had no reserve rule, and the loss of the largest plant took the frequency to \qty{\NewNadir}{\hertz}. Counting only the reserve that governors deliver in time closed the gap (\cref{fig:brieff}). The rule costs the grid \musd{\EcSecurity} per year, and it is needed with or without the project.
+
+\textbf{Severe fault.} The first converter model has no solution during this fault, at any time step. A model with a current limit solves it. The original control then raises the voltage to \qty{\SfPeakOld}{\pu} after the fault. Withdrawing the voltage support once, when the voltage returns, keeps it at \qty{\SfPeakMax}{\pu} (\cref{fig:briefv}). An earlier setting passed the network simulation but oscillated in the circuit model and was rejected.
+
+\textbf{Standby supply.} With three trains, \SbPairs{} of \ExtraAll{} maintenance cases lost load. Four trains of ten generators per block cover all of them in every placement of the failed parts.
+
+\textbf{Loading.} The first design loaded one line to \qty{99.994}{\percent} after an outage. \InUprates{} common uprates now hold every branch at \qty{\InLoadMax}{\percent} or less.
+
+\begin{table}[H]\small
+\caption{Cost per year by scope, in million USD.}\label{tab:briefcost}
+\begin{tabularx}{\linewidth}{@{}YS[table-format=3.2]@{}}\toprule
+Scope & {Cost}\\\midrule
+Grid cost of the campus with solar and wind, compared with the grid without the project & \EcNet\\
+The same with capital and maintenance of the plants & \EcAll\\
+Grid cost of the campus alone & \EcCampusOnly\\
+Standby supply of the campus, middle estimate & \EcStandbyYear\\
+Reserve, needed by the grid with or without the project & \EcSecurity\\
+Voltage support and rating margin, needed by the grid with or without the project & \EcShared\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{reserve_frequency}
+\caption{Frequency after the loss of the largest plant at system peak, (a) without and (b) with the project.}\label{fig:brieff}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{fault_waveforms}
+\caption{Severe fault at the converters: (a) voltage at the connection and (b) current of the plant.}\label{fig:briefv}
+\end{figure}
+
+\section{Verification}
+Five commercial programs repeated parts of the work on the final design. PowerFactory solves the 2,000-bus grid with bus voltages within \qty{\CvDV}{\pu} of the study and all \CvOutages{} sampled outages. PSS/E agrees on a reduced grid, and ETAP on the campus. MATLAB repeats the frequency events, and MATLAB and PSCAD the circuit of the severe fault. They share the input data, so they check the calculation and not the data. The stability runs of the whole grid exist in Python only.
+
+\section{Limits and next steps}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Converter, governor and cost data are typical values. The margin in the severe fault is about \qty{0.015}{\pu}, so the supplier's validated model must confirm it.
+\item The existing wind plant beside the Abilene connection needs the same control change.
+\item The grid itself needs \InUprates{} uprates, voltage support and stabilizers, with a combined cost outside the figures above.
+\item A swinging campus load can excite the grid if the stabilizers are missing. A limit on load swings should be agreed.
+\item Some triple failures and several failed generator starts at once can still interrupt the campus.
+\end{itemize}
+The technical report holds the method, all results and the sources.

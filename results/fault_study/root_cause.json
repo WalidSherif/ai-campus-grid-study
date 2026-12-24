@@ -213,12 +213,12 @@
     "v_re_there": 0.008831452868257771,
     "scaled_before": 162953.51074621806,
     "scaled_first_fault": 155940.36747070935,
-    "scaled_at_original_fault": 147858.011297692,
+    "scaled_at_original_fault": 134229.0696127513,
     "scaled_worst": 162953.51074621806,
     "newton_iterations_max": 5,
     "residual_max": 4.547473508864641e-12,
     "xf_nearest_zero_terminal_voltage": 0.0001414213562373095,
-    "current_balance_before": 22580.797083466314,
+    "current_balance_before": 37768.67623179952,
     "current_balance_at_fault": 57117.4784154296
   },
   "not_converted": [

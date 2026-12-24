@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{report}
-% Compiled with Tectonic (XeTeX), so the fonts are loaded by name instead of through fontenc.
+% Compiled with XeTeX (Tectonic or TeX Live), so the fonts are loaded by name instead of through fontenc.
 \usepackage{amsmath}
 \usepackage{fontspec,unicode-math}
 \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
@@ -51,4 +51,7 @@
 % floats that fill a page start at the top of it
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{20pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+% a part starts on its own page, with text below the title
+\newcommand{\studypart}[1]{\clearpage\refstepcounter{part}\phantomsection\addcontentsline{toc}{part}{Part~\thepart\quad #1}%
+  \noindent{\LARGE\bfseries Part~\thepart\hspace{0.75em}#1\par}\vspace{0.6em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{1em}}
 \graphicspath{{figures/}{../figures/}}

@@ -26,7 +26,7 @@ Each folder holds the output of one study. The report, the figures and the tests
 | [reserve_check](reserve_check/) | Full simulation of the largest plant trips on the secured dispatch | `reserve_check` | [reserve_check.py](../gridstudy/stability/reserve_check.py) |
 | [standby_options](standby_options/) | Standby layouts, combined outages and the revised campus design | `standby_options`, `campus_revised` | [standby_options.py](../gridstudy/campus_design/standby_options.py) |
 | [fault_study](fault_study/) | Cause and mitigation of the severe fault beside the converters | `fault_study` | [fault_study.py](../gridstudy/stability/fault_study.py) |
-| [integrated](integrated/) | Outage screen and dynamic checks with all measures together | `integrated`, `integrated_dynamics` | [integrated.py](../gridstudy/steady_state/integrated.py) |
+| [integrated](integrated/) | Outage screen, dynamic checks and severe fault with all measures together | `integrated`, `integrated_dynamics`, `integrated_fault` | [integrated.py](../gridstudy/steady_state/integrated.py) |
 | [economics](economics/) | Final costs by grid, plant and campus level | `economics` | [economics.py](../gridstudy/planning/economics.py) |
 | [pf](pf/) | PowerFactory exchange files and exported results | `fault_share`, `harm_check` | [pf_plan.py](../gridstudy/crosscheck/pf_plan.py) |
 | [psse](psse/) | PSS/E exchange files and exported results | Run separately | [psse_check.py](../gridstudy/crosscheck/psse_check.py) |

@@ -17,6 +17,7 @@ import numpy as np, pandas as pd
 from ..core.grid import *
 from ..core.grid import RESULTS
 from . import rms_solver as rs, rms_recovery as rr
+from .fault_emt import STEADY
 from .stage_dynamics import events, prepare, split_project
 
 OUT = RESULTS / "fault_study"
@@ -97,6 +98,7 @@ def plan():
         "fast": ("10 ms voltage filter", 1, both(**fast), None),
         "over": ("Overvoltage response, gain 5 above 1.10 pu, 2 ms filter", 1, both(**over), None),
         "quick": ("Fast withdrawal of the voltage-dependent current, 2 ms", 1, both(**quick), None),
+        "once": ("Single withdrawal when the voltage returns", 1, both(quick=2.0), None),
         "k1_fast": ("K = 1 and 10 ms filter", 2, both(k=1.0, **fast), None),
         "k1_over": ("K = 1 and overvoltage response", 2, both(k=1.0, **over), None),
         "fast_over": ("10 ms filter and overvoltage response", 2, both(**fast, **over), None),
@@ -442,11 +444,11 @@ def candidates(rows):
 def select():
     """Apply the selection rule to the stored cases and the EMT check."""
     rows = pd.read_csv(OUT / "mitigations.csv").to_dict("records"); e = pd.read_csv(OUT / "emt_check.csv").set_index("case")
-    ok = [r for r in candidates(rows) if e.emt_settled[r["case"]]]
+    ok = [r for r in candidates(rows) if e.circuit_ok[r["case"]]]
     best = min(ok, key=lambda r: (r["changes"], r["v_poi_peak"]))["case"] if ok else None
     (OUT / "selection.json").write_text(json.dumps(dict(selected=best, label=plan()[best][0] if best else None, criteria=CRITERIA, ride_through_low=RIDE_LOW, ride_through_high=RIDE_HIGH,
-                                                        rule="passes every criterion, settles in the EMT circuit, then fewest changed settings, then lowest POI peak", reference_only={"k0": "withdraws voltage-dependent current"},
-                                                        accepted=[r["case"] for r in rows if r["accepted"]], rejected_by_emt=[r["case"] for r in candidates(rows) if not e.emt_settled[r["case"]]],
+                                                        rule="passes every criterion, stays damped in the EMT circuit, then fewest changed settings, then lowest POI peak", reference_only={"k0": "withdraws voltage-dependent current"},
+                                                        accepted=[r["case"] for r in rows if r["accepted"]], rejected_by_emt=[r["case"] for r in candidates(rows) if not e.circuit_ok[r["case"]]], circuit_criteria=STEADY,
                                                         failed={r["case"]: r["failed"] for r in rows if not r["accepted"]}), indent=2) + "\n")
     print("selected:", best)
 

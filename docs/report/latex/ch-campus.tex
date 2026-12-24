@@ -38,7 +38,7 @@ Arrangement & {Main, all in} & {Main, one out} & {Block, one out} & {Voltage (pu
 \tabin{mains}\bottomrule
 \end{tabular}\end{table}
 
-The result has a condition. The transfer of the healthy block must happen before the overloaded transformer trips, and the controls that do it were not modeled. The commercial programs were run on the original arrangement and were not repeated on the revised one.
+The result has a condition. The transfer of the healthy block must happen before the overloaded transformer trips, and the controls that do it were not modeled. The commercial programs were run on the original arrangement. \Cref{ch:commercial} covers the later runs on the final campus.
 
 \section{Voltage, faults and protection}
 With automatic tap changers on the main transformers, every campus bus stays between \qty{\CampusVmin}{\pu} and \qty{\CampusVmax}{\pu}, also with one transformer out. With all taps fixed at nominal, ETAP finds \qty{\EtapVmin}{\percent} at the \qty{480}{\volt} switchboard, which is the edge of the permitted band. Tap changers are therefore needed.
@@ -94,7 +94,7 @@ Three independent trains cover all \RedCases{} cases. Each train has a \qty{60}{
 \subsection*{Transfer during a utility outage}
 With two trains available, the generators can supply \qty{\ThreeMin}{\mega\watt} against a block load of \qty{50}{\mega\watt}. The longest modeled transfer takes \qty{\PickupThree}{\second}. That leaves \qty{\UpsMargin}{\second} of the assumed \qty{\UpsTime}{\second} of battery autonomy. This result assumes that all available generators start and that cooling and auxiliary loads tolerate the transfer delay.
 
-\subsection*{When only one train remains}
+\subsection*{When only one train remains}\label{sec:onetrain}
 If maintenance, a failure and a utility outage coincide, \ExtraFail{} of \ExtraAll{} additional cases still lose load. A single train with eleven generators cannot carry the block. Increasing the total to \SetsBound{} generators per block covers those cases in the capacity model, with just \qty{\BoundMargin}{\mega\watt} to spare.
 
-Before selecting a layout, the designer would need to verify independent cable routes, fuel supplies and controls, test the transfer sequence and check the space and cost of the additional equipment.
+\Cref{ch:standby} replaces this layout with one that covers all cases. Before selecting a layout, the designer would need to verify independent cable routes, fuel supplies and controls, test the transfer sequence and check the space and cost of the additional equipment.

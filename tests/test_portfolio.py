@@ -83,7 +83,7 @@ def test_latex_error_preserves_the_published_pdf_and_diagnostic(tmp_path, monkey
     published = tmp_path / "published.pdf"
     published.write_bytes(b"previous version")
     monkeypatch.setattr(portfolio, "TEX", tmp_path)
-    monkeypatch.setattr(portfolio, "engine", lambda: "tectonic")
+    monkeypatch.setattr(portfolio, "engine", lambda: ["tectonic"])
     failure = subprocess.CompletedProcess(
         [], 1, stdout="", stderr="Unable to find standard directories"
     )

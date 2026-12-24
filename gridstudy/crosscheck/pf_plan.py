@@ -64,11 +64,13 @@ def delta_side(c):
     return np.where(low[f] & (c.bus[t, BKV] >= KV_GEN), 1, np.where(low[t] & (c.bus[f, BKV] >= KV_GEN), 2, 0))
 
 
-def fault_currents(c, with_ibr):
+def fault_currents(c, with_ibr, magnetizing=None):
     """Bolted 3ph, LL, SLG and LLG currents (kA) at every bus for 1.0 pu before the fault, and |Z1| in ohms.
 
     Loads (constant impedance), line charging and shunts are in the positive and negative sequence, as in
-    PowerFactory's complete method; in the zero sequence only line charging is."""
+    PowerFactory's complete method; in the zero sequence only line charging is. `magnetizing` adds a zero-sequence
+    magnetizing branch to every transformer grounded on both sides, as a multiple of its leakage impedance.
+    PowerFactory assumes 100 unless the type says otherwise."""
     n, base = len(c.bus), c.baseMVA
     m = machines(c); use = (m.on == 1) & ((m.ibr == 0) | with_ibr)
     b = c.gen[:, GBUS].astype(int)
@@ -84,6 +86,10 @@ def fault_currents(c, with_ibr):
         i = int(c.branch[k, T if ds[k] == 1 else F])
         tap = c.branch[k, TAP] or 1.0
         Y0[i, i] += 1 / (c.branch[k, R] + 1j * c.branch[k, X]) / (tap ** 2 if ds[k] == 2 else 1)
+    for k in np.flatnonzero(tr & (ds == 0) & on) if magnetizing else ():
+        i, j = int(c.branch[k, F]), int(c.branch[k, T])
+        y = 1 / (1j * magnetizing * abs(c.branch[k, R] + 1j * c.branch[k, X])) / 2
+        Y0[i, i] += y / (c.branch[k, TAP] or 1.0) ** 2; Y0[j, j] += y
     tiny = np.eye(n) * 1e-9j
     z1 = np.diag(np.linalg.inv(Y1 - tiny)); z0 = np.diag(np.linalg.inv(Y0 - tiny))
     ib = base / np.sqrt(3) / c.bus[:, BKV]

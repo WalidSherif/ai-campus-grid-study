@@ -388,7 +388,7 @@ def traceability():
         add("US", "Campus", "Campus load flow in ETAP", "Project criterion", "ETAP-LF", f"{len(el)} buses, max difference {(el.etap_pct - el.python_pct).abs().max():.5f} points. Lowest voltage {el.etap_pct.min():.2f} % with nominal taps", "reported", "results/etap/comparison_loadflow.csv", "main transformers need on-load tap changers holding 34.5 kV at 1.02 pu")
     if ei is not None and ea is not None:
         dm = lambda t: t[[c for c in t if c.startswith("diff")]].abs().max().max()
-        add("US", "Fault duty", "Campus faults in ETAP, two standards", "IEC 60909-0 and ANSI C37", "ETAP-SC", f"Max difference {dm(ei):.3f} % (IEC), {dm(ea):.3f} % (ANSI)", "reported", "results/etap/comparison_SC_IEC_Max.csv, results/etap/comparison_SC_ANSI.csv")
+        add("US", "Fault duty", "Campus faults in ETAP, two standards", "IEC 60909-0 and ANSI C37", "ETAP-SC", f"Max difference {dm(ei):.1e} % (IEC), {dm(ea):.1e} % (ANSI)", "reported", "results/etap/comparison_SC_IEC_Max.csv, results/etap/comparison_SC_ANSI.csv")
         arc = rd("etap/comparison_arc_flash.csv")
         if arc is not None:
             buses = arc.set_index("bus", verify_integrity=True)
@@ -529,6 +529,8 @@ def traceability():
             f"{cases.tag.nunique()} configurations, {len(cases)} site cases, {scenarios} sensitivities. Includes penalties. Renewable capital priced separately",
             "reported", "results/optimize/alternatives.csv, results/optimize/sensitivity.csv, results/optimize/plant_cost.json")
     corrective_tests(add)
+    from .report_final import requirements       # rows of the final design
+    requirements(add)
     add("US", "Interconnection process", "Large-load and generation interconnection studies follow the TSP/ERCOT process", "ERCOT Planning Guide s.5 (generation), large-load interconnection process",
         "PROC-US", "study methods mirror the steady-state, short-circuit and stability screens; no ERCOT data or approval", "not assessed", "docs/report/Portfolio_Report.pdf", "formal study by the TSP and ERCOT")
     # UAE applicability register: separate 50 Hz exercise, never a compliance claim

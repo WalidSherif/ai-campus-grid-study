@@ -70,11 +70,50 @@ def rms(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, h=1 / 4000):
         t = n * h; v, i = volt(x, t); e, z = source(t)
         rows.append((t, abs(v[0]), abs(i), (v[0] * i.conjugate()).real, (v[0] * i.conjugate()).imag, abs(e + z * i)))
         a = f(x, t); b = f(x + h / 2 * a, t + h / 2); c = f(x + h / 2 * b, t + h / 2); k = f(x + h * c, t + h * (1 - 1e-9))
-        x = x + h / 6 * (a + 2 * b + 2 * c + k); d.clip(x, volt(x, t)[0])
+        x = x + h / 6 * (a + 2 * b + 2 * c + k); d.dt = h; d.clip(x, volt(x, t)[0])
     return dict(zip(("t", "v", "i", "p", "q", "v_poi"), np.array(rows).T))
 
 
-def emt(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, dt=5e-6, every=20, point=0.0):
+def weaker(eq, z):
+    """The network with its impedance times z and the same voltage at the plant for the output before the fault. System base."""
+    i0 = (eq["s0"] / eq["v0"]).conjugate()
+    return {**eq, **{w: (eq[w][0] + (1 - z) * eq[w][1] * i0, z * eq[w][1]) for w in ("before", "after")}}
+
+
+def least_damped(eq, sets, z=1.0, output=1.0):
+    """Frequency (Hz) and damping ratio (%) of the least damped oscillation of the control and the circuit after clearing.
+
+    Small-signal, with the voltage loop closed (no deadband). A withdrawal that acts all the time (quick = 1) is part of
+    that loop, a single withdrawal (quick = 2) is not. `output` is the share of the output before the fault."""
+    q = {**rs.REGC, **sets}; s = {**sets, "db": 0.0, "quick": 0.0, "trv": q["thv"] if q["quick"] == 1 else q["trv"]}
+    e = weaker(eq, z); vp, zt = e["after"][0], e["after"][1] + e["zg"]; v, s0 = e["v0"], complex(e["s0"].real * output, e["s0"].imag)
+    for _ in range(200): v = vp + zt * (s0 / v).conjugate()
+    lam = emt({**e, "s0": s0, "v0": v, "vref": abs(v), "before": e["after"]}, s, 1.0, modes=True)
+    m = lam[(np.abs(lam - 1j * W0) > 1) & (lam.imag > 2 * math.pi * 20) & (lam.imag < 2 * math.pi * 1500)]     # the two series branches share one current: that state only turns at 60 Hz
+    m = m[np.argmin(-m.real / np.abs(m))]
+    return float(m.imag / 2 / math.pi), float(-100 * m.real / abs(m))
+
+
+def _modes(deriv, y, t0):
+    """Eigenvalues of the circuit in the frame that turns at 60 Hz, at the balance point next to y."""
+    w = cmath.exp(1j * W0 * t0); vec, turning = range(7), range(5)
+    pack = lambda y: np.array([p for k, a in enumerate(y) for p in ((complex(a).real, complex(a).imag) if k in vec else (a,))], float)
+
+    def f(x):
+        y = [complex(x[2 * k], x[2 * k + 1]) for k in vec] + [float(a) for a in x[14:]]
+        r = list(deriv([a * w if k in turning else a for k, a in enumerate(y)], t0))
+        return pack([a / w - 1j * W0 * y[k] if k in turning else a for k, a in enumerate(r)])
+
+    x = pack([a / w if k in turning else a for k, a in enumerate(y)]); jac = lambda x: np.array([(f(x + h) - f(x - h)) / 2e-6 for h in np.eye(len(x)) * 1e-6]).T
+    for _ in range(30):
+        r = f(x)
+        if np.abs(r).max() < 1e-7: break
+        x = x - np.linalg.lstsq(jac(x), r, rcond=1e-10)[0]
+    else: raise FloatingPointError("no balance point")
+    return np.linalg.eigvals(jac(x))
+
+
+def emt(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, dt=5e-6, every=20, point=0.0, modes=False):
     """Instantaneous solution. `point` shifts the fault inception on the voltage wave, in electrical radians."""
     eq = scale(eq); q = {**rs.REGC, **sets}
     lc, rc, cap = q["xf"], RF, q["imax"]
@@ -87,7 +126,7 @@ def emt(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, dt=5e-6, every=20, point
     # states: converter current, capacitor voltage, transformer current, grid current, converter voltage (stationary frame),
     #         feed-forward voltage and current-controller integral (PLL frame), PLL angle, PLL integrator, |v|, iq reference, ip, fast |v|
     y = [ic0, vc0, i0, i0, uc0, v0, uc0 - v0 - 1j * lc * ic0, th0, 0.0, abs(v0), eq["s0"].imag / abs(v0), eq["s0"].real / abs(v0), abs(v0)]
-    open_, faulted, cleared, rows, prev, spike = [], False, False, [], None, 0.0
+    open_, faulted, cleared, rows, prev, spike, lowest, done, left = [], False, False, [], None, 0.0, math.inf, False, 0.0
     en, zn = eq["before"]
     clamp = lambda a, lo, hi: lo if a < lo else hi if a > hi else a
     offset = point / W0
@@ -107,7 +146,7 @@ def emt(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, dt=5e-6, every=20, point
         rot = cmath.exp(-1j * (th + W0 * t)); vdq, idq = vt * rot, ic * rot; v = abs(vt); vq = vdq.imag
         track = v >= q["vfrz"]
         dw = clamp((q["kppll"] * vq if track else 0) + xw, -q["wmax"], q["wmax"])
-        e = eq["vref"] - (max(vm, vh) if q["quick"] else vm); db = q["db"]; e = e - db if e > db else e + db if e < -db else 0.0
+        e = eq["vref"] - (max(vm, vh) if q["quick"] == 1 else vm); db = q["db"]; e = e - db if e > db else e + db if e < -db else 0.0
         iq = clamp(iqr + clamp(q["k"] * e, -q["iqmax"], q["iqmax"]) - q["khv"] * max(vh - q["volim"], 0.0), -cap, cap); ip = clamp(ipr, -cap, cap)
         if q["prio"] == "Q": ip = clamp(ip, -math.sqrt(cap * cap - iq * iq), math.sqrt(cap * cap - iq * iq))
         else: m = math.sqrt(cap * cap - ip * ip); iq = clamp(iq, -m, m)
@@ -123,12 +162,13 @@ def emt(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, dt=5e-6, every=20, point
         dip = v <= q["vdip"] or v >= q["vup"]
         d = [W0 / lc * (uc - vt - rc * ic), W0 / CF * (ic - ig), W0 / lg * (vt - vp - rg * ig), W0 / zn.imag * (vp - en * w - zn.real * i_n),
              (u / rot - uc) / TD, (vdq - vf) * FF, 0j if sat else ki * err, dw, q["kipll"] * vq if track and abs(xw) < q["wmax"] else 0.0,
-             (v - vm) / q["trv"], 0.0 if dip else (eq["s0"].imag / vl - iqr) / q["tiq"], min((want - ipr) / q["te"], q["ramp"]), (v - vh) / q["thv"]]
+             (v - vm) / (q["thv"] if left > 1e-9 else q["trv"]), 0.0 if dip else (eq["s0"].imag / vl - iqr) / q["tiq"], min((want - ipr) / q["te"], q["ramp"]), (v - vh) / q["thv"]]
         return (d, (t, v, abs(ic), (vt * ic.conjugate()).real, (vt * ig.conjugate()).imag, abs(vp), abs(ig), abs(ref))) if full else d
 
     # the capacitor and the grid voltage must rotate with the frame before the fault: start in the settled state
     t0 = start - 0.35 - offset
     turn = cmath.exp(1j * W0 * t0); y = [a * turn for a in y[:5]] + y[5:]
+    if modes: return _modes(deriv, y, t0)
     n = int(round((tend - t0) / dt)); on = int(round((start - t0) / dt)); off = int(round((clear - t0) / dt))
     for k in range(n + 1):
         t = t0 + k * dt
@@ -147,6 +187,11 @@ def emt(eq, sets, xf, start=1.0, clear=1.083, tend=2.5, dt=5e-6, every=20, point
         b = deriv([p + dt / 2 * s for p, s in zip(y, a)], t + dt / 2); c = deriv([p + dt / 2 * s for p, s in zip(y, b)], t + dt / 2)
         e_ = deriv([p + dt * s for p, s in zip(y, c)], t + dt)
         y = [p + dt / 6 * (s1 + 2 * s2 + 2 * s3 + s4) for p, s1, s2, s3, s4 in zip(y, a, b, c, e_)]
+        if q["quick"] == 2:                                                            # restart of the slow filter when the voltage returns
+            low = y[12] < q["vdip"]; back = not done and (y[12] > min(lowest, y[12]) + q["vrise"] if low else lowest < math.inf)
+            left = q["twin"] if back else max(left - dt, 0.0)
+            if back: y[9] = max(y[9], eq["vref"])
+            lowest, done = (min(lowest, y[12]), done or back) if low else (math.inf, False)
         if not math.isfinite(abs(y[0])) or abs(y[0]) > 1e4: raise FloatingPointError(f"EMT solution diverged at {t:.5f} s")
     out = dict(zip(("t", "v", "i", "p", "q", "v_poi", "i_gsu", "i_ref"), np.array(rows).T))
     return {**out, "i_spike": spike, "t_open": t_open if cleared else math.nan}
@@ -156,6 +201,24 @@ def smooth(t, x, width=1 / 60):
     """One-cycle moving mean, which removes the 60 Hz ripple that a DC offset causes in the rotating quantities."""
     n = max(1, int(round(width / (t[1] - t[0]))))
     return np.convolve(np.pad(x, (n - 1, 0), mode="edge"), np.ones(n) / n, "valid")
+
+
+def ringing(t, v, clear):
+    """Frequency, damping ratio and size of the fast voltage oscillation after clearing. Uses the instantaneous magnitude, because a one-cycle mean hides it."""
+    dt = t[1] - t[0]; n = int(round(1 / 60 / dt)); x = v - np.convolve(np.pad(v, (n // 2, n - 1 - n // 2), mode="edge"), np.ones(n) / n, "valid")
+    k = (t > clear + 0.012) & (t < clear + 0.1); f = np.fft.rfftfreq(16384, dt)[np.abs(np.fft.rfft((x[k]) * np.hanning(k.sum()), 16384)).argmax()]
+    early, late = (np.abs(x[(t > clear + a) & (t < clear + b)]).max() for a, b in ((0.020, 0.035), (0.050, 0.065))); d = math.log(early / late) / 0.030
+    return dict(emt_ring_hz=float(f), emt_ring_damping_pct=100 * d / math.hypot(d, 2 * math.pi * f), emt_ring_50ms_pu=float(late))
+
+
+STEADY = dict(damping_pct=5.0, weaker=1.5, ring_pu=0.02)
+
+
+def steady(row):
+    """Accept a control in the circuit: it settles, no oscillation above 0.02 pu is left 50 ms after clearing, and every
+    oscillation of the closed voltage loop has 5 % damping, also with 1.5 times the network impedance. The 5 % is the
+    damping target of the study for generators. The other two values are ASSUMED."""
+    return bool(row["emt_settled"] and row["emt_ring_50ms_pu"] <= STEADY["ring_pu"] and min(row["mode_damping_pct"], row["mode_damping_weaker_pct"]) >= STEADY["damping_pct"])
 
 
 def compare(eq, sets, xf, label, tend=2.5, point=0.0, dt=5e-6, clear=1.083):
@@ -174,4 +237,8 @@ def compare(eq, sets, xf, label, tend=2.5, point=0.0, dt=5e-6, clear=1.083):
     row["v_poi_peak_rms"], row["v_poi_peak_emt_one_cycle"] = float(a["v_poi"][a["t"] > clear].max()), float(smooth(t, b["v_poi"])[t > clear].max())
     end = t > t[-1] - 0.3; p = smooth(t, b["p"])[end]; p0 = a["p"][0]
     row["emt_settled"] = bool(np.ptp(p) < 0.01 * p0 and abs(p.mean() / p0 - 1) < 0.01)                        # steady within 1 % in the last 0.3 s
+    row.update(ringing(t, b["v"], clear))
+    for name, z in (("", 1.0), ("_weaker", STEADY["weaker"])):
+        row[f"mode_hz{name}"], row[f"mode_damping{name}_pct"] = min((least_damped(eq, sets, z, p) for p in (1.0, 0.05)), key=lambda m: m[1])
+    row["circuit_ok"] = steady(row)
     return row, a, b

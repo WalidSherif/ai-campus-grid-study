@@ -20,7 +20,7 @@ from .stabilize import LIGHT, PEAK, pss_buses
 
 OUT = RESULTS / "integrated"
 FULL = "200 MVA and above"
-KINDS = ("fault at campus POI", "fault at renewable POI", "campus load rejection", "renewable plant trip")
+KINDS = {"fault at campus POI": 20.0, "fault at renewable POI": 20.0, "campus load rejection": 20.0, "renewable plant trip": 120.0}     # run time in s; the frequency after a plant trip falls slowly
 
 
 def run_job(j):
@@ -48,7 +48,7 @@ def main(workers=5):
     for (b, project), (c, r) in base.items():
         full = pss_buses(c)
         D += [("damping_job", (b, project, n, s, f, c, r)) for n, s in (("none", set()), (FULL, full))]
-        T += [("trip_job", (b, project, "final", k, full, 20.0, f, c, r)) for k in (KINDS if project else KINDS[:2])]
+        T += [("trip_job", (b, project, "final", k, full, tend, f, c, r)) for k, tend in KINDS.items() if project or "fault" in k]
         if not project:
             continue
         H += [("freq_job", (b, n, s, f, c, r)) for n, s in (("none", set()), (FULL, full))]

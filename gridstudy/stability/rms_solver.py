@@ -46,9 +46,12 @@ RAW = ("Kqv", "Iqh1", "Rrpwr", "Lvpl1", "Khv")
 WN = 2 * np.pi * 10
 REGC = dict(kind="regc", rf=0.005, xf=0.15, te=0.001, imax=1.3, prio="Q", k=2.0, db=0.02, iqmax=1.05, vdip=0.85, vup=1.15,
             trv=0.02, tiq=0.02, kppll=2 * 0.7 * WN, kipll=WN ** 2, wmax=W0 * 0.1, vfrz=0.15, zerox=0.4, brkpt=0.9,
-            lvpl1=1.22, ramp=10.0, volim=1.2, khv=0.7, thv=0.002, quick=0.0, vblock=0.0, zt=0.0)
+            lvpl1=1.22, ramp=10.0, volim=1.2, khv=0.7, thv=0.002, quick=0.0, vrise=0.2, twin=0.010, vblock=0.0, zt=0.0)
 # volim and khv lower the reactive current when the terminal voltage passes volim, with their own short filter thv.
-# quick = 1 withdraws the voltage-dependent current with that short filter when the voltage returns.
+# quick = 1 withdraws the voltage-dependent current with that short filter for as long as the short filter is above the slow one.
+# quick = 2 withdraws it once per dip: when the short filter has risen vrise above its lowest value, or passes vdip, the slow
+# filter restarts at the reference voltage and follows with the time constant thv for the time twin. After that the original
+# slow voltage loop is back unchanged.
 # Below vblock the converter gives no current. The voltage for this decision is the one behind the impedance zt.
 # Improved grid-forming model: example values of PNNL-35110 Table 1, except the 2 % droop, the 4.5 % Q droop and the Q
 # range, which keep the study's settings, and imax, which takes the lower end of the documented 1.5 to 3 pu.
@@ -366,13 +369,15 @@ class Regc(Capped):
         z = np.zeros(len(dev))
         self.x0 = np.array([th, z, e.real, e.imag, vm, s.imag / vm, s.real / vm, vm])
         self.q_first = np.array([q["prio"] == "Q" for q in sets])
+        self.lowest, self.done = np.full(len(dev), np.inf), np.zeros(len(dev), bool)   # of the dip in progress
+        self.left, self.dt = np.zeros(len(dev)), 0.0                                   # remaining time of the short filter, last step
 
     def emf(self, x):
         return (x[2] + 1j * x[3]) * np.exp(1j * x[0])
 
     def command(self, x):
         """Active and reactive current commands inside the circular limit, with the chosen priority."""
-        seen = np.where(self.quick > 0, np.maximum(x[4], x[7]), x[4])
+        seen = np.where(self.quick == 1, np.maximum(x[4], x[7]), x[4])
         inj = np.clip(self.k_ * deadband(self.vref - seen, self.db), -self.iqmax, self.iqmax)
         iq = np.clip(x[5] + inj - self.khv * np.maximum(x[7] - self.volim, 0), -self.imax, self.imax)
         ip = np.clip(x[6], -self.imax, self.imax)
@@ -393,11 +398,16 @@ class Regc(Capped):
         # up at the recovery ramp, down with the closed-loop lag. The state is the ramped value, so it cannot wind up.
         dip_ = np.clip((want - x[6]) / self.te, np.where(want < 0, -self.ramp, -1e4), np.where(want > 0, self.ramp, 1e4))
         return np.array([w, np.where(track & (np.abs(x[1]) < self.wmax), self.kipll * vq, 0), (e.real - x[2]) / self.te, (e.imag - x[3]) / self.te,
-                         (v - x[4]) / self.trv, np.where(dip, 0, (self.q0 / vf - x[5]) / self.tiq), dip_, (v - x[7]) / self.thv]) * self.on
+                         (v - x[4]) / np.where(self.left > 1e-9, self.thv, self.trv), np.where(dip, 0, (self.q0 / vf - x[5]) / self.tiq), dip_, (v - x[7]) / self.thv]) * self.on
 
     def clip(self, x, V):
         v = np.abs(V - self.zt * self.current(x, V) / self.k)
         self.blocked = np.where(self.blocked, v < self.vblock + 0.05, v < self.vblock)
+        low = x[7] < self.vdip
+        back = ~self.done & np.where(low, x[7] > np.minimum(self.lowest, x[7]) + self.vrise, np.isfinite(self.lowest))
+        x[4] = np.where((self.quick == 2) & back, np.maximum(x[4], self.vref), x[4])
+        self.left = np.where((self.quick == 2) & back, self.twin, np.maximum(self.left - self.dt, 0))
+        self.lowest, self.done = np.where(low, np.minimum(self.lowest, x[7]), np.inf), (self.done | back) & low
 
     @property
     def k_(self): return self._gain
@@ -555,10 +565,12 @@ class Grid:
         dm, dp, _, _ = self.m.deriv(xm, p, Vm)
         return np.concatenate([dm.ravel(), dp.ravel()] + [g.deriv(x, Vc[a:b]).ravel() for g, x, a, b in zip(self.groups, xs, self.gs, self.gs[1:])])
 
-    def limit(self, y):
+    def limit(self, y, dt=0.0):
         xm, _, *xs = self.split(y)
         self.m.clip(xm)
-        for g, x, a, b in zip(self.groups, xs, self.gs, self.gs[1:]): g.clip(x, self.Vc[a:b])
+        for g, x, a, b in zip(self.groups, xs, self.gs, self.gs[1:]):
+            g.dt = dt
+            g.clip(x, self.Vc[a:b])
 
     def switch(self, ev):
         """Apply one event of the ANDES type. Returns a short description."""
@@ -654,7 +666,7 @@ def simulate(c: Case, r, project=None, campus=None, events=(), tend=15.0, h=1 / 
             stop = min([m for m in marks if m > t + 1e-9] + ([near[-1] + window] if near else []) + [tend])
             dt = (stop - t) / max(1, int(np.ceil((stop - t) / dt - 1e-9)))
             y = step(y, t, dt); t = stop if abs(t + dt - stop) < 1e-9 else t + dt
-            g.split(y); xm, p, *xs = g.split(y); g.network(xm, xs, t); g.limit(y)
+            g.split(y); xm, p, *xs = g.split(y); g.network(xm, xs, t); g.limit(y, dt)
             if not np.isfinite(y).all(): raise FloatingPointError(f"state overflow at t = {t:.4f} s")
             due = [ev for ev in tl if abs(ev[0] - t) < 1e-9]
             if near or due or t - last >= out - 1e-9 or t >= tend - 1e-9: record(t); last = t

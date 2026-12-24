@@ -83,10 +83,11 @@ The campus study follows published standards. Fault currents use the equivalent 
 Program & Use\\\midrule
 Python with HiGHS & load flow, outages, site selection, planning model, campus design\\
 ANDES & dynamics of the 2,000-bus grid, nine-bus benchmark\\
+Python, own solver & severe fault with a converter current limit\\
 pandapower & check of the load flow\\
-PowerFactory 15.1 & load flow, outages and faults on 2,000 buses, campus faults and harmonics, nine-bus benchmark\\
-PSS/E 36.7 (Xplore) & 28-bus equivalent of the grid, campus faults, nine-bus benchmark\\
-ETAP 19 & 31-bus campus model: load flow, faults and arc flash\\
-MATLAB R2024b & three-phase converter model\\
-PSCAD 4.5 & three-phase converter model\\\bottomrule
+PowerFactory 15.1 & load flow, outages and faults on 2,000 buses, campus load flow, faults and harmonics, nine-bus benchmark\\
+PSS/E 36.7 (Xplore) & reduced grid of at most 50 buses, campus load flow and faults, nine-bus benchmark\\
+ETAP 19 & campus model: load flow, faults and arc flash\\
+MATLAB R2024b & three-phase converter models, frequency model of the reserve rule\\
+PSCAD 4.5 & three-phase converter models\\\bottomrule
 \end{tabularx}\end{table}

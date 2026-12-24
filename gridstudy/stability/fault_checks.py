@@ -81,7 +81,7 @@ def emt():
     f, c, r, pr, campus, _ = fs.system(); own = lambda conv: {k: v for k, v in conv["re"].items() if k != "kind"}
     P = fs.plan(); eq = {None: fe.equivalent(c, r, pr, campus), "1.05": fe.equivalent(c, r, pr, campus, {"RE": fs.rr.VSET, str(fs.NEAR): fs.rr.VSET})}
     good = [q["case"] for q in fs.candidates(pd.read_csv(fs.OUT / "mitigations.csv").to_dict("records"))]
-    names = list(dict.fromkeys(["improved", "k0", "k1", "k3", "fast", "over", "block", "ramp_1", "coordinated", "k1_fast_over"] + good)); one = "quick" if "quick" in good else good[0] if good else "improved"
+    names = list(dict.fromkeys(["improved", "k0", "k1", "k3", "fast", "over", "block", "ramp_1", "coordinated", "k1_fast_over"] + good)); one = "once" if "once" in good else good[0] if good else "improved"
     J = [(m, eq["1.05" if P[m][3] else None], own(P[m][2]), {}) for m in names]
     for m in dict.fromkeys(("improved", one)):
         e, s = eq["1.05" if P[m][3] else None], own(P[m][2])

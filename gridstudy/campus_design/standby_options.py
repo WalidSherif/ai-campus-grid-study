@@ -981,9 +981,9 @@ def draw_pickup(opt, before, after, info):
     ax.fill_between(t, 0, grow(after.cooling_mw), step="post", color=LIGHT, linewidth=0, label="cooling and auxiliaries")
     ax.fill_between(t, grow(after.cooling_mw), grow(after.load_mw), step="post", color=NAVY, alpha=0.30, linewidth=0,
                     label="UPS input on generators")
-    ax.step(t, grow(after.load_mw), where="post", color=NAVY, lw=1.6, label="revised layout, two trains lost")
+    ax.step(t, grow(after.load_mw), where="post", color=NAVY, lw=1.6, label="revised design, two trains lost")
     ax.step(np.r_[before.t_s, end], grow(before.load_mw), where="post", color=INK, lw=1.2, ls=(0, (5, 2)),
-            label="present layout, one train lost")
+            label="first design, one train lost")
     ax.step(t, grow(after.battery_mw), where="post", color=GREY, lw=1.2, ls=(0, (1.2, 1.4)), label="UPS load on battery, revised")
     ax.axhline(50, color=GREY, lw=0.7)
     ax.text(74.5, 51, "block load 50 MW", ha="right", va="bottom", fontsize=8.5)
@@ -1124,7 +1124,7 @@ def main():
     import matplotlib.pyplot as plt
 
     with plt.rc_context(STYLE):
-        draw_matrix(tables[PRESENT.key], tables[chosen.key], ("Present, 3 x 11 sets", f"Revised, {chosen.trains} x {chosen.sets} sets"))
+        draw_matrix(tables[PRESENT.key], tables[chosen.key], ("First design, 3 x 11 sets", f"Revised design, {chosen.trains} x {chosen.sets} sets"))
         draw_pickup(chosen, before, steps, info)
         draw_options(table, chosen.key)
     return table, gates, choice, cause, hard, risk, summary

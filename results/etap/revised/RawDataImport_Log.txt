@@ -3,7 +3,7 @@ ETAP Raw Data File Converter Log
 ----------------------------------------------------------------------------------------------------
 
 Creation Date/Time       :12/24/2026 1:55 PM
-PSSE Raw Data File       :C:\Users\user\OneDrive\Desktop\flagshipproject\results\etap\revised\campus_revised_v30_PDE.XML
+PSSE Raw Data File       :results\etap\revised\campus_revised_v30_PDE.XML
 
 
 
