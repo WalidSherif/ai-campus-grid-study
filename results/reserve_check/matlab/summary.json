@@ -1,6 +1,6 @@
 {
  "events": 16,
- "max_nadir_difference_hz": 1.1710799370234781e-06,
- "max_wave_difference_hz": 1.5228286684987324e-06,
- "lowest_matlab_hz": 59.3503637574153
+ "max_nadir_difference_hz": 1.4266596295442469e-06,
+ "max_wave_difference_hz": 1.7477477740612812e-06,
+ "lowest_matlab_hz": 59.3524300034676
 }

@@ -25,7 +25,8 @@ writetable(array2table(W, 'VariableNames', [{'t'}, compose('e%d', E.event')]), f
 
 function dy = slope(y, m, x0, top, R, T3, sn, T1, T2, H, lost)
 % The valve stops at its limits without wind-up. The turbine is a lead-lag with time constants T2 and T3.
-v = y(1:m); lag = y(m+1:2*m); w = y(end);
+% ode15s can step a little past a limit before the slope becomes zero, so the turbine sees the valve cut at the limit.
+v = min(max(y(1:m), 0), top); lag = y(m+1:2*m); w = y(end);
 dv = (x0 - w ./ R - v) / T1;
 dv((v >= top & dv > 0) | (v <= 0 & dv < 0)) = 0;
 dl = (v - lag) ./ T3;
