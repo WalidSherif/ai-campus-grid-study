@@ -74,6 +74,10 @@ def solve(p, load, re, bess, rv, delivery="unit", droop=rs.BESS_DROOP, **kw):
     for _ in range(ROUNDS):
         rv.commit = np.where(u < 1e-3, 0.0, np.where(u > 1 - 1e-3, 1.0, np.nan))
         s = p.solve(*sites, gap=GAP, **settings)
+        if s.dispatch is None and np.isfinite(rv.commit).any():  # the kept commitment can be too tight: decide every unit
+            u = np.full_like(u, 0.5)
+            rv.commit = np.full_like(u, np.nan)
+            s = p.solve(*sites, gap=GAP, **settings)
         if s.dispatch is None:
             return s, np.nan
         rv.commit = np.round(s.reserve["commit"])

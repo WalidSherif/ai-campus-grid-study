@@ -1,0 +1,2 @@
+﻿"Code","ID","ConnectedBus","OperatingMode","KV","DsgnVAngle","DsgnVMag","DsgnMW","DsgnMvar","MaxQ","MinQ","MVA3ph","MVA1Ph","X/R3ph","X/R1ph","RPos100MVA","XPos100MVA","RNeg100MVA","XNeg100MVA","RZero100MVA","XZero100MVA","GNDConn","Tdc"
+"A","U1GRID-500","POI-500     500.00","1","500","0","100.3537","0","0","0","0","20834.3","20543","18","18","0.02662438","0.4792387","0.02662438","0.4792387","0.02775697","0.4996256","1","0.04774648"

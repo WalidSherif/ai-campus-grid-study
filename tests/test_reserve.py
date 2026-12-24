@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from gridstudy.core.grid import GBUS, PG, PMAX, from_arrays
-from gridstudy.planning import optimize, reserve
+from gridstudy.core.grid import GBUS, PG, PMAX, PMIN, from_arrays
+from gridstudy.planning import optimize, reserve, stage_reserve
 from gridstudy.stability import frequency as fq
 
 
@@ -76,6 +76,31 @@ def test_battery_reserve_needs_free_power_droop_and_stored_energy(grid):
     assert (b <= 200 * rv.bess_share + 1e-6).all() and rv.bess_share == pytest.approx(0.7 / 60 / 0.02)
     assert (b + x.discharge - x.charge <= 200 + 1e-6).all()
     assert (b * rv.bess_hours / 0.92 <= x.soc + 1e-6).all()
+
+
+def test_lines_can_carry_the_replacement_power_after_the_loss_of_any_unit(grid):
+    """Bus 3 answers a loss at bus 1, but its line to the load is too weak for the free schedule."""
+    grid.branch[1, 5:8], grid.gen[1:, PMIN] = 137, 10
+    p = optimize.Planner(grid)
+    def worst(delivery):
+        rv = rule(p, margin=1.0)
+        s, bound = stage_reserve.solve(p, None, None, "none", rv, delivery)
+        rows = [r for t in range(len(p.prof)) for r in stage_reserve.deliver(p, s, rv, t, size="unit")]
+        assert len(rows) >= len(p.prof) and s.log[-1]["objective"] >= bound - 1e-3
+        return max(r["worst_pct"] for r in rows), len(rv.after_loss), s
+    free, none, a = worst(None)
+    held, limits, b = worst("unit")
+    assert none == 0 and free > 101
+    assert limits > 0 and held <= 100.01
+    assert sum(b.cost.values()) >= sum(a.cost.values()) - 1e-3          # a further limit can only cost more
+
+
+def test_a_repeated_solve_from_earlier_cuts_gives_the_same_plan(grid):
+    grid.branch[1, 5:8] = 120
+    p = optimize.Planner(grid)
+    a = p.solve(reserve=rule(p))
+    b = p.solve(reserve=rule(p), warm=a.cuts)
+    assert b.log[-1]["objective"] == pytest.approx(a.log[-1]["objective"], rel=1e-4)
 
 
 def fleet(sn, p, pmax, gov, fuel="ng"):

@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<PDELog CreationDate="12/24/2026" CreationTime="1:55 PM" LogPath="C:\Users\user\OneDrive\Desktop\flagshipproject\results\etap\revised" LogName="RawDataImport_Log.XML">
+  <Transformer NodeType="Third Party Element">
+    <ConnectedBusNotFound Description="Unable to locate the bus connected to the element. Connection will not be made." NodeType="Third Party Element Message">
+      <Item ID="Xform_107_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_108_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_109_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_110_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_111_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_112_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_113_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_114_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_115_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_116_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_117_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_118_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_119_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_120_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_121_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_122_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_123_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_124_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_125_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_126_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_127_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_128_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_129_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_130_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_131_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_132_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_133_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_134_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+      <Item ID="Xform_135_1" PropName="Description" PropVal="Bus with '0' not found in the bus list." />
+    </ConnectedBusNotFound>
+  </Transformer>
+  <AreaInterchange NodeType="Third Party Element">
+    <NotConvertedSection Description="Data in this section was not converted." NodeType="Third Party Element Message">
+      <Item ID="NotApplicable" PropName="RAW File Line 1" PropVal="0 / END OF AREA DATA, BEGIN TWO-TERMINAL DC DATA" />
+    </NotConvertedSection>
+  </AreaInterchange>
+  <Zone NodeType="Third Party Element">
+    <NotConvertedSection Description="Data in this section was not converted." NodeType="Third Party Element Message">
+      <Item ID="Data NotApplicable" PropName="RAW File Line 1" PropVal="0 / END OF ZONE DATA, BEGIN INTER-AREA TRANSFER DATA" />
+    </NotConvertedSection>
+  </Zone>
+  <Owner NodeType="Third Party Element">
+    <NotConvertedSection Description="Data in this section was not converted." NodeType="Third Party Element Message">
+      <Item ID="Data NotApplicable" PropName="RAW File Line 1" PropVal="0 / END OF OWNER DATA, BEGIN FACTS DEVICE DATA" />
+    </NotConvertedSection>
+  </Owner>
+</PDELog>

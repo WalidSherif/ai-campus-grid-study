@@ -1,0 +1,92 @@
+----------------------------------------------------------------------------------------------------
+ETAP Raw Data File Converter Log
+----------------------------------------------------------------------------------------------------
+
+Creation Date/Time       :12/24/2026 1:55 PM
+PSSE Raw Data File       :C:\Users\user\OneDrive\Desktop\flagshipproject\results\etap\revised\campus_revised_v30_PDE.XML
+
+
+
+*****Transformer:
+     Unable to locate the bus connected to the element. Connection will not be made.
+
+          Xform_107_1: Bus with '0' not found in the bus list.
+
+          Xform_108_1: Bus with '0' not found in the bus list.
+
+          Xform_109_1: Bus with '0' not found in the bus list.
+
+          Xform_110_1: Bus with '0' not found in the bus list.
+
+          Xform_111_1: Bus with '0' not found in the bus list.
+
+          Xform_112_1: Bus with '0' not found in the bus list.
+
+          Xform_113_1: Bus with '0' not found in the bus list.
+
+          Xform_114_1: Bus with '0' not found in the bus list.
+
+          Xform_115_1: Bus with '0' not found in the bus list.
+
+          Xform_116_1: Bus with '0' not found in the bus list.
+
+          Xform_117_1: Bus with '0' not found in the bus list.
+
+          Xform_118_1: Bus with '0' not found in the bus list.
+
+          Xform_119_1: Bus with '0' not found in the bus list.
+
+          Xform_120_1: Bus with '0' not found in the bus list.
+
+          Xform_121_1: Bus with '0' not found in the bus list.
+
+          Xform_122_1: Bus with '0' not found in the bus list.
+
+          Xform_123_1: Bus with '0' not found in the bus list.
+
+          Xform_124_1: Bus with '0' not found in the bus list.
+
+          Xform_125_1: Bus with '0' not found in the bus list.
+
+          Xform_126_1: Bus with '0' not found in the bus list.
+
+          Xform_127_1: Bus with '0' not found in the bus list.
+
+          Xform_128_1: Bus with '0' not found in the bus list.
+
+          Xform_129_1: Bus with '0' not found in the bus list.
+
+          Xform_130_1: Bus with '0' not found in the bus list.
+
+          Xform_131_1: Bus with '0' not found in the bus list.
+
+          Xform_132_1: Bus with '0' not found in the bus list.
+
+          Xform_133_1: Bus with '0' not found in the bus list.
+
+          Xform_134_1: Bus with '0' not found in the bus list.
+
+          Xform_135_1: Bus with '0' not found in the bus list.
+
+
+
+*****AreaInterchange:
+     Data in this section was not converted.
+
+          : RAW File Line 1 = : 0 / END OF AREA DATA, BEGIN TWO-TERMINAL DC DATA
+
+
+
+*****Zone:
+     Data in this section was not converted.
+
+          Data NotApplicable: RAW File Line 1 = : 0 / END OF ZONE DATA, BEGIN INTER-AREA TRANSFER DATA
+
+
+
+*****Owner:
+     Data in this section was not converted.
+
+          Data NotApplicable: RAW File Line 1 = : 0 / END OF OWNER DATA, BEGIN FACTS DEVICE DATA
+
+

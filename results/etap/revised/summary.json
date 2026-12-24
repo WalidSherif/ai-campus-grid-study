@@ -1,0 +1,14 @@
+{
+ "buses": 55,
+ "max_voltage_difference_pu": 3.8896244114461354e-07,
+ "etap_mw": 301.2602,
+ "python_mw": 301.26023301300376,
+ "etap_mvar": 134.1367,
+ "python_mvar": 134.13670304600004,
+ "fault_buses": 55,
+ "max_fault_difference_pct": {
+  "3ph": 2.427241651004053e-05,
+  "slg": 3.399347838772826e-05,
+  "ll": 3.0351395285954652e-05
+ }
+}

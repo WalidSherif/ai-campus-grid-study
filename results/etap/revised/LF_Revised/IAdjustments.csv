@@ -1,0 +1,2 @@
+﻿"Code","CaseID","globalXfmrZTol","applyXfmrZTol","useGlobalXfmrZTol","globalLineLenTol","applyLineLenTol","UseGlobalLineLenTol","globalCableLenTol","applyCableLenTol","UseGlobalCableLenTol","globalOHTol","applyOHTol","useGlobalOHTol","globalReactorTol","applyReactorTol","useGlobalReactorTol","globalCableTemp","adjustCableRForTemp","useGlobalCableTemp","globalLineTemp","adjustLineRForTemp","useGlobalLineTemp"
+"A","LF","0","True","False","0","False","False","0","False","False","0","False","False","0","True","False","75","True","False","75","True","False"
