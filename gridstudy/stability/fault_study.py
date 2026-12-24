@@ -200,6 +200,7 @@ def metrics(w, conv, clear=CLEAR):
         row[f"at_cap_{u}_s"] = held(t, i >= 0.999 * cap)
         if f"demand_{u}" in w: row[f"demand_{u}_peak"] = float(w[f"demand_{u}"].max()); row[f"emf_{u}_peak"] = float(w[f"emf_{u}"].max())
     for u in ("re", "bess"):
+        if f"igsu_{u}" not in w: continue
         row[f"i_gsu_{u}_peak"] = float(w[f"igsu_{u}"].max())
         row[f"i_gsu_{u}_bound"] = float((np.abs(w[f"v_{u}"] - v) / np.hypot(0.002, 0.10)).max())
     p, p0 = w["p_re"], w["p_re"][0]
@@ -217,8 +218,8 @@ def metrics(w, conv, clear=CLEAR):
     ok = dict(solved=m["t_end"] >= END - 1e-6 and m["max_residual"] < lim["residual_pu"],
               poi_overvoltage=row["v_poi_peak"] <= lim["v_poi_max"] and row["poi_above_1.10_s"] <= RIDE_HIGH[0][1],
               voltage_recovery=back <= lim["v_time"], power_recovery=row["p_restore_s"] <= lim["p_time"],
-              follower_current=max(row["i_re_peak"], row["i_315_peak"]) <= lim["i_gfl"] * (1 + 1e-6), battery_current=row["i_bess_peak"] <= lim["i_gfm"] * (1 + 1e-6),
-              terminal_overvoltage=all(row[f"v_{u}_peak"] <= lim["v_term_max"] and row[f"v_{u}_above_1p2_s"] <= lim["v_term_s"] for u in UNITS),
+              follower_current=max(row["i_re_peak"], row["i_315_peak"]) <= lim["i_gfl"] * (1 + 1e-6), battery_current=row.get("i_bess_peak", 0.0) <= lim["i_gfm"] * (1 + 1e-6),
+              terminal_overvoltage=all(row[f"v_{u}_peak"] <= lim["v_term_max"] and row[f"v_{u}_above_1p2_s"] <= lim["v_term_s"] for u in UNITS if f"v_{u}_peak" in row),
               synchronism=row["angle_max"] < lim["angle_deg"], frequency=row["f_nadir"] >= lim["f_min"],
               damped=row["v_swing_10_15"] < 0.02 or row["v_swing_10_15"] < 0.9 * row["v_swing_5_10"],
               final_state=lim["v_final"][0] <= row["v_poi_end"] <= lim["v_final"][1] and abs(p[-1] / p0 - 1) <= lim["p_final"] and abs(row["f_end"] - 60) <= lim["f_final"])

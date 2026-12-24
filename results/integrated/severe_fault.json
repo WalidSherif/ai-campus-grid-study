@@ -1,0 +1,19 @@
+{
+ "selected": "quick_1ms",
+ "label": "Fast withdrawal, 1 ms filter",
+ "settings": {
+  "quick": 1.0,
+  "thv": 0.001
+ },
+ "accepted": [
+  "quick_1ms",
+  "quick_k1_1ms",
+  "quick_k1_over"
+ ],
+ "on_original_schedule": "quick",
+ "rule": "passes every criterion for the original, the bolted and the 160 ms fault and settles in the averaged circuit, then fewest changed functions, then lowest POI peak",
+ "failed_checks": {
+  "original converter model": "poi_overvoltage, terminal_overvoltage",
+  "fault at the campus": "final_state"
+ }
+}

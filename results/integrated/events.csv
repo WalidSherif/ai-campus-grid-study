@@ -1,0 +1,13 @@
+block,project,measure,event,detail,finished,t_end,f_nadir,t_nadir,f_end,v_swing_last_5s,seconds
+system peak,False,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.92941333379048,3.0801833333333257,60.00778831203449,3.324347004673989e-05,76
+system peak,False,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.996145002486806,1.8337452362774842,60.00039010752238,5.56560460207578e-06,55
+system peak,True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.93518941789201,3.047683333333326,60.00801037498349,5.692006552981965e-05,75
+system peak,True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.99556865307124,1.836482422395831,60.00026739328392,2.0785283103563756e-06,51
+system peak,True,final,campus load rejection,300 MW lost,True,20.0,59.99999999999998,0.0,60.02513822004176,0.00024553586373343705,60
+system peak,True,final,renewable plant trip,all renewable output lost,True,20.0,59.95887807379573,20.0,59.95887807379573,0.00016961017381600385,75
+"high renewables, low load",False,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.86392299303346,3.133501979166659,60.020191560679116,1.0706267873805686e-05,75
+"high renewables, low load",False,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.99158643362143,2.921793855067303,60.000361610105514,6.239611898273267e-06,53
+"high renewables, low load",True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.89043794173987,3.051874895833326,60.02074682162161,1.778833070165131e-05,73
+"high renewables, low load",True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.991487281187595,2.8393279960514306,60.00132273641275,1.9384435921754317e-05,52
+"high renewables, low load",True,final,campus load rejection,300 MW lost,True,20.0,60.0,0.0,60.04369904555286,0.0004412315524133792,55
+"high renewables, low load",True,final,renewable plant trip,all renewable output lost,True,20.0,59.89454445523173,20.0,59.89454445523173,0.0008257178546009492,71

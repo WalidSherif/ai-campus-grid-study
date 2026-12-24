@@ -1,0 +1,113 @@
+{
+ "plan_f": {
+  "load": "7095 WADSWORTH 0",
+  "plants": "3088 ABILENE 1 0",
+  "battery_mw": -0.0,
+  "net_musd_yr": 1.277473819237396,
+  "original_net_musd_yr": 1.3961913263107115,
+  "bound_gap_musd": 4.217947367204666
+ },
+ "campus_only": {
+  "net_musd_yr": 44.46181436105552,
+  "original_net_musd_yr": 44.098191831658106
+ },
+ "full_battery": {
+  "net_musd_yr": 24.07101459057317,
+  "original_net_musd_yr": 28.81673667322508,
+  "added_musd_yr": 22.793540771335774
+ },
+ "plants": {
+  "capital_musd": 880.0,
+  "capital_musd_yr": 78.1681413807996,
+  "om_musd_yr": 17.472,
+  "capital_eia_musd": 1353.4,
+  "capital_eia_musd_yr": 120.21904834633429
+ },
+ "with_plants_musd_yr": 79.445615200037,
+ "with_plants_and_om_musd_yr": 96.917615200037,
+ "with_plants_eia_musd_yr": 138.9685221655717,
+ "saving_by_plants_musd_yr": 43.18434054181812,
+ "breakeven_usd_per_kw": 361.82994883062696,
+ "frequency_security_musd_yr": 96.37130978034781,
+ "support": {
+  "capital_musd": 546.86324895338,
+  "annual_musd": 47.017911452751974
+ },
+ "rating_margin": {
+  "capital_musd": 242.26321916783218,
+  "annual_musd": 20.316232685066108
+ },
+ "standby": {
+  "layout": "4x10",
+  "capital_musd": [
+   883.11,
+   1189.1100000000001,
+   2599.11
+  ],
+  "annual_musd": [
+   103.48740000000001,
+   150.8952,
+   327.4326
+  ],
+  "before_capital_musd": [
+   969.27,
+   1363.17,
+   2696.8500000000004
+  ],
+  "before_annual_musd": [
+   113.55599999999998,
+   172.152,
+   347.3028
+  ]
+ },
+ "campus_losses": {
+  "losses_mw": 1.87299,
+  "losses_gwh": 16.4073924,
+  "losses_musd_yr": 0.27460517709477983
+ },
+ "campus_supply_usd_per_mwh": 16.736673957696034,
+ "weather": {
+  "plan_f_musd_yr": [
+   10.926938929297274,
+   12.342249818299582
+  ],
+  "lead_over_second_site_musd_yr": [
+   10.972438101093266,
+   12.519638366705383
+  ]
+ },
+ "second_site": {
+  "name": "2113 PARIS 1 0",
+  "above_musd_yr": 0.520274792657569
+ },
+ "levels": {
+  "campus": {
+   "original_musd_yr": 172.152,
+   "revised_musd_yr": 151.16980517709476,
+   "revised_capital_musd": 1189.1100000000001
+  },
+  "grid operation, Plan F": {
+   "original_musd_yr": 1.3961913263107117,
+   "revised_musd_yr": 1.2774738192373962,
+   "revised_capital_musd": 12.541331923076925
+  },
+  "plants": {
+   "original_musd_yr": 78.1681413807996,
+   "revised_musd_yr": 95.6401413807996,
+   "revised_capital_musd": 880.0
+  },
+  "shared grid measures": {
+   "original_musd_yr": 47.017911452751974,
+   "revised_musd_yr": 163.70545391816592,
+   "revised_capital_musd": 789.1264681212122
+  }
+ },
+ "excluded": [
+  "land, permits and taxes",
+  "tax credits, power contracts and energy market revenue",
+  "stabilizer retrofits on existing units",
+  "generator start-up cost and wear",
+  "campus buildings, IT equipment and civil work",
+  "financing during construction"
+ ]
+}

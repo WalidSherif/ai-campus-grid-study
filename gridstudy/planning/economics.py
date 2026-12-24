@@ -55,6 +55,7 @@ def main():
     f, a, c = (cheapest(new, k) for k in "FAC")
     f0, a0, c0 = (cheapest(old, k) for k in "FAC")
     support = read("peak_support/capital.json")
+    margin = read("integrated/margin_uprates.csv")[["capital_usd", "annual_usd"]].sum() / 1e6
     blocks = BLOCKS
     sb = read("standby_options/comparison.csv").set_index("option")
     before, after = sb.loc["3x11"], sb.loc[sb[sb.eligible].annual_middle_musd.idxmin()]
@@ -70,6 +71,7 @@ def main():
     add("grid operation, Plan F", "line and transformer uprates against the grid without the project", f0.net_grid, f.net_grid, grid(f), "estimated unit costs", "results/reserve/alternatives.csv")
     add("grid operation, Plan F", "battery", f0.net_bess, f.net_bess, 0.0, "calculated", "size chosen by the planner")
     add("shared grid measures", "voltage support and common uprates, with or without the project", support["combined_annual_usd"] / 1e6, support["combined_annual_usd"] / 1e6, support["combined_capital_usd"] / 1e6, "estimated unit costs", "results/peak_support/capital.json")
+    add("shared grid measures", "ratings that keep every branch below 95 % after an outage, with or without the project", 0.0, margin.annual_usd, margin.capital_usd, "estimated unit costs", "results/integrated/margin_uprates.csv")
     add("shared grid measures", "primary reserve for the largest plant loss, with or without the project", 0.0, secure, 0.0, "calculated", "secured minus unsecured reference in results/reserve/alternatives.csv")
     add("plants", "capital of the solar and wind plants", pl["capital_musd_yr"], pl["capital_musd_yr"], pl["capital_musd"], "estimated unit costs", "assumptions.PLANT")
     add("plants", "fixed operation and maintenance", 0.0, pl["om_musd_yr"], 0.0, "published average", "EIA, Annual Energy Outlook 2023")
@@ -93,7 +95,7 @@ def main():
         plants=pl, with_plants_musd_yr=float(f.net_cost) + pl["capital_musd_yr"], with_plants_and_om_musd_yr=float(f.net_cost) + pl["capital_musd_yr"] + pl["om_musd_yr"],
         with_plants_eia_musd_yr=float(f.net_cost) + pl["capital_eia_musd_yr"] + pl["om_musd_yr"],
         saving_by_plants_musd_yr=float(a.net_cost - f.net_cost), breakeven_usd_per_kw=1e3 * float(a.net_cost - f.net_cost - pl["om_musd_yr"]) / crf(A.PLANT["life"], A.ECON["rate"]) / (A.PROJECT["pv_mw"] + A.PROJECT["wind_mw"]),
-        frequency_security_musd_yr=secure, support=dict(capital_musd=support["combined_capital_usd"] / 1e6, annual_musd=support["combined_annual_usd"] / 1e6),
+        frequency_security_musd_yr=secure, support=dict(capital_musd=support["combined_capital_usd"] / 1e6, annual_musd=support["combined_annual_usd"] / 1e6), rating_margin=dict(capital_musd=margin.capital_usd, annual_musd=margin.annual_usd),
         standby=dict(layout=str(after.name), capital_musd=[blocks * float(after[f"capital_{k}_musd"]) for k in ("low", "middle", "high")], annual_musd=[blocks * float(after[f"annual_{k}_musd"]) for k in ("low", "middle", "high")],
                      before_capital_musd=[blocks * float(before[f"capital_{k}_musd"]) for k in ("low", "middle", "high")], before_annual_musd=[blocks * float(before[f"annual_{k}_musd"]) for k in ("low", "middle", "high")]),
         campus_losses=loss, campus_supply_usd_per_mwh=float(price), weather=dict(plan_f_musd_yr=[float(best.net_cost.min()), float(best.net_cost.max())], lead_over_second_site_musd_yr=[float(others.min()), float(others.max())]),

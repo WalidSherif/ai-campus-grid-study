@@ -28,7 +28,7 @@ results/etap/format_dump.txt
 results/etap/*/I*StudyCase.csv
 results/psse/psse_log.txt
 results/psse/*.outx
-results/psse/*.sav
+results/psse/**/*.sav
 results/etap/*.xls
 results/etap/*.xlsx
 docs/report/latex/*.pdf

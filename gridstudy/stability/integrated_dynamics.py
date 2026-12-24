@@ -55,7 +55,7 @@ def main(workers=5):
         g = dict(f, pss=full)
         R += [("ride_job", (b, k, 0.0, 20.0, g, c, r)) for k in ("stays connected", "returns", "leaves")]
         R += [("ride_job", (b, "leaves", ai_load.AREA_LOSS - 300, 20.0, g, c, r)), ("ride_job", (b, "counts dips", 0.0, 25.0, g, c, r))]
-    with ProcessPoolExecutor(workers) as ex:
+    with ProcessPoolExecutor(workers, max_tasks_per_child=1) as ex:
         d, h, t, w = ([ex.submit(run_job, j) for j in x] for x in (D, H, T, R))
         table = pd.DataFrame([x.result() for x in d])
         table.to_csv(OUT / "damping.csv", index=False)

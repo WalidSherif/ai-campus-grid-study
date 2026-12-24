@@ -151,7 +151,7 @@ def main(workers=5):
     jobs = [(t, g, 2, 60.0) for t in named for g in ("no project", "Plan F")]
     jobs += [(t, g, 1, 30.0) for t in range(24) if t not in named for g in ("no project", "Plan F")]
     rows = []
-    with ProcessPoolExecutor(workers) as ex:
+    with ProcessPoolExecutor(workers, max_tasks_per_child=1) as ex:
         for got in ex.map(block_job, jobs):
             rows += got
             for x in got:
