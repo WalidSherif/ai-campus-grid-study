@@ -2,8 +2,9 @@
 
     python -m gridstudy.compare_runs <folder of the other copy> [--since <file>] [--out results/reproduction]
 
-Every CSV, JSON and NPZ file under results/ is compared. Text has to be equal. For a number the difference is divided by the
-larger of the two values and of one thousandth of the largest value in its column, so that noise around zero does not count.
+Every CSV, JSON and NPZ file under results/ is compared. Text has to be equal, and decimal numbers inside a text count as numbers. For
+a number the difference is divided by the larger of the two values and of one thousandth of the largest value in its column, so that
+noise around zero does not count.
 Run times, file dates and the Python version are left out. A copy of the repository already holds the saved results. With --since, a file that is
 older than the given one was not written by the fresh run and counts as "not regenerated".
 """
@@ -19,7 +20,7 @@ import pandas as pd
 
 from gridstudy.core.grid import RESULTS
 
-TIMES = ("seconds", "runtime", "run_time", "elapsed", "minutes", "_s_wall", "solve_s", "date", "generated")
+TIMES = ("seconds", "runtime", "run_time", "elapsed", "minutes", "_s_wall", "wall_s", "solve_s", "date", "generated")
 EXPORT = re.compile(r"_(pf|psse)(_\w+)?\.csv$|/(matlab|pscad)_|StudyCase\.csv$|/matlab/")     # written by a commercial program
 
 
@@ -40,6 +41,15 @@ def difference(a, b):
     scale = np.maximum(np.maximum(abs(a), abs(b)), 1e-3 * max(abs(a).max(), abs(b).max()))
     d = np.where(same, 0.0, abs(a - b) / np.where(scale > 0, scale, 1))
     return float(d.max()), int((d > 1e-6).sum())
+
+
+NUMBER = re.compile(r"(?<![\w.])-?\d+\.\d+(?:e[+-]?\d+)?", re.I)
+
+
+def text_difference(a, b):
+    """Text has to be equal, except for decimal numbers inside it. They have the same tolerance as numbers in their own column."""
+    if NUMBER.sub("#", a) != NUMBER.sub("#", b): return np.inf, 1
+    return difference([float(x) for x in NUMBER.findall(a)], [float(x) for x in NUMBER.findall(b)])
 
 
 def flat(x, key=""):
@@ -73,7 +83,8 @@ def compare(saved, fresh):
         if np.asarray(a[k]).dtype.kind in "fiub" and np.asarray(b[k]).dtype.kind in "fiub":
             d, n = difference(a[k], b[k])
         else:
-            n = int(sum(str(x) != str(y) for x, y in zip(np.ravel(a[k]), np.ravel(b[k])))); d = np.inf if n else 0.0
+            found = [text_difference(str(x), str(y)) for x, y in zip(np.ravel(a[k]), np.ravel(b[k])) if str(x) != str(y)]
+            d, n = max([q[0] for q in found], default=0.0), sum(q[1] for q in found)
         changed += n
         if d > worst: worst, field = d, k
     status = "equal" if worst <= 1e-6 else "within 0.1 %" if worst <= 1e-3 else "within 1 %" if worst <= 1e-2 else "different"

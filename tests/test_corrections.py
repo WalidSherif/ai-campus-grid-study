@@ -188,6 +188,9 @@ def test_two_result_folders_are_compared_value_by_value(tmp_path):
     assert f("a") == f("b") == "equal" and f("c") == "different"  # run times do not count
     pd.DataFrame(dict(x=[1.0])).to_csv(tmp_path / "d.csv", index=False)
     assert f("d") == "different fields"
+    for k, v in (("a", "[('thermal', 481, 100.31211676083949)]"), ("e", "[('thermal', 481, 100.31211676083943)]"), ("g", "[('thermal', 481, 100.41)]"), ("h", "[('thermal', 482, 100.31211676083949)]")):
+        pd.DataFrame(dict(name=[v])).to_csv(tmp_path / f"{k}.csv", index=False)
+    assert (f("e"), f("g"), f("h")) == ("equal", "within 0.1 %", "different")  # numbers inside a text count as numbers, the rest has to match
 
 
 def test_a_schedule_with_every_other_unit_at_full_output_can_still_be_balanced():
