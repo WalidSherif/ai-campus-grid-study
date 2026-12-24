@@ -13,6 +13,6 @@ def case_from_pp(fn, qlim=False):
     # pi model: to_ppc drops the conductance column that the default T model creates
     pp.runpp(net, enforce_q_lims=qlim, tolerance_mva=1e-8, trafo_model="pi")
     ppc = to_ppc(net, init="flat", calculate_voltage_angles=True, trafo_model="pi")
-    from gridstudy.grid import from_arrays
+    from gridstudy.core.grid import from_arrays
     c = from_arrays(fn.__name__, ppc["baseMVA"], ppc["bus"].real, ppc["gen"].real, ppc["branch"].real)
     return net, c

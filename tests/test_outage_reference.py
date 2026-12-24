@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy.grid import (
+from gridstudy.core.grid import (
     BSTAT, BTYPE, GBUS, GSTAT, PG, QMAX, QMIN, RESULTS, from_arrays, load_case,
 )
-from gridstudy.security import balanced, n1, outage_flow, slack_excess
+from gridstudy.core.security import balanced, n1, outage_flow, slack_excess
 
 
 def test_wadsworth_generator_isolation_preserves_the_loaded_grid():

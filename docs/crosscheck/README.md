@@ -32,10 +32,10 @@ The PSS/E campus and harmonic comparisons also read current Python results, so r
 differ from the archived ones. None of the commands below launches the commercial programs.
 
 ```powershell
-python -m gridstudy.pf_plan compare
-python -m gridstudy.psse_check compare
-python -m gridstudy.etap_check
-python -m gridstudy.harm_check
+python -m gridstudy.crosscheck.pf_plan compare
+python -m gridstudy.crosscheck.psse_check compare
+python -m gridstudy.crosscheck.etap_check
+python -m gridstudy.crosscheck.harm_check
 ```
 
 The [agreement chart data](../report/agreement.csv) separate absolute differences in voltage and loading
@@ -77,17 +77,17 @@ for this comparison. Assumed spectra and aggregate distortion checks do not esta
 ### Repeating a PowerFactory run
 
 1. To repeat the archived comparison, use the supplied RAW files and matching Python tables in a working
-   copy. For a fresh comparison of the revised economic dispatch, `python -m gridstudy.pf_plan export`
+   copy. For a fresh comparison of the revised economic dispatch, `python -m gridstudy.crosscheck.pf_plan export`
    replaces these inputs under `results/pf/plan_F/`. The exporter omits the separate evening and shared
    corrective packages. PowerFactory 15.1 imported v32 successfully in this study. A v33 trial produced an empty project.
-2. Use a separate PowerFactory workspace. [run_plan.py](../../gridstudy/powerfactory/run_plan.py) expects a live
+2. Use a separate PowerFactory workspace. [run_plan.py](../../gridstudy/crosscheck/powerfactory/run_plan.py) expects a live
    `app`, a `flat` helper that unwraps returned object lists, the absolute export directory `D` and a `SLUG`
    of `peak`, `evening`, `highre` or `light`. It reuses a matching PlanF project if present. For a new
    dispatch, start with no matching project in that workspace so the new RAW file is imported.
-3. For the peak case, [run_faults.py](../../gridstudy/powerfactory/run_faults.py) also needs `SETUP` and
+3. For the peak case, [run_faults.py](../../gridstudy/crosscheck/powerfactory/run_faults.py) also needs `SETUP` and
    `CASES`. Use `SETUP=True` to set the exported machine and sequence parameters. Pair each of `k3`, `k1`
    and `k2e` with each of `sync` and `ibr` in `CASES`. Then refresh the comparison tables.
-4. [run_harmonics.py](../../gridstudy/powerfactory/run_harmonics.py) needs a separately configured
+4. [run_harmonics.py](../../gridstudy/crosscheck/powerfactory/run_harmonics.py) needs a separately configured
    `Campus_Harmonics` project, `app`, `flat`, the minimum study fault level `SK_MVA` and the `OUT` CSV path.
    Its balanced current-source spectrum uses fixed harmonic-order rows. The script changes project objects.
    The native project and the original scripting session are not included.
@@ -108,13 +108,13 @@ factor, or 54.44 MVA of short-circuit strength at 0.167 pu reactance. Its transf
 preserve the specified X/R ratios. Running the comparison command again refreshes the Python column from
 the current block. The PSS/E versus PowerFactory percentages use only the two archived vendor columns.
 
-For a fresh run in a working copy, `python -m gridstudy.psse_check` prepares a new reduced grid from
+For a fresh run in a working copy, `python -m gridstudy.crosscheck.psse_check` prepares a new reduced grid from
 the economic dispatch. Its campus export still uses the [original block RAW](../../results/pf/campus_v32.raw)
 and 57.30 MVA motor equivalent. A comparison of the redesigned campus requires a new block model with
 the revised motor and impedance assumptions. Check that the installation
-path in [run_psse.py](../../gridstudy/psse/run_psse.py) matches the local PSS/E installation. With its supported
-Python interpreter, run `python gridstudy/psse/run_psse.py grid campus ninebus`. Return to the study
-environment and run `python -m gridstudy.psse_check compare`.
+path in [run_psse.py](../../gridstudy/crosscheck/psse/run_psse.py) matches the local PSS/E installation. With its supported
+Python interpreter, run `python gridstudy/crosscheck/psse/run_psse.py grid campus ninebus`. Return to the study
+environment and run `python -m gridstudy.crosscheck.psse_check compare`.
 
 ## Nine-bus fault benchmark
 
@@ -141,7 +141,7 @@ PowerFactory–ANDES comparison missed all seven [waveform targets](../../result
 
 ### Controlled replays
 
-Run `python -m gridstudy.fault_benchmark` to reproduce the [31 trials](../../results/fault_benchmark/trials.csv) against saved vendor exports. The new runs start both clocks together, clear both ends simultaneously and compare equal fault durations. The original 49 ms trace remains in the archive. The follow-up unwraps rotor angles before classifying stability.
+Run `python -m gridstudy.stability.fault_benchmark` to reproduce the [31 trials](../../results/fault_benchmark/trials.csv) against saved vendor exports. The new runs start both clocks together, clear both ends simultaneously and compare equal fault durations. The original 49 ms trace remains in the archive. The follow-up unwraps rotor angles before classifying stability.
 
 | Replay and vendor record | Criteria met | Max angle error | Max speed error | Max voltage error |
 |---|---:|---:|---:|---:|
@@ -159,7 +159,7 @@ Both replays reproduce their respective brackets at 1 and 0.5 ms step sizes. The
 ## ETAP 19
 
 The [archived v30 RAW model](../../results/etap/campus_v30.raw) represents four energized main transformers,
-six dual-fed blocks and one detailed 480 V board. The 31-bus [Python replay](../../gridstudy/etap_check.py)
+six dual-fed blocks and one detailed 480 V board. The 31-bus [Python replay](../../gridstudy/crosscheck/etap_check.py)
 reads the saved ETAP bus, branch, transformer and motor inputs, including the original section pairings,
 rounded impedances and study-specific motor reactances. These comparisons cover that network at nominal taps.
 
@@ -207,7 +207,7 @@ Open Format import created no elements and is outside the main workflow. After i
 fault-study settings in ETAP. On this version, toggling the High/Medium short-circuit factor after changing
 a lumped load's motor share refreshed a stale ANSI reactance.
 
-[etap_read.ps1](../../gridstudy/etap_read.ps1) extracts saved study tables from a copy of each SQL Server
+[etap_read.ps1](../../gridstudy/crosscheck/etap_read.ps1) extracts saved study tables from a copy of each SQL Server
 Compact result file. Set `-File` to the vendor result and `-Out` to the matching subfolder under `results/etap/`.
 The study folders are `LF_Normal`, `SC_IEC_Max`, `SC_ANSI`, `AF_2002` and `AF_2018`. The native ETAP project
 is not bundled. Fast-clearing arc energy and harmonics were not run in ETAP. These calculations are
@@ -228,17 +228,17 @@ need independent validation.
 
 ### Repeating the converter runs
 
-1. From `gridstudy/matlab/` run `clear functions`, `clear part`, `run_emt` and `run_freeze` in MATLAB.
-   [emt_abc.m](../../gridstudy/matlab/emt_abc.m) contains the model. Keep the MATLAB threshold table
+1. From `gridstudy/crosscheck/matlab/` run `clear functions`, `clear part`, `run_emt` and `run_freeze` in MATLAB.
+   [emt_abc.m](../../gridstudy/crosscheck/matlab/emt_abc.m) contains the model. Keep the MATLAB threshold table
    available for PSCAD case selection. The limiter script regenerates `freeze.csv` for the balanced dip.
    The additional `freeze_other_faults.csv` trial is archived without a separate run script.
 2. Use PSCAD 4.5 with a compatible compiler. This study used GFortran 4.2.1.
-   [bess_weakgrid.pscx](../../gridstudy/pscad/bess_weakgrid.pscx) and [bess_ctrl.f](../../gridstudy/pscad/bess_ctrl.f)
+   [bess_weakgrid.pscx](../../gridstudy/crosscheck/pscad/bess_weakgrid.pscx) and [bess_ctrl.f](../../gridstudy/crosscheck/pscad/bess_ctrl.f)
    contain the case and its control block.
-3. From the repository root, run `python -m gridstudy.pscad_run prepare <folder>` in a fresh working folder.
+3. From the repository root, run `python -m gridstudy.crosscheck.pscad_run prepare <folder>` in a fresh working folder.
    This prepares seven projects in three groups, `scr` and `dip` at 10 µs and `pwm` at 2 µs. Splitting the
    runs avoided the Windows handle limit encountered in longer batches.
 4. Open each generated `.pscx` in PSCAD and press Run. Run projects sequentially because they share a port.
-5. Run `python -m gridstudy.pscad_run collect <folder>`. The collector checks for missing files, grid mismatches,
+5. Run `python -m gridstudy.crosscheck.pscad_run collect <folder>`. The collector checks for missing files, grid mismatches,
    unequal trace lengths within a batch and missing values. The archive includes summaries and selected
    voltage traces. A fresh collection needs the individual PSCAD run files from step 4.

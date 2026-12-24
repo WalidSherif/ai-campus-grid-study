@@ -6,7 +6,7 @@ from math import comb
 import pandas as pd
 import pytest
 
-from gridstudy import campus, standby
+from gridstudy.campus_design import campus, standby
 
 
 @pytest.fixture(scope="module")

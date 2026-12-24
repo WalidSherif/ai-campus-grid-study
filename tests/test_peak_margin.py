@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import peak_margin as margin, peak_support as peak, thermal_margin
-from gridstudy import voltage_support as light
-from gridstudy.assumptions import ECON
-from gridstudy.grid import RATEA
+from gridstudy.steady_state import peak_margin as margin, peak_support as peak, thermal_margin
+from gridstudy.steady_state import voltage_support as light
+from gridstudy.core.assumptions import ECON
+from gridstudy.core.grid import RATEA
 
 
 def test_secondary_hot_lines_are_included():

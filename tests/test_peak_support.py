@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import peak_support as peak, voltage_support as light
-from gridstudy.grid import BKV, GBUS, GSTAT, PG, PMAX, QMAX, QMIN, RATEA
+from gridstudy.steady_state import peak_support as peak, voltage_support as light
+from gridstudy.core.grid import BKV, GBUS, GSTAT, PG, PMAX, QMAX, QMIN, RATEA
 
 
 @pytest.fixture(scope="module")

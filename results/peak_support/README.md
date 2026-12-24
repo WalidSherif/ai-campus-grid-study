@@ -21,7 +21,7 @@ The highest remaining peak loading is 98.789%. The five rating increases add $81
 Run the following commands from the repository root after the economic dispatch and AC validation stages.
 
 ```powershell
-python -m gridstudy.peak_support --workers 4
-python -m gridstudy.peak_margin
+python -m gridstudy.steady_state.peak_support --workers 4
+python -m gridstudy.steady_state.peak_margin
 python -m pytest tests/test_peak_support.py tests/test_peak_margin.py -q
 ```

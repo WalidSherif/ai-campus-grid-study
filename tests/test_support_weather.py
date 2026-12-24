@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import voltage_support as vs
-from gridstudy import weather
-from gridstudy.grid import BTYPE, GSTAT, MBASE, PG, PMAX, QMAX, QMIN, RESULTS
-from gridstudy.security import incremental
+from gridstudy.steady_state import voltage_support as vs
+from gridstudy.planning import weather
+from gridstudy.core.grid import BTYPE, GSTAT, MBASE, PG, PMAX, QMAX, QMIN, RESULTS
+from gridstudy.core.security import incremental
 
 
 def test_bounded_screen_has_every_outage_once():
@@ -96,7 +96,7 @@ def test_parallel_attribution_preserves_duplicate_indices(monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from types import SimpleNamespace
 
-    from gridstudy import security
+    from gridstudy.core import security
 
     c = SimpleNamespace(branch=np.ones((81, 13)))
     f = SimpleNamespace(V=None, limits=None)
@@ -155,7 +155,7 @@ def test_invalid_weather_profiles_rejected_before_optimization(value):
 
 
 def test_coverage_and_costs_in_portfolio():
-    from gridstudy import portfolio
+    from gridstudy.reporting import portfolio
 
     values = portfolio.corrective_numbers()
     assert values["MabankFix"] == "0.960467"

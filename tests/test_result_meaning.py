@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import weather
-from gridstudy.flow_audit import merit_cost
-from gridstudy.grid import RESULTS
+from gridstudy.planning import weather
+from gridstudy.planning.flow_audit import merit_cost
+from gridstudy.core.grid import RESULTS
 
 
 def test_existing_violations_come_from_few_elements():
@@ -58,7 +58,7 @@ def test_limiter_priority_decides_recovery_at_the_site():
 
 
 def test_a_connected_bus_at_zero_voltage_is_a_false_solution():
-    from gridstudy.stage_dynamics import false_root
+    from gridstudy.stability.stage_dynamics import false_root
 
     t = np.linspace(0, 3, 301)
     healthy = np.where((t > 1) & (t <= 1.083), 0.0, 1.0)[:, None]  # zero during the fault only

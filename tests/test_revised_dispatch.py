@@ -7,11 +7,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import assumptions as A
-from gridstudy import portfolio, security, validate
-from gridstudy import voltage_support as vs
-from gridstudy.grid import BTYPE, GSTAT, PG, PMIN, RATEA, RESULTS, load_case
-from gridstudy.stage_baseline_plan import apply, frozen_branches
+from gridstudy.core import assumptions as A
+from gridstudy.reporting import portfolio
+from gridstudy.core import security
+from gridstudy.steady_state import validate
+from gridstudy.steady_state import voltage_support as vs
+from gridstudy.core.grid import BTYPE, GSTAT, PG, PMIN, RATEA, RESULTS, load_case
+from gridstudy.planning.stage_baseline_plan import apply, frozen_branches
 
 
 def test_case_cannot_drop_an_economic_reinforcement():
@@ -105,7 +107,7 @@ def test_both_grids_respect_thermal_minimums_in_the_corrective_study():
 
 
 def test_replay_uses_new_operating_point_and_matching_windows():
-    from gridstudy import dispatch_check
+    from gridstudy.stability import dispatch_check
 
     measures = portfolio.dispatch_numbers()
     study = RESULTS / "dispatch_check"
@@ -171,7 +173,7 @@ def test_ac_packages_combine_once_and_track_disconnected_demand():
 
 
 def test_rating_sensitivity_covers_every_high_loading():
-    from gridstudy import thermal_margin as margin
+    from gridstudy.steady_state import thermal_margin as margin
 
     raw = pd.read_csv(vs.OUT / "outages.csv")
     data = json.loads((vs.OUT / "rating_sensitivity.json").read_text())

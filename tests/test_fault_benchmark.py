@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import fault_benchmark as bench
-from gridstudy import rms_crosscheck as rms
-from gridstudy.grid import RESULTS
+from gridstudy.stability import fault_benchmark as bench
+from gridstudy.crosscheck import rms_crosscheck as rms
+from gridstudy.core.grid import RESULTS
 
 
 def test_default_model_and_short_replay_are_isolated(monkeypatch):

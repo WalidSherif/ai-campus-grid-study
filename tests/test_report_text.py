@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-from gridstudy import report_numbers
-from gridstudy.report_numbers import OUT
+from gridstudy.reporting import report_numbers
+from gridstudy.reporting.report_numbers import OUT
 
 
 @pytest.fixture(scope="module")

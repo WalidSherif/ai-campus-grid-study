@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import rms_recovery as rms
+from gridstudy.stability import rms_recovery as rms
 
 
 def _trace():

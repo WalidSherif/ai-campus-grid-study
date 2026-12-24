@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import optimize, stage_baseline_plan, stage_optimize
-from gridstudy.grid import from_arrays
+from gridstudy.planning import optimize, stage_baseline_plan, stage_optimize
+from gridstudy.core.grid import from_arrays
 
 
 def test_screening_matches_exhaustive_signed_outages_and_intact():

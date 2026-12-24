@@ -12,7 +12,7 @@ This study combines a Python AC power-flow solver, mixed-integer transmission pl
 
 ![Left, the transfer response peaks at 0.58 Hz. Right, aggregate tie-line oscillations grow without stabilizers and stay smaller with them.](docs/report/figures/dispatch_swings.png)
 
-At system peak, each megawatt of sinusoidal variation in campus demand near **0.578 Hz** produces **8.8 MW of variation in net flow into the coastal area**. When the campus alternates between 150 and 300 MW, stabilizers on 173 units reduce this swing from **508 to 57 MW**. The comparison uses the same two cycles before 40 seconds, sampled at 30 Hz. [Full-resolution results](results/dispatch_check/swing_time.csv) give 518 and 58 MW. The [waveforms](results/dispatch_check/waves/) and [calculation](gridstudy/portfolio.py) make the sampling effect reproducible.
+At system peak, each megawatt of sinusoidal variation in campus demand near **0.578 Hz** produces **8.8 MW of variation in net flow into the coastal area**. When the campus alternates between 150 and 300 MW, stabilizers on 173 units reduce this swing from **508 to 57 MW**. The comparison uses the same two cycles before 40 seconds, sampled at 30 Hz. [Full-resolution results](results/dispatch_check/swing_time.csv) give 518 and 58 MW. The [waveforms](results/dispatch_check/waves/) and [calculation](gridstudy/reporting/portfolio.py) make the sampling effect reproducible.
 
 ## Planning decision
 
@@ -74,11 +74,11 @@ For the published benchmark, leave `data/raw/` free of MATPOWER cases. A local `
 
 | Study | Implementation | Scope |
 |---|---|---|
-| Network and outages | [AC solver](gridstudy/acpf.py) · [DC sensitivities](gridstudy/linear.py) · [Security](gridstudy/security.py) | Reactive limits, pandapower reconciliation, islanding and non-convergence |
-| Siting and expansion | [Siting](gridstudy/stage_siting.py) · [MILP](gridstudy/optimize.py) · [Validation](gridstudy/validate.py) | Three assumed days, 24 weighted blocks, 30 site/configuration combinations, 10 sensitivities, four AC snapshots |
-| Dynamics | [ANDES events](gridstudy/stage_dynamics.py) · [Stabilizers](gridstudy/stabilize.py) · [AI load](gridstudy/ai_load.py) | Generator trips, faults, load transfer, forced oscillations and mitigation |
-| Converter controls | [Python](gridstudy/emt.py) · [MATLAB](gridstudy/matlab/) · [PSCAD](gridstudy/pscad/) | Grid-following and grid-forming control, voltage dips and weak-grid stability |
-| Campus | [Campus study](gridstudy/campus.py) · [ETAP exchange](gridstudy/etap_raw.py) | Load flow, faults, relay grading, incident energy, harmonics and redundancy |
+| Network and outages | [AC solver](gridstudy/core/acpf.py) · [DC sensitivities](gridstudy/core/linear.py) · [Security](gridstudy/core/security.py) | Reactive limits, pandapower reconciliation, islanding and non-convergence |
+| Siting and expansion | [Siting](gridstudy/planning/stage_siting.py) · [MILP](gridstudy/planning/optimize.py) · [Validation](gridstudy/steady_state/validate.py) | Three assumed days, 24 weighted blocks, 30 site/configuration combinations, 10 sensitivities, four AC snapshots |
+| Dynamics | [ANDES events](gridstudy/stability/stage_dynamics.py) · [Stabilizers](gridstudy/stability/stabilize.py) · [AI load](gridstudy/stability/ai_load.py) | Generator trips, faults, load transfer, forced oscillations and mitigation |
+| Converter controls | [Python](gridstudy/converter/emt.py) · [MATLAB](gridstudy/crosscheck/matlab/) · [PSCAD](gridstudy/crosscheck/pscad/) | Grid-following and grid-forming control, voltage dips and weak-grid stability |
+| Campus | [Campus study](gridstudy/campus_design/campus.py) · [ETAP exchange](gridstudy/crosscheck/etap_raw.py) | Load flow, faults, relay grading, incident energy, harmonics and redundancy |
 | Reporting | [Tables](docs/report/tables.md) · [Figures](docs/report/figures/) · [Report source](docs/report/latex/) · [Brief source](docs/report/tex/) | Rebuilt from the saved study results, with engineering interpretation in the report source |
 
-The [weather sensitivity](data/weather/README.md) uses hourly ERA5 reanalysis via [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Key inputs live in [assumptions.py](gridstudy/assumptions.py). The renewable profiles, load shapes, generator and converter parameters, fault data and equipment costs are illustrative. The [commercial guide](docs/crosscheck/README.md) documents the coverage and limits of each comparison, the exchange files and which steps require a licensed installation.
+The [weather sensitivity](data/weather/README.md) uses hourly ERA5 reanalysis via [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Key inputs live in [assumptions.py](gridstudy/core/assumptions.py). The renewable profiles, load shapes, generator and converter parameters, fault data and equipment costs are illustrative. The [commercial guide](docs/crosscheck/README.md) documents the coverage and limits of each comparison, the exchange files and which steps require a licensed installation.

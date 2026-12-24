@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import rms_crosscheck as rms
-from gridstudy.grid import RESULTS
-from gridstudy.pf_plan import SLUG
+from gridstudy.crosscheck import rms_crosscheck as rms
+from gridstudy.core.grid import RESULTS
+from gridstudy.crosscheck.pf_plan import SLUG
 
 
 def paired_exports(folder, stem, tool, key, expected_count):
@@ -163,7 +163,7 @@ def test_pscad_thresholds_follow_recorded_scr_sweep():
 
 
 def test_comparison_chart_separates_percentage_points_and_relative_errors():
-    from gridstudy.figures import agreement_table
+    from gridstudy.reporting.figures import agreement_table
 
     table = agreement_table()
     absolute = table.check.str.contains("voltage|loading")
@@ -174,7 +174,7 @@ def test_comparison_chart_separates_percentage_points_and_relative_errors():
 
 
 def test_voltage_curves_use_each_cases_own_starting_load(monkeypatch):
-    from gridstudy import figures
+    from gridstudy.reporting import figures
 
     # Intercept the figure before save so the test never rewrites the published plots.
     captured = {}

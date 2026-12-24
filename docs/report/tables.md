@@ -1,6 +1,6 @@
 # Generated tables
 
-Written by `python -m gridstudy.report` from results/. Do not edit by hand.
+Written by `python -m gridstudy.reporting.report` from results/. Do not edit by hand.
 
 ## Annual change from the no-project case (USD millions)
 

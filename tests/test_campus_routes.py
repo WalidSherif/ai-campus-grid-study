@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import campus, campus_routes as routes, etap_model, etap_raw, standby
+from gridstudy.campus_design import campus, campus_routes as routes, standby
+from gridstudy.crosscheck import etap_model, etap_raw
 
 
 @pytest.fixture(scope="module")

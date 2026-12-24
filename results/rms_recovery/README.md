@@ -1,6 +1,6 @@
 # Renewable interconnection fault in the high-renewables block
 
-Run `python -m gridstudy.rms_recovery` from the project root after preparing Plan F. The module writes only to this directory. The [Stage 6 archive](../dynamics/events.csv) holds the same event at the coarser time step of 8.33 ms, with the fault reactance of 0.005 pu.
+Run `python -m gridstudy.stability.rms_recovery` from the project root after preparing Plan F. The module writes only to this directory. The [Stage 6 archive](../dynamics/events.csv) holds the same event at the coarser time step of 8.33 ms, with the fault reactance of 0.005 pu.
 
 All cases use the same full network, 200 MW grid-forming battery at zero initial MW, renewable dispatch, three-phase fault at 1.000 s and circuit L442 opening at clearance at 1.083 s.
 

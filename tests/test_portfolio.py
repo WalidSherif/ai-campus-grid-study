@@ -10,15 +10,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import (
-    etap_check,
-    portfolio,
-    pscad_collect,
-    report,
-    run_all,
-    stage_optimize,
-)
-from gridstudy.grid import RESULTS, ROOT, load_case
+from gridstudy.crosscheck import etap_check, pscad_collect
+from gridstudy.reporting import portfolio, report
+from gridstudy import run_all
+from gridstudy.planning import stage_optimize
+from gridstudy.core.grid import RESULTS, ROOT, load_case
 
 
 def test_benchmark_identity_and_all_branch_outcomes():

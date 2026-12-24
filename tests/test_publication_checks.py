@@ -8,9 +8,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import pf_plan, portfolio, stage_emt, validate
-from gridstudy.grid import GSTAT, RESULTS, ROOT, load_case
-from gridstudy.stage_baseline_plan import apply
+from gridstudy.crosscheck import pf_plan
+from gridstudy.reporting import portfolio
+from gridstudy.converter import stage_emt
+from gridstudy.steady_state import validate
+from gridstudy.core.grid import GSTAT, RESULTS, ROOT, load_case
+from gridstudy.planning.stage_baseline_plan import apply
 
 LATEX = ROOT / "docs/report/latex"
 

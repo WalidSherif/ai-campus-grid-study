@@ -13,7 +13,7 @@ The coordinates are city proxies chosen from the bus names. They carry no inform
 
 ## From hours to planning blocks
 
-Run `python -m gridstudy.weather` to regenerate [energy](../../results/weather/energy.csv), [blocks](../../results/weather/blocks.csv) and [site objectives](../../results/weather/comparison.csv).
+Run `python -m gridstudy.planning.weather` to regenerate [energy](../../results/weather/energy.csv), [blocks](../../results/weather/blocks.csv) and [site objectives](../../results/weather/comparison.csv).
 
 1. The raw irradiance value is the preceding hour's mean. Average the two instantaneous 100 m wind samples bracketing that hour, then label the interval by its start in fixed UTC−6. The extra day supplies the end of 2024. Each site has 43,848 complete intervals including both leap days.
 2. Assume a generic 300 MW turbine fleet with a cubic power curve from 3 to 12 m/s, rated output up to 25 m/s and zero output outside the operating range. Scale 500 MW of PV linearly with horizontal irradiance up to 1,000 W/m². The proxies omit tilt, temperature, availability and other losses. A [turbine check](../../results/weather/turbine.csv) repeats the wind estimate for rated speeds of 11 and 10 m/s. The yield rises at both sites and Abilene stays ahead.

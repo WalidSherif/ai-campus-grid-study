@@ -1,7 +1,7 @@
 """The saved commercial-tool results still agree with the Python engine, and no result file is empty."""
 import numpy as np, pandas as pd, pytest
-from gridstudy import etap_check as ec
-from gridstudy.grid import RESULTS
+from gridstudy.crosscheck import etap_check as ec
+from gridstudy.core.grid import RESULTS
 
 etap = pytest.mark.skipif(not (RESULTS / "etap" / "LF_Normal").exists(), reason="no saved ETAP exports")
 

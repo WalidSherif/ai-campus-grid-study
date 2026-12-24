@@ -7,12 +7,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import assumptions as A
-from gridstudy import campus_voltage as cv
-from gridstudy import validate as v
-from gridstudy.grid import BSTAT, load_case
-from gridstudy.optimize import profiles
-from gridstudy.stage_baseline_plan import apply
+from gridstudy.core import assumptions as A
+from gridstudy.steady_state import campus_voltage as cv
+from gridstudy.steady_state import validate as v
+from gridstudy.core.grid import BSTAT, load_case
+from gridstudy.planning.optimize import profiles
+from gridstudy.planning.stage_baseline_plan import apply
 
 
 @pytest.fixture(scope="module", params=cv.SITES)

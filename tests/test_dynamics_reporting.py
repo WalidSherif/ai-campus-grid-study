@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from gridstudy import report
+from gridstudy.reporting import report
 
 
 def test_saved_results_distinguish_screens_from_runs(monkeypatch, tmp_path):

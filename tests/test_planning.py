@@ -4,9 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gridstudy import optimize, stage_optimize, validate
-from gridstudy.acpf import solve
-from gridstudy.grid import RATEA, from_arrays
+from gridstudy.planning import optimize, stage_optimize
+from gridstudy.steady_state import validate
+from gridstudy.core.acpf import solve
+from gridstudy.core.grid import RATEA, from_arrays
 
 
 @pytest.fixture

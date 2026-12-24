@@ -1,10 +1,10 @@
 import numpy as np, pytest
 import pandapower as pp, pandapower.networks as nw
 from pandapower.converter.pypower.to_ppc import to_ppc
-from gridstudy.grid import *
-from gridstudy.grid import from_arrays
-from gridstudy.acpf import solve
-from gridstudy.linear import Linear
+from gridstudy.core.grid import *
+from gridstudy.core.grid import from_arrays
+from gridstudy.core.acpf import solve
+from gridstudy.core.linear import Linear
 from conftest import case_from_pp
 
 

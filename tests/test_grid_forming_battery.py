@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from gridstudy import dynamics as dy
+from gridstudy.stability import dynamics as dy
 
 BASE, RATING = 100.0, 200.0
 

@@ -2,10 +2,12 @@
 import numpy as np, pytest
 import pandapower.networks as nw
 from conftest import case_from_pp
-from gridstudy import siting, optimize, emt, campus
-from gridstudy.acpf import admittance
-from gridstudy.grid import GBUS, MBASE
-import gridstudy.assumptions as A
+from gridstudy.planning import siting, optimize
+from gridstudy.converter import emt
+from gridstudy.campus_design import campus
+from gridstudy.core.acpf import admittance
+from gridstudy.core.grid import GBUS, MBASE
+import gridstudy.core.assumptions as A
 
 
 # ---- siting ----
@@ -54,7 +56,7 @@ def test_capital_recovery_factor():
 
 def test_plant_cost_breakeven_by_hand():
     import pandas as pd
-    from gridstudy.stage_optimize import plant_cost
+    from gridstudy.planning.stage_optimize import plant_cost
     t = pd.DataFrame(dict(tag=["A", "F", "F"], net_cost=[50.0, 10.0, 20.0], re_gwh=[np.nan, 2000.0, 1.0]))
     p = plant_cost(t)
     kw = 1e3 * (A.PROJECT["pv_mw"] + A.PROJECT["wind_mw"])
@@ -124,10 +126,10 @@ def test_redundancy_worst_cases():
 # ---- voltage stability ----
 
 def test_pv_nose_is_last_solvable_load():
-    from gridstudy.stage_stability import nose
-    from gridstudy.acpf import solve
-    from gridstudy.security import redispatch
-    from gridstudy.grid import PD, QD
+    from gridstudy.stability.stage_stability import nose
+    from gridstudy.core.acpf import solve
+    from gridstudy.core.security import redispatch
+    from gridstudy.core.grid import PD, QD
     c = nine_bus()
     c.fuel = ["ng"] * len(c.gen)
     r = solve(c)
@@ -144,9 +146,9 @@ def test_pv_nose_is_last_solvable_load():
 
 
 def test_light_load_capacitor_switching_restores_convergence():
-    from gridstudy.validate import vset_fix
-    from gridstudy.acpf import solve
-    from gridstudy.grid import BS, PD, QD, QMIN
+    from gridstudy.steady_state.validate import vset_fix
+    from gridstudy.core.acpf import solve
+    from gridstudy.core.grid import BS, PD, QD, QMIN
     c = nine_bus()
     c.bus[:, [PD, QD]] *= 0.3
     c.bus[[4, 6, 8], BS] = 200.0                        # capacitors left in at light load
@@ -160,7 +162,7 @@ def test_light_load_capacitor_switching_restores_convergence():
 # ---- grid measures and AI load ----
 
 def test_site_leaves_on_the_third_dip_only():
-    from gridstudy.ai_load import Site, DIPS
+    from gridstudy.stability.ai_load import Site, DIPS
     t = np.arange(0, 25, 1 / 120)
     v = np.where(np.any([(t >= 1 + a) & (t < 1 + a + d) for a, d in DIPS], axis=0), 0.3, 1.0)
     v[(t > 1.06) & (t < 1.08)] = 0.88                       # flicker right after the first dip is not a new dip
@@ -174,7 +176,8 @@ def test_site_leaves_on_the_third_dip_only():
 def one_machine():
     """One generator with exciter and stabilizer on a line to a strong grid, small enough for a full eigenvalue solution."""
     import andes, logging
-    from gridstudy import dynamics as dy, smallsignal as sm
+    from gridstudy.stability import dynamics as dy
+    from gridstudy.core import smallsignal as sm
     logging.getLogger("andes").setLevel(logging.ERROR)
     def make(pss):
         ss = andes.System(default_config=True, no_output=True); ss.add("Area", dict(idx=1, name="1"))
@@ -189,7 +192,7 @@ def one_machine():
 
 
 def test_sparse_modes_match_full_eigenvalues(one_machine):
-    from gridstudy import smallsignal as sm
+    from gridstudy.core import smallsignal as sm
     ss = one_machine(False); lam, _ = sm.modes(*sm.linear(ss), k=4)
     ss.EIG.config.plot = 0; ss.EIG.run(); full = np.asarray(ss.EIG.mu).ravel()
     swing = full[(full.imag > 5) & (full.imag < 10)][0]
@@ -197,7 +200,7 @@ def test_sparse_modes_match_full_eigenvalues(one_machine):
 
 
 def test_stabilizer_raises_damping(one_machine):
-    from gridstudy import smallsignal as sm
+    from gridstudy.core import smallsignal as sm
     z = []
     for p in (False, True):
         lam, _ = sm.modes(*sm.linear(one_machine(p)), k=6); hz, d = sm.damping(lam); z.append(d[(hz > 0.8) & (hz < 1.6)].min())
@@ -205,7 +208,7 @@ def test_stabilizer_raises_damping(one_machine):
 
 
 def test_response_peaks_at_the_swing_mode(one_machine):
-    from gridstudy import smallsignal as sm
+    from gridstudy.core import smallsignal as sm
     ss = one_machine(False); J, E = sm.linear(ss); lam, _ = sm.modes(J, E, k=4); hz, d = sm.damping(lam); f0 = hz[(hz > 0.8) & (hz < 1.6)][0]
     b = np.zeros(J.shape[0]); b[ss.dae.n + ss.Bus.a.a[0]] = 1.0; f = np.linspace(0.5, 2.0, 301)
     w = np.abs(sm.response(J, E, b, f)[:, ss.GENROU.omega.a[0]])
@@ -213,8 +216,8 @@ def test_response_peaks_at_the_swing_mode(one_machine):
 
 
 def test_spreading_reserve_keeps_the_balance():
-    from gridstudy import stabilize as st
-    from gridstudy.grid import PG, PMAX, GSTAT
+    from gridstudy.stability import stabilize as st
+    from gridstudy.core.grid import PG, PMAX, GSTAT
     _, base = st.prepare(); c, r = base[(st.PEAK, True)]
     n, q, d = st.spread_reserve(c, r, raised=False); on = c.gen[:, GSTAT] > 0
     ref = int(np.flatnonzero(c.bus[:, 1] == 3)[0]); keep = on & (c.gen[:, GBUS] != ref)
