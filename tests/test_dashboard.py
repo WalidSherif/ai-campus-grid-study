@@ -65,5 +65,8 @@ def test_every_value_lies_inside_the_axis_of_its_chart(data):
     assert all(lo < r[k] < hi for r in data["outages"] for k in ("before", "after"))
     lo, hi = axis("Range of voltage after any outage, final design")
     assert all(lo < r["low"] and r["high"] < hi for r in data["outages"])
+    for title, rows in (("Grid cost of each plan, before plant capital", data["costs"]["plans"]), ("Cost of the final design by who pays", data["costs"]["levels"])):
+        end = float(re.search(re.escape(f'title: "{title}"') + r".*?max: ([\d.]+)", text).group(1))
+        assert max(max(r[1:]) for r in rows) < 0.9 * end, title  # room for the number behind the bar
     lo, hi = axis("Largest frequency movement on the grid")
     assert all(lo <= y <= hi for s in data["swings"].values() for k in ("none", "pss") for y in s[k])

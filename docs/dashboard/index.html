@@ -221,8 +221,8 @@ $("fq").onchange = $("prog").onchange = drawFault;
 
 /* cost */
 const CL = [{ name: "first design", color: SOFT, kind: "bar" }, { name: "final design", color: A, kind: "bar" }];
-hbars("plans", { title: "Grid cost of each plan, before plant capital", rows: D.costs.plans, legend: CL, max: 50, d: 2 });
-hbars("levels", { title: "Cost of the final design by who pays", rows: D.costs.levels, legend: CL, max: 200, d: 1 });
+hbars("plans", { title: "Grid cost of each plan, before plant capital", rows: D.costs.plans, legend: CL, max: 70, d: 2 });
+hbars("levels", { title: "Cost of the final design by who pays", rows: D.costs.levels, legend: CL, max: 300, d: 1 });
 
 /* swings */
 Object.keys(D.swings).forEach(k => option($("sb"), k, k)); $("sb").value = "system peak";
