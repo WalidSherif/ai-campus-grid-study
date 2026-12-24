@@ -15,11 +15,18 @@ import pandas as pd
 
 from ..core.grid import RESULTS
 from ..planning.stage_optimize import planner
-from ..steady_state.integrated import case, selected
+from ..steady_state.integrated import OUT as SCREEN, case, selected
 from ..steady_state.validate import blocks
 from . import pf_plan, psse_check
 
 PF, PSSE = RESULTS / "pf" / "final", RESULTS / "psse" / "final"
+SEVERE = 20  # outages with the highest loading in the full screen, added to the 60 of pf_plan.pick_outages
+
+
+def severe(name, known):
+    """The most severe outages of one operating point that leave the grid in one piece and are not on the list yet."""
+    e = pd.read_csv(SCREEN / "outages.csv").query("case == 'F' and status == 'ok' and block == @name")
+    return [k for k in e.sort_values("max_loading_pct", ascending=False).outage if k not in known][:SEVERE]
 
 
 def export():
@@ -32,7 +39,7 @@ def export():
         c, r, _ = case(p, name, "F", ref)
         if name in psse_check.SLUG:
             psse_check.export_reduced(c.copy(), r, psse_check.SLUG[name], pois, PSSE)
-        pf_plan.export_case(c, r, pf_plan.SLUG[name], pois, PF)
+        pf_plan.export_case(c, r, pf_plan.SLUG[name], pois, PF, more=severe(name, pf_plan.pick_outages(c, r, pois)))
 
 
 def ground_faults():

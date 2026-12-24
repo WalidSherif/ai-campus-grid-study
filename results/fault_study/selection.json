@@ -1,5 +1,9 @@
 {
   "selected": "once",
+  "current_loop": {
+    "wc": 400.0,
+    "ff": 20.0
+  },
   "label": "Single withdrawal when the voltage returns",
   "criteria": {
     "residual_pu": 1e-07,
@@ -57,7 +61,7 @@
       1800.0
     ]
   ],
-  "rule": "passes every criterion, stays damped in the EMT circuit, then fewest changed settings, then lowest POI peak",
+  "rule": "passes every criterion, stays damped in the EMT circuit of both plants with the retuned current loop, then fewest changed settings, then lowest POI peak",
   "reference_only": {
     "k0": "withdraws voltage-dependent current"
   },
@@ -70,10 +74,7 @@
     "quick_over"
   ],
   "rejected_by_emt": [
-    "quick",
-    "quick_k1",
-    "quick_k3",
-    "quick_over"
+    "quick_k3"
   ],
   "circuit_criteria": {
     "damping_pct": 5.0,

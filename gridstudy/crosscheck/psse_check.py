@@ -21,6 +21,7 @@ from ..steady_state.validate import blocks, solved_pair
 OUT = RESULTS / "psse"
 KEEP = 40
 MAX_PLANTS = 14          # Xplore refuses more generating plants than about 15
+MAX_TRAFOS = 17          # and drops the transformers of a case with 25 of them, while one with 17 is read completely
 SLUG = {"system peak": "peak", "high renewables, low load": "highre"}
 
 
@@ -28,7 +29,8 @@ def small_enough(c, pois):
     g = c.gen[c.gen[:, GSTAT] > 0, GBUS].astype(int)
     for n in range(KEEP, 10, -1):
         keep = neighbourhood(c, pois, n)
-        if len(np.intersect1d(keep, g)) <= MAX_PLANTS: return keep
+        b = c.branch[(c.branch[:, BSTAT] > 0) & np.isin(c.branch[:, F], keep) & np.isin(c.branch[:, T], keep)]
+        if len(np.intersect1d(keep, g)) <= MAX_PLANTS and (b[:, TAP] != 0).sum() <= MAX_TRAFOS: return keep
 
 
 def neighbourhood(c, pois, n=KEEP):

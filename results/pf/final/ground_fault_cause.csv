@@ -1,9 +1,9 @@
 converters,quantity,magnetizing_times_leakage,buses,median_pct,p99_pct,max_pct
-False,line-to-ground current,0,1551,0.164111,2.17509,5.11312
-False,double line-to-ground current,0,1551,0.0306683,0.602796,1.64334
-False,line-to-ground current,100,1551,0.033764,0.267831,0.361967
-False,double line-to-ground current,100,1551,0.00491778,0.0925032,0.144378
-True,line-to-ground current,0,1551,0.153967,1.84062,4.59452
-True,double line-to-ground current,0,1551,0.027077,0.544998,1.5434
-True,line-to-ground current,100,1551,0.0325361,0.255777,0.362019
-True,double line-to-ground current,100,1551,0.00484177,0.0916473,0.116778
+False,line-to-ground current,0,1551,0.164092,2.17443,5.11305
+False,double line-to-ground current,0,1551,0.03091,0.603027,1.6434
+False,line-to-ground current,100,1551,0.0337639,0.267762,0.361962
+False,double line-to-ground current,100,1551,0.00492353,0.0925777,0.144378
+True,line-to-ground current,0,1551,0.153825,1.8399,4.59445
+True,double line-to-ground current,0,1551,0.0270772,0.545059,1.54345
+True,line-to-ground current,100,1551,0.0325289,0.255743,0.362015
+True,double line-to-ground current,100,1551,0.00484216,0.0916474,0.116781

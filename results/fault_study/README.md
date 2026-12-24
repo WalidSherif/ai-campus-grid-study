@@ -9,7 +9,7 @@ every criterion (POI peak 1.165 pu). The change is also needed at the neighborin
 assumed.
 
 This folder uses the first schedule, with the battery. The final configuration has no battery and fewer machines in this
-hour. The same control is selected there, with a POI peak of 1.185 pu ([integrated](../integrated/README.md)).
+hour. The same control with a filter of 1 ms is selected there, with a POI peak of 1.186 pu ([integrated](../integrated/README.md)).
 
 **The disturbance is unchanged** in every compared case: three-phase fault of 0.0001 pu at bus 3088 from 1.000 to
 1.083 s, cleared by opening circuit L442, high renewables and low load, grid-forming battery of 200 MW.
@@ -72,19 +72,21 @@ Full table: [mitigations.csv](mitigations.csv), 34 cases. Converter currents are
 | Overvoltage response, 2 ms | yes | 1.294 | 1.30 | 1.50 | 0.06 | no: overvoltage |
 | Battery limit 1.2 pu | yes | 1.338 | 1.30 | 1.20 | 0.06 | no: overvoltage |
 | Improved models, both targets 1.05 pu | yes | 1.350 | 1.30 | 1.50 | 0.06 | no: overvoltage |
-| Fast withdrawal of support, 2 ms filter | yes | 1.186 | 1.30 | 1.50 | 0.06 | no: oscillates in the circuit |
-| Fast withdrawal, K = 1 | yes | 1.172 | 1.30 | 1.50 | 0.06 | no: oscillates on a weaker network |
+| Fast withdrawal of support, 2 ms filter | yes | 1.186 | 1.30 | 1.50 | 0.06 | yes, second choice |
+| Fast withdrawal, K = 1 | yes | 1.172 | 1.30 | 1.50 | 0.06 | yes, but two changes |
+| Fast withdrawal, K = 3 | yes | 1.199 | 1.30 | 1.50 | 0.06 | no: loses damping on a weaker network |
 | **Single withdrawal of support, K = 2** | yes | **1.165** | 1.30 | 1.50 | 0.06 | **yes** |
 | K = 0 (reference) | yes | 1.162 | 1.30 | 1.50 | 0.07 | yes, but no fault support |
 
 **Choice.** The single withdrawal with the other settings unchanged. It needs one change, keeps the full support during
-the fault and leaves the slow voltage loop as it was. When the 2 ms filter has risen 0.2 pu above its lowest value, the slow
+the fault and leaves the slow voltage loop as it was. The permanent fast withdrawal also needs one change and passes here, with a higher
+peak. On the final configuration it fails with this filter of 2 ms and passes with 1 ms. When the 2 ms filter has risen 0.3 pu above its lowest value, the slow
 filter restarts at the reference and follows quickly for 10 ms. Current priority has no effect here because the low-voltage
 logic has already removed the active current. In the selected case the plant reaches 19.1 kA and the battery 5.5 kA at
 34.5 kV, which is 1.43 and 1.65 pu of their transformers. The battery stays at its limit for the full 83 ms
 ([currents.csv](currents.csv)).
 
-**What changed during the work.** Two early choices were wrong and were replaced.
+**What changed during the work.** Three early choices were wrong and were replaced.
 
 - The first run used an inner current-loop lag of 10 ms and accepted the original settings with a POI peak of 1.09 pu. The
   EMT circuit showed that this lag hides the overvoltage. It was replaced by 1 ms, the sum of the loop lags of the EMT
@@ -93,6 +95,13 @@ logic has already removed the active current. In the selected case the plant rea
   fast voltage loop has negative damping (-4.4 % at 2 ms), and on the final configuration it rings at 156 Hz with 0.17 pu.
   The settling check of that time averaged over one cycle and did not see it. The check now asks for at least 5 %
   damping of the fast mode, also at 1.5 times the network impedance, and for at most 0.02 pu of oscillation after 50 ms.
+- The circuit used until then held the project plant only. The wind plant at bus 3092 feeds the same connection through its own
+  transformer, and both share the network impedance. With both plants and the first current loop (300 Hz, feed-forward filter
+  400 Hz) the damping falls to 4.3 %, and to -4.2 % at 1.5 times the network impedance, with every voltage control. The current
+  loop was therefore retuned on the circuit of both plants ([current_loop.csv](current_loop.csv)): the smallest change that keeps
+  5 % damping up to twice the network impedance is 400 Hz with a feed-forward filter of 20 Hz. The final configuration needs
+  500 Hz with the same filter. The slower filter has a price: the momentary current of the plant reaches 1.46 pu for 1.3 ms
+  when the breaker opens, against 1.31 pu before.
 
 The acceptance limits of the network simulation were written before the first comparison and were not changed. The circuit
 check, the exclusion of K = 0, the withdrawal functions and the overvoltage response were added after it.
@@ -103,22 +112,25 @@ check, the exclusion of K = 0, the withdrawal functions and the overvoltage resp
 |---|---|
 | Against ANDES, five cases that both solve | Largest errors 0.0002 Hz, 0.0003 pu at the POI, 0.002 pu at the battery, 0.001 degrees ([solver_validation.csv](solver_validation.csv)) |
 | Halved steps, and an implicit trapezoidal rule | POI peak within 0.0003 pu, same decisions ([step_check.csv](step_check.csv)) |
-| Averaged EMT circuit at the same Thevenin equivalent (5,690 MVA) | Fault current 0.942 against 0.952 pu. One-cycle POI peak 1.062 against 1.046 pu. Peak converter current 1.315 pu for a limit of 1.300; with the 1.05 pu targets it reached 1.45 pu. Same decisions with half the step and another fault point ([emt_check.csv](emt_check.csv)) |
+| Averaged EMT circuit of both plants at the same Thevenin equivalent | Fault current 0.943 against 0.952 pu. POI peak of the selected case 1.070 pu as a one-cycle value against 1.048 pu as a phasor. Same decisions with half the step and another fault point ([emt_check.csv](emt_check.csv)) |
 | Harder faults: bolted, 160 ms, 250 ms, bolted 250 ms | The selected case passes all criteria. At 250 ms the ride-through duty has expired, so the plant is allowed to trip ([stress.csv](stress.csv)) |
 
-The EMT circuit contains the project plant only. It is needed because the phasor model cannot show oscillations that are
-faster than its own controls.
+The EMT circuit contains the project plant and the wind plant at bus 3092. It is needed because the phasor model cannot show
+oscillations that are faster than its own controls. It gives lower voltages than the network simulation, because it holds the
+other plants at their state before the fault. The ANDES comparison leaves out the 20 ms around each switching instant, where the
+two programs place the step differently.
 
 ## Sensitivity of the selected case
 
-38 single changes ([sensitivity.csv](sensitivity.csv)). Changing one constant (filter reactance, current-loop lag, PLL,
-voltage filters, gain, ramp, or a battery setting) never fails a criterion, and the POI peak stays at or below 1.180 pu.
-Four cases fail:
+38 single changes ([sensitivity.csv](sensitivity.csv)). Of the 30 runs that change one constant (filter reactance,
+current-loop lag, PLL, voltage filters, gain, ramp, or a battery setting), 29 pass with a POI peak of at most 1.18 pu.
+Five of the 38 cases fail:
 
 | Change | Why it fails |
 |---|---|
+| Withdrawal filter of 8 ms | Too slow. POI peak 1.220 pu. |
 | Plant current limit 1.5 pu; battery current limit 2 or 3 pu | Above the adopted current limits. The voltage hardly changes. |
-| Withdrawal at the project only, bus 3092 unchanged | 1.380 pu at the bus 3092 terminal. POI peak 1.199 pu here and 1.222 pu on the final configuration, which also fails the POI limit. |
+| Withdrawal at the project only, bus 3092 unchanged | 1.380 pu at the bus 3092 terminal. POI peak 1.199 pu here and 1.234 pu on the final configuration, which also fails the POI limit. |
 
 ## Acceptance criteria
 

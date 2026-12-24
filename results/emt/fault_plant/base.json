@@ -3,5 +3,5 @@
  "base_kv": 34.5,
  "rd": 0.15,
  "block": "high renewables, low load",
- "note": "per unit on the plant rating; angles from the terminal voltage before the fault"
+ "note": "per unit on the rating of each plant; angles from the terminal voltage of the project plant before the fault"
 }

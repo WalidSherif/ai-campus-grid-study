@@ -105,8 +105,10 @@ def is_trafo(c):
     return (c.branch[:, TAP] != 0) | (c.branch[:, SHIFT] != 0) | (c.bus[f, BKV] != c.bus[t, BKV])
 
 
-def export_case(c, r, s, pois, out, n=N_OUTAGES):
-    """One operating point: RAW file, machine table, and the Python answers for load flow, outages and faults."""
+def export_case(c, r, s, pois, out, n=N_OUTAGES, more=()):
+    """One operating point: RAW file, machine table, and the Python answers for load flow, outages and faults.
+
+    more: outages to add to those that `pick_outages` finds."""
     ref = int(np.flatnonzero(c.bus[:, BTYPE] == 3)[0])
     at = np.flatnonzero((c.gen[:, GBUS] == ref) & (c.gen[:, GSTAT] > 0))
     c.gen[at[0], PG] += r.Pg_slack - c.gen[at, PG].sum()
@@ -123,7 +125,8 @@ def export_case(c, r, s, pois, out, n=N_OUTAGES):
     fc = {f"{q}_{tag}": v for tag, w in (("sync", False), ("ibr", True)) for q, v in fault_currents(c, w).items()}
     pd.DataFrame(dict(bus=c.ext.astype(int), kv=c.bus[:, BKV], **fc)).to_csv(out / f"{s}_sc_python.csv", index=False)
     rows = []
-    for k in pick_outages(c, r, pois, n):
+    ks = pick_outages(c, r, pois, n)
+    for k in ks + [k for k in map(int, more) if k not in ks]:
         d, q, _ = outage_flow(c, r.V, k, r.limits)
         tr = c.bus[:, BKV] > 60
         ld = q.loading(d) if q.converged else np.full(len(c.branch), np.nan)
