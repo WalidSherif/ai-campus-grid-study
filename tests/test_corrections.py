@@ -205,3 +205,33 @@ def test_a_schedule_with_every_other_unit_at_full_output_can_still_be_balanced()
     assert r.converged and np.abs(c.gen[units[live], PG] - plan[live]).max() < 1e-9
     started = others[c.gen[others, GSTAT] > 0]
     assert len(started) == 1 and 1 < c.gen[started[0], PG] <= c.gen[started[0], PMAX] < 10
+
+
+def test_no_unit_stays_at_a_reactive_limit_that_no_longer_binds():
+    """In block 2 the power flow used to stop releasing units after seven rounds. About 100 stayed at their absorbing limit with
+    a voltage up to 0.2 pu below the set point, and the result was still reported as converged."""
+    from gridstudy.core.grid import GBUS, GSTAT, VG
+    from gridstudy.planning.stage_optimize import planner
+    from gridstudy.stability import reserve_check as rc
+
+    c, r, _ = rc.secured_case(planner(), "reference", None, None, 2, statcom=rc.support())
+    on = c.gen[:, GSTAT] > 0
+    vset = np.ones(len(c.bus))
+    vset[c.gen[on, GBUS].astype(int)] = c.gen[on, VG]
+    low, high = r.limits
+    assert r.converged and not (low & (r.vm < vset - 1e-4)).any() and not (high & (r.vm > vset + 1e-4)).any()
+    assert r.vm.min() > 0.9
+
+
+def test_opened_banks_close_again_when_the_voltage_falls_below_the_normal_range():
+    """Opening every bank near a high voltage left up to 68 buses below 0.95 pu in blocks that had no outage screen."""
+    from gridstudy.core.grid import BKV
+    from gridstudy.planning.stage_optimize import planner
+    from gridstudy.steady_state import integrated
+
+    p = planner()
+    c, f, _ = integrated.case(p, 4, "reference")
+    d, g, _ = integrated.case(p, 4, "F", c)
+    for case, flow in ((c, f), (d, g)):
+        v = flow.vm[case.bus[:, BKV] > 60]
+        assert flow.converged and 0.95 <= v.min() and v.max() <= 1.05 + 1e-6

@@ -41,6 +41,7 @@ STAGES = [
     ("campus_revised", "gridstudy.campus_design.campus_revised", "campus load flow, faults, protection and harmonics with the chosen standby layout"),
     ("fault_study", "gridstudy.stability.fault_study", "severe fault beside the converters: cause, mitigations and equipment duty"),
     ("integrated", "gridstudy.steady_state.integrated", "AC outage screen with all measures together"),
+    ("other_blocks", "gridstudy.steady_state.other_blocks", "the same outage screen in the 20 other blocks of the year"),
     ("integrated_dynamics", "gridstudy.stability.integrated_dynamics", "damping, load swings, faults and trips with all measures together"),
     ("integrated_fault", "gridstudy.stability.integrated_fault", "severe fault on the final configuration and choice of the converter setting"),
     ("fault_plant", "gridstudy.crosscheck.fault_plant prepare", "severe-fault plant case for PSCAD and MATLAB"),

@@ -18,7 +18,7 @@ class Flow:
     Pg_slack: float        # MW produced at the reference bus
     Qg: np.ndarray         # Mvar produced at each bus
     iterations: int
-    status: str            # ok | islanded | diverged
+    status: str            # ok | islanded | diverged | limits (reactive limits did not settle, counted as not converged)
     lost_load: float = 0.0
     limits: tuple = None   # buses held at (low, high) reactive limits, reusable as a warm start
 
@@ -91,6 +91,9 @@ def newton(Y, S, V, pv, pq, tol, maxit):
     return V, False, maxit
 
 
+ROUNDS, RELEASE = 60, 8  # rounds of reactive limits, and buses released at once after the first seven
+
+
 def solve(case: Case, V0=None, qlim=True, tol=1e-8, maxit=20, limits=None) -> Flow:
     n, base = len(case.bus), case.baseMVA
     bt = case.bus[:, BTYPE]
@@ -126,7 +129,8 @@ def solve(case: Case, V0=None, qlim=True, tol=1e-8, maxit=20, limits=None) -> Fl
     V[reg] = vset[reg] * V[reg] / np.abs(V[reg])
     Y, Yf, Yt = admittance(case)
     total = 0
-    for _ in range(12 if qlim else 1):
+    settled = not qlim
+    for turn in range(ROUNDS if qlim else 1):
         pv = np.flatnonzero(pvmask & ~low & ~high)
         pq = np.flatnonzero(live & ~(pvmask & ~low & ~high))
         pq = pq[pq != ref]
@@ -145,9 +149,13 @@ def solve(case: Case, V0=None, qlim=True, tol=1e-8, maxit=20, limits=None) -> Fl
         lo_new = pvmask & ~low & ~high & (Qg < qmn - eps)
         # release a bus held at a limit once its voltage shows the limit no longer binds
         rel = (high & (vm > vset + 1e-5)) | (low & (vm < vset - 1e-5))
-        if _ > 6:
-            rel[:] = False
+        if turn > 6 and rel.any():
+            # Releasing many buses at once can cycle. Later rounds first settle the new limits and then release the worst few.
+            # Without this step a bus could stay at its absorbing limit with a voltage far below its set point.
+            gap = np.where(rel, np.abs(vm - vset), 0.0)
+            rel = gap >= max(np.sort(gap)[-RELEASE], 1e-5) if not (hi_new.any() or lo_new.any()) else np.zeros(n, bool)
         if not (hi_new.any() or lo_new.any() or rel.any()):
+            settled = True
             break
         high |= hi_new
         low |= lo_new
@@ -160,5 +168,5 @@ def solve(case: Case, V0=None, qlim=True, tol=1e-8, maxit=20, limits=None) -> Fl
     pslack = float((V[ref] * (Y[[ref], :] @ V).conj()[0]).real * base + Sd[ref].real)
     Vout = V.copy()
     Vout[~live] = np.nan
-    return Flow(ok, Vout, np.nan_to_num(Sf), np.nan_to_num(St), pslack, Qg, total,
-                "diverged" if not ok else "islanded" if stranded else "ok", lost, (low, high))
+    return Flow(ok and settled, Vout, np.nan_to_num(Sf), np.nan_to_num(St), pslack, Qg, total,
+                "diverged" if not ok else "limits" if not settled else "islanded" if stranded else "ok", lost, (low, high))

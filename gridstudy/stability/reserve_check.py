@@ -17,8 +17,9 @@ import numpy as np
 import pandas as pd
 
 from ..core import assumptions as A
-from ..core.grid import BS, GSTAT, PD, PG, PMAX, PMIN, RESULTS
-from ..core.security import redispatch
+from ..core.acpf import solve
+from ..core.grid import BKV, BS, GSTAT, PD, PG, PMAX, PMIN, RESULTS
+from ..core.security import balanced, redispatch
 from ..planning import reserve as rs
 from ..planning.stage_optimize import planner
 from ..steady_state.validate import blocks, plan_case, vset_fix
@@ -40,7 +41,7 @@ def campus_intake():
 def secured_case(p, tag, l, r, t, *, upgrades=None, statcom=None, bess=None, folder=PLAN, reference=None):
     """AC case of one block with the committed units in service and their reserve kept while losses are settled.
 
-    reference: the case without the project, whose switched capacitors the plan has to accept."""
+    reference: the case without the project. The plan starts from its capacitor switching and changes it only for a voltage limit."""
     with np.load(folder / f"plan_{tag}_{l}_{r}.npz") as saved:
         z = dict(saved)
     c = plan_case(p, tag, l, r, t, upgrades, statcom, bess, idle_off=True, dispatch_dir=folder)
@@ -67,12 +68,35 @@ def secured_case(p, tag, l, r, t, *, upgrades=None, statcom=None, bess=None, fol
             left = 0.0
     if abs(left) > 1:
         raise ValueError(f"{left:.0f} MW of losses cannot be balanced without using the reserve")
+    banks = c.bus[:, BS].copy()
     if reference is not None:
         n = len(reference.bus)
         c.bus[:n, BS] = np.where((reference.bus[:, BS] == 0) & (c.bus[:n, BS] > 0), 0.0, c.bus[:n, BS])
     f, caps = vset_fix(c)
+    f = reclose(c, f, banks)
     c.gen[units[:, None], [PMAX, PMIN]] = limits
     return c, f, caps
+
+
+def reclose(c, f, banks):
+    """Close opened capacitor banks again, lowest voltage first, while a transmission bus is below 0.95 pu.
+
+    `vset_fix` opens every bank near a high voltage at once and can go too far. `banks` holds the susceptances before that.
+    A bank that would lift a bus above 1.05 pu stays open."""
+    grid, barred = c.bus[:, BKV] > 60, np.zeros(len(c.bus), bool)
+    low, high = A.VNORM
+    while f.converged and (f.vm[grid] < low).any():
+        found = np.flatnonzero((banks > 0) & (c.bus[:, BS] == 0) & ~barred)
+        if not len(found):
+            break
+        b = found[f.vm[found].argmin()]
+        c.bus[b, BS] = banks[b]
+        g = solve(c, f.V, limits=f.limits)
+        if not g.converged or g.vm[grid].max() > max(high, f.vm[grid].max()) + 1e-6:
+            c.bus[b, BS], barred[b] = 0.0, True
+        else:
+            f = g
+    return balanced(c, f.V) if f.converged else f
 
 
 def losses(c, r, gov, n=2):

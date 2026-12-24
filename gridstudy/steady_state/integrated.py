@@ -64,7 +64,8 @@ def margin_ratings():
 def case(p, name, plan, reference=None, margin=True, statcom=None):
     s = selected()
     key = ("reference", None, None) if plan == "reference" else (s["tag"], s["l"], s["r"])
-    c, f, caps = secured_case(p, *key, blocks()[name], statcom=support() if statcom is None else statcom, bess=None if plan == "reference" or s["bess_mw"] < 1 else s["bess_mw"], reference=reference)
+    t = name if isinstance(name, int) else blocks()[name]  # a named operating point or the number of a block
+    c, f, caps = secured_case(p, *key, t, statcom=support() if statcom is None else statcom, bess=None if plan == "reference" or s["bess_mw"] < 1 else s["bess_mw"], reference=reference)
     rating = p.c.branch[:, RATEA]
     k = [i for i in wires() if c.branch[i, RATEA] == rating[i]]
     c.branch[k, RATEA] *= 1 + A.ECON["uprate"]

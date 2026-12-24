@@ -268,6 +268,11 @@ def integrated():
     put("InEventLow", e.f_nadir.min(), 2); put("InRidePeak", r.f_peak.max(), 2); put("InRideV", r.v_grid_peak.max(), 3); put("InRuns", len(e) + len(r) + len(w)); put("InAreaLo", r[r.load_lost_mw > 1000].load_lost_mw.min(), 0); put("InAreaHi", r.load_lost_mw.max(), 0)
     q = csv("integrated/swing_response.csv"); top = lambda b, m: q[(q.block == b) & (q.stabilizers == m)].mhz_per_mw.max(); put("InSwingPeak", top(PEAK, "none"), 2); put("InSwingHigh", top(HIGH, "none"), 2); put("InSwingFix", max(top(b, "200 MVA and above") for b in (PEAK, HIGH)), 2)
     put("InSwingMhz", w.amp_mhz.max(), 0); put("InSwingHz", w.hz.iloc[0], 1); put("InSwingMw", w.swing_mw.iloc[0], 0); put("InTrip", x(PEAK, "renewable plant trip").f_nadir, 2); put("InTripHigh", x(HIGH, "renewable plant trip").f_nadir, 2)
+    last = []
+    for b in (PEAK, HIGH):
+        with np.load(RESULTS / "integrated" / "waves" / f"{b.replace(',', '').replace(' ', '_')}__project__final__renewable_plant_trip.npz") as z:
+            last.append(np.ptp(z["f"][z["t"] > z["t"][-1] - 10]))
+    put("InTripT", x(PEAK, "renewable plant trip").t_end, 0); put("InTripDrift", np.ceil(max(last) * 1e4) / 1e4, 4)
 
 
 def commercial():
