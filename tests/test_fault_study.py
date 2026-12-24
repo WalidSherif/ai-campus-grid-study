@@ -195,3 +195,23 @@ def test_emt_and_phasor_solutions_agree_during_and_after_the_fault():
     # the retuned loop has a slower feed-forward filter: the first loop passes the limit by 1 %, the retuned one by 13 % for about a millisecond
     first = d.loc[f"{n}, original current loop"]
     assert first.emt_peak_current_pu < 1.05 * first.cap_pu and first.cap_pu < r.emt_peak_current_pu < 1.13 * r.cap_pu and r.emt_time_above_cap_ms < 2
+
+
+def test_condition_numbers_repeat_and_are_close_to_the_exact_value():
+    """The estimate started from random vectors without a seed, and a repeat run gave values up to 36 % apart."""
+    import scipy.sparse as sp
+    rng = np.random.default_rng(3)
+    for part in (0, 1j):
+        A = sp.csc_matrix(sp.random(120, 120, 0.05, random_state=3) + part * sp.random(120, 120, 0.05, random_state=4) + sp.diags(rng.uniform(0.5, 2, 120)))
+        got = fs.condition(A)
+        np.random.random(5)
+        assert fs.condition(A) == got
+        exact = np.linalg.cond(A.toarray(), 1)
+        assert 0.5 * exact <= got <= exact * (1 + 1e-9)
+
+
+def test_saved_conditioning_summary_belongs_to_the_saved_table():
+    k = pd.read_csv(OUT / "conditioning.csv")
+    saved = json.loads((OUT / "root_cause.json").read_text(encoding="utf-8"))["conditioning"]
+    assert saved["scaled_before"] == pytest.approx(k.cond_andes_gy_scaled[0]) and saved["scaled_at_original_fault"] == pytest.approx(k.cond_andes_gy_scaled.iloc[-1])
+    assert saved["scaled_at_original_fault"] < 1.1 * saved["scaled_before"]  # the network at the fault is not harder to solve than before it

@@ -27,6 +27,7 @@ The first design of version 1.0.0 is kept as the baseline (tag `baseline-v1.0`).
 ### Corrected
 
 - The severe fault failed because the generic converter model has no solution, and not because of the solver settings.
+- The condition numbers of the fault study start from a fixed seed. Without it a repeat run gave values up to 36 % apart.
 - A first control change passed the network simulation and oscillated at 156 Hz in the circuit model. It was replaced, and the circuit check became part of the acceptance rule.
 - The difference of up to 5 % in ground faults comes from the default zero-sequence magnetizing branch of PowerFactory.
 - The circuit model holds both plants of the Abilene connection. With the project plant alone it had accepted a current loop that loses its damping with the neighbor.

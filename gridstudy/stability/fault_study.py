@@ -294,15 +294,31 @@ def proof():
                 andes_frozen=dict(v_poi=init.v_poi, v_re_terminal=init.v_re_terminal, max_g=init.max_g, predicted_v_re=float(x * iq + np.sqrt(init.v_poi ** 2 - (rr_ * iq) ** 2))))
 
 
+def condition(A, seed=1):
+    """Estimated condition number in the 1-norm. The norm of the inverse is estimated from random start vectors, so the seed is fixed."""
+    from scipy.sparse.linalg import LinearOperator, onenormest, splu
+    lu, kept = splu(A.tocsc()), np.random.get_state()
+    np.random.seed(seed)
+    try: inverse = onenormest(LinearOperator(A.shape, matvec=lu.solve, rmatvec=lambda b: lu.solve(b, "H"), dtype=A.dtype), t=8)
+    finally: np.random.set_state(kept)
+    return float(abs(A).sum(axis=0).max() * inverse)
+
+
+def condition_summary(rows):
+    k = pd.DataFrame(rows); zero = k.v_re_terminal.abs().idxmin()
+    return dict(before_fault=k.cond_andes_gy[0], at_original_fault=k.cond_andes_gy.iloc[-1], worst=k.cond_andes_gy.max(), worst_at_xf=k.xf_pu[k.cond_andes_gy.idxmax()], v_re_there=k.v_re_terminal[k.cond_andes_gy.idxmax()],
+                scaled_before=k.cond_andes_gy_scaled[0], scaled_first_fault=k.cond_andes_gy_scaled[1], scaled_at_original_fault=k.cond_andes_gy_scaled.iloc[-1], scaled_worst=k.cond_andes_gy_scaled.max(), newton_iterations_max=int(k.newton.max()), residual_max=k.residual.max(),
+                xf_nearest_zero_terminal_voltage=k.xf_pu[zero], current_balance_before=k.cond_current_balance[0], current_balance_at_fault=k.cond_current_balance.iloc[-1])
+
+
 def conditioning():
     """Condition of the ANDES power-balance Jacobian and of the current-balance matrix as the fault reactance falls."""
     import scipy.sparse as sp
-    from scipy.sparse.linalg import LinearOperator, onenormest, splu
     from kvxopt import klu, matrix
     f, cases = prepare(); c, r = cases[rr.BLOCK, True]
     ss = rr._model(f, c, r, XF, None, False)[0]
     ss.PFlow.run(); ss.TDS.config.no_tqdm = 1; ss.TDS.init()
-    cond = lambda A: float(onenormest(A) * onenormest(LinearOperator(A.shape, matvec=(lu := splu(A.tocsc())).solve, rmatvec=lambda b: lu.solve(b, "T"), dtype=A.dtype)))
+    cond = condition
     buses = list(ss.Bus.idx.v); at = ss.Bus.v.a[[buses.index(b) for b in (f["re_poi"], 90000, NEAR)]]
     dae, rows = ss.dae, []
     x = dae.x.copy(); b0 = ss.Fault.bf.v.copy(); ss.Fault.uf.v[:] = 1
@@ -393,10 +409,7 @@ def root():
                           q_in_model_mvar=float(g.groups[0].q0[g.groups[0].tag.index("RE")] * 100), rate_at_rest=float(np.abs(g.deriv(g.pack0(), 0.0)).max()))
     at = [q for q in edge if q["exists_at_fault"]]
     res["boundary"] = {w: dict(least_target_that_solves=min(q["target_pu"] for q in at if q["plant"] == w), largest_absorption_that_solves_mvar=float(min(q["q_mvar"] for q in at if q["plant"] == w))) for w in ("project plant", "bus 3092 plant")}
-    k = pd.DataFrame(cond); zero = k.v_re_terminal.abs().idxmin()
-    res["conditioning"] = dict(before_fault=k.cond_andes_gy[0], at_original_fault=k.cond_andes_gy.iloc[-1], worst=k.cond_andes_gy.max(), worst_at_xf=k.xf_pu[k.cond_andes_gy.idxmax()], v_re_there=k.v_re_terminal[k.cond_andes_gy.idxmax()],
-                               scaled_before=k.cond_andes_gy_scaled[0], scaled_first_fault=k.cond_andes_gy_scaled[1], scaled_at_original_fault=k.cond_andes_gy_scaled.iloc[-1], scaled_worst=k.cond_andes_gy_scaled.max(), newton_iterations_max=int(k.newton.max()), residual_max=k.residual.max(),
-                               xf_nearest_zero_terminal_voltage=k.xf_pu[zero], current_balance_before=k.cond_current_balance[0], current_balance_at_fault=k.cond_current_balance.iloc[-1])
+    res["conditioning"] = condition_summary(cond)
     res["not_converted"] = [q["parameter"] for q in table if not q["converted"] and q["model"] != "REGF1"]
     (OUT / "root_cause.json").write_text(json.dumps(res, indent=2) + "\n"); print(json.dumps(res, indent=1))
 
