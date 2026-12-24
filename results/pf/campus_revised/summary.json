@@ -1,0 +1,16 @@
+{
+ "states": 45,
+ "converged": 45,
+ "buses": 55,
+ "max_bus_voltage_difference_pu": 6.061373921451008e-06,
+ "max_main_loading_difference_pp": 6.871552528764369e-05,
+ "max_mid_loading_difference_pp": 3.0159956608599714e-05,
+ "max_voltage_difference_pu": 6.165348079623101e-06,
+ "max_poi_difference_mva": 0.00040839436366013615,
+ "highest_main_loading_pct": 96.68586038252488,
+ "highest_mid_loading_pct": 90.24790761555828,
+ "fault_difference_pct": [
+  -1.0049889596410733,
+  4.418681199326602
+ ]
+}

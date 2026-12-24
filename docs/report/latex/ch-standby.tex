@@ -1,0 +1,71 @@
+\chapter{Improved Campus Redundancy and Standby Supply}\label{ch:standby}
+\section{Result}
+The revised block supply has four independent trains of ten \qty{3}{\mega\watt} generators. It covers all \RedCases{} original failure cases and all \ExtraAll{} maintenance pairs that coincide with a loss of the utility, in every physical placement of the failed parts. The first design with three trains of eleven failed \SbPairs{} of those pairs. The revised design also costs less, because four small trains need less spare equipment than three large ones. The estimate is \musd{\SbCapNewMid} per block against \musd{\SbCapOldMid}, and both figures rest largely on assumed unit costs.
+
+\section{Cause of the six failures}
+All \SbPairs{} failing pairs leave a single train in service. Its eleven generators supply \qty{\SbLeft}{\mega\watt} against a block load of \qty{50}{\mega\watt}. \Cref{tab:sbcauses} divides the failures among the \num{\SbPairPlacements} possible placements into two mechanisms.
+
+\begin{table}[htb]\centering\small
+\caption[Causes of the failed maintenance pairs]{Failed placements of the first design for each pair of lost elements during a utility outage. The screen counts a whole train as lost when one of its low-voltage transformers fails.}\label{tab:sbcauses}
+\begin{tabular}{@{}lN{4.0}l@{}}\toprule
+Lost elements & {Failed placements} & Cause\\\midrule
+\tabin{sbcauses}\bottomrule
+\end{tabular}\end{table}
+
+Only \SbReal{} of the \num{\SbFailed} failed placements are a real shortage, of \qty{\SbShort}{\mega\watt}. The other \num{\SbRule} come from the conservative rule that drops a complete train for one low-voltage board. A detailed model with every board, rack cord, transfer switch and generator serves the full load in those cases. The conservative rule was kept as the test for the new design, because it does not depend on the switching inside a train.
+
+\section{Selection of the new layout}
+Seven criteria were fixed before the layouts were ranked:
+\begin{enumerate}
+\item No load is lost in any placement of the 70 cases under the conservative rule.
+\item The worst surviving generators carry \qty{50}{\mega\watt} at \qty{85}{\percent} of nameplate, the average output that the data sheet allows over 24 hours~\cite{mtu}.
+\item The pickup ends within the autonomy of a battery aged to \qty{80}{\percent}, and cooling returns within \qty{60}{\second}.
+\item Equipment stays within its ratings, and the fault duty with all generators of a train in parallel with the utility stays within the \qty{40}{\kilo\ampere} class.
+\item Every rack group keeps a live source after the loss of any two trains.
+\item The loss of one main transformer removes at most one train of a block.
+\item The cases also pass when a normally open tie shared by trains or blocks fails to close.
+\end{enumerate}
+
+\begin{table}[htb]\centering\small
+\caption[Comparison of standby layouts]{Comparison of \SbOptions{} standby layouts for one block. Margin is the capacity after the worst pair minus \qty{50}{\mega\watt}. Costs are middle estimates in million USD.}\label{tab:sboptions}
+\begin{tabularx}{\linewidth}{@{}YN{2.1}N{2.0}N{3.1}N{3.0}N{2.1}N{1.0}@{}}\toprule
+Layout & {Sets} & {Cases} & {Margin} & {Capital} & {Cost} & {Criteria}\\
+ & & {of 70} & {(MW)} & {cost} & {per year} & {of 7}\\\midrule
+\tabin{sboptions}\bottomrule
+\end{tabularx}\end{table}
+
+Three layouts meet every criterion, and four trains of ten generators cost least (\cref{tab:sboptions}). The ranking stays the same with the low and the high unit costs. The range for the chosen layout is USD~\SbCapNewLow{} to~\SbCapNewHigh{}~million per block, which is wider than most differences between the layouts.
+
+Cheaper layouts exist. Five trains of seven generators would cost \musd{\SbCapFiveMid} per block. They fail only the sixth criterion, because the campus has four main transformers and two trains of a block would share one. If a fifth connection at \qty{500}{\kilo\volt} is possible, five trains deserve a new study.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.86\linewidth]{sld_revised}
+\caption[One-line diagram of the revised campus]{One-line diagram of the revised campus with one of the six blocks. Each train has its own main transformer section, cable, transformer, generators and UPS. Each rack group reaches three of the four trains.}\label{fig:sld}
+\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{outage_matrix}
+\caption[Coverage of the maintenance pairs]{Generator capacity in megawatts that remains in one block for each pair of lost elements during a utility outage, before and after the revision. The block needs \qty{50}{\mega\watt}.}\label{fig:outagematrix}
+\end{figure}
+
+\section{Generator pickup}
+With two trains left, twenty generators supply \qty{\SbCapacity}{\mega\watt}, a margin of \qty{\SbMargin}{\mega\watt}. Cooling returns after \qty{20}{\second}, and the generators carry the whole block after \qty{\SbPickup}{\second} (\cref{fig:pickup}). The UPS batteries last \qty{\UpsTime}{\second} when new. The load steps and start times are assumed typical values.
+
+\begin{figure}[htb]\centering\includegraphics[width=.92\linewidth]{pickup_revised}
+\caption[Generator pickup of the revised block]{Load taken over by the generators of one block after a loss of the utility, with two trains lost in the revised design and one train lost in the first design.}\label{fig:pickup}
+\end{figure}
+
+\section{Effect on the electrical design}
+The four trains connect to the four main transformer sections, one each. The loss of a main transformer therefore spreads evenly, and the coordinated transfer between blocks described in \cref{sec:mains} is no longer needed. \Cref{tab:sbdesign} compares the main quantities. Smaller block transformers reduce the fault current at \qty{13.8}{\kilo\volt}, which lowers both the breaker duty and the arc-flash energy.
+
+\begin{table}[htb]\centering\small
+\caption[Campus before and after the revision]{Campus with the first and the revised block supply.}\label{tab:sbdesign}
+\begin{tabular}{@{}lN{2.2}N{2.2}@{}}\toprule
+Quantity & {First design} & {Revised design}\\\midrule
+\tabin{sbdesign}\bottomrule
+\end{tabular}\end{table}
+
+All \SbStates{} combinations of one or two lost mains and trains stay within ratings, with a highest loading of \qty{\SbWorstLoad}{\percent}. With all low-voltage transformers modeled and the detuned capacitor banks in service, the campus draws \qty{\SbIntake}{\mega\watt} and \qty{\SbIntakeQ}{\mega\var}, of which \qty{\SbLosses}{\mega\watt} are losses. The integrated study in \cref{ch:integrated} uses this active demand.
+
+\section{Limits of the design}
+The design covers the cases that were defined, and harder ones can still defeat it. If one generator fails to start in every train, two trains supply \qty{\SbStartMw}{\mega\watt}, and \SbStartFail{} of the \ExtraAll{} pairs lose load. Published data put the chance of a failed start at \qtyrange{0.13}{1.65}{\percent} per generator, depending on maintenance~\cite{edg}. With a third lost element, \num{\SbTripleFail} of \num{\SbTripleN} placements lose load under the conservative rule and \num{\SbTripleFailDetail} under the detailed one. Failures with a common cause, such as contaminated fuel, a shared control system or fire, were not modeled.
+
+Generator and UPS prices come from published ranges~\cite{reopt,bofa,irecruit}. Most other unit costs are assumed, and buildings and civil work are left out. The arrangement would need verification of cable routes, fuel supply, controls and transfer times before it could be built.

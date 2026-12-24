@@ -1,0 +1,13 @@
+case,bus,pf_ka,pf_peak_ka
+maximum,13.8 kV block bus,13.148283957108493,34.92109909648118
+maximum,34.5 kV block switchgear,16.480296035008518,42.40712207590733
+maximum,480 V switchboard,56.316160958616074,135.78362112859696
+maximum,34.5 kV campus bus,18.312743579048593,49.885722141163434
+minimum,13.8 kV block bus,10.64859635257829,27.95313525978308
+minimum,34.5 kV block switchgear,13.839504386867297,35.05330010116379
+minimum,480 V switchboard,49.93426976552761,120.08147479666914
+minimum,34.5 kV campus bus,15.35514338523071,41.70327471395091
+"closed transition, all sets with the utility",13.8 kV block bus,24.64735793331491,67.45784670126541
+"closed transition, all sets with the utility",34.5 kV block switchgear,19.073777131337515,49.50637229840292
+"closed transition, all sets with the utility",480 V switchboard,60.97704859596261,146.27880431553743
+"closed transition, all sets with the utility",34.5 kV campus bus,20.850992917650075,56.765153616580804

@@ -22,6 +22,12 @@ Each folder holds the output of one study. The report, the figures and the tests
 | [emt](emt/) | Converter model, grid strength limits, voltage dips, MATLAB and PSCAD runs | `emt` | [stage_emt.py](../gridstudy/converter/stage_emt.py) |
 | [campus](campus/) | Campus load flow, faults, protection, harmonics, feeder routing | `campus` | [campus.py](../gridstudy/campus_design/campus.py) |
 | [standby](standby/) | Standby supply under combined failures | `standby` | [standby.py](../gridstudy/campus_design/standby.py) |
+| [reserve](reserve/) | Alternatives, sensitivities and weather years with primary reserve | `reserve` | [stage_reserve.py](../gridstudy/planning/stage_reserve.py) |
+| [reserve_check](reserve_check/) | Full simulation of the largest plant trips on the secured dispatch | `reserve_check` | [reserve_check.py](../gridstudy/stability/reserve_check.py) |
+| [standby_options](standby_options/) | Standby layouts, combined outages and the revised campus design | `standby_options`, `campus_revised` | [standby_options.py](../gridstudy/campus_design/standby_options.py) |
+| [fault_study](fault_study/) | Cause and mitigation of the severe fault beside the converters | `fault_study` | [fault_study.py](../gridstudy/stability/fault_study.py) |
+| [integrated](integrated/) | Outage screen and dynamic checks with all measures together | `integrated`, `integrated_dynamics` | [integrated.py](../gridstudy/steady_state/integrated.py) |
+| [economics](economics/) | Final costs by grid, plant and campus level | `economics` | [economics.py](../gridstudy/planning/economics.py) |
 | [pf](pf/) | PowerFactory exchange files and exported results | `fault_share`, `harm_check` | [pf_plan.py](../gridstudy/crosscheck/pf_plan.py) |
 | [psse](psse/) | PSS/E exchange files and exported results | Run separately | [psse_check.py](../gridstudy/crosscheck/psse_check.py) |
 | [etap](etap/) | ETAP import file and exported results | `etap_raw`, `etap_check` | [etap_check.py](../gridstudy/crosscheck/etap_check.py) |
