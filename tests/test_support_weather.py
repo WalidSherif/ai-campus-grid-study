@@ -54,7 +54,7 @@ def test_cost_and_actions_reconcile():
     replay = pd.read_csv(vs.OUT / "idle_off.csv")
     assert replay.status.eq("FAIL").all() and len(replay) == 2
     assert replay.set_index("block").n1_unresolved_project.to_dict() == {
-        "high renewables, low load": 1, "lightest load": 0,
+        "high renewables, low load": 2, "lightest load": 0,  # one more since a flow whose limits do not settle counts as unsolved
     }
     bad = pd.read_csv(vs.OUT / "idle_off_violations.csv")
     assert len(bad) == (replay.n0_new + replay.n1_project).sum()
