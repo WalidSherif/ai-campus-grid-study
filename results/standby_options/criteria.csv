@@ -1,0 +1,99 @@
+option,criterion,passed,value
+3x11,coverage,False,64 of 70
+3x11,sustained duty,False,28.05 MW
+3x11,bridging,False,"50 s, cooling 20 s"
+3x11,ratings,True,"87.7 % transformer, 2202 A, 34.0 kA"
+3x11,rack supply,True,"100.0 % reached, board 96.2 %"
+3x11,independent routes,True,1 per main
+3x11,no shared transfer,True,none used
+3x19,coverage,True,70 of 70
+3x19,sustained duty,False,48.45 MW
+3x19,bridging,True,"50 s, cooling 20 s"
+3x19,ratings,False,"87.7 % transformer, 2202 A, 43.2 kA"
+3x19,rack supply,True,"100.0 % reached, board 96.2 %"
+3x19,independent routes,True,1 per main
+3x19,no shared transfer,True,none used
+3x20,coverage,True,70 of 70
+3x20,sustained duty,True,51.00 MW
+3x20,bridging,True,"50 s, cooling 20 s"
+3x20,ratings,False,"87.7 % transformer, 2202 A, 44.4 kA"
+3x20,rack supply,True,"100.0 % reached, board 96.2 %"
+3x20,independent routes,True,1 per main
+3x20,no shared transfer,True,none used
+3x15L,coverage,True,70 of 70
+3x15L,sustained duty,True,51.00 MW
+3x15L,bridging,True,"50 s, cooling 20 s"
+3x15L,ratings,False,"87.7 % transformer, 2202 A, 44.4 kA"
+3x15L,rack supply,True,"100.0 % reached, board 96.2 %"
+3x15L,independent routes,True,1 per main
+3x15L,no shared transfer,True,none used
+3x11+R,coverage,True,70 of 70
+3x11+R,sustained duty,True,51.00 MW
+3x11+R,bridging,True,"80 s, cooling 50 s"
+3x11+R,ratings,False,"87.7 % transformer, 2202 A, 44.4 kA"
+3x11+R,rack supply,True,"100.0 % reached, board 96.2 %"
+3x11+R,independent routes,True,1 per main
+3x11+R,no shared transfer,False,64 of 70 without the tie
+3x10+T,coverage,True,70 of 70
+3x10+T,sustained duty,True,51.00 MW
+3x10+T,bridging,True,"80 s, cooling 50 s"
+3x10+T,ratings,False,"87.7 % transformer, 2202 A, 55.9 kA"
+3x10+T,rack supply,True,"100.0 % reached, board 96.2 %"
+3x10+T,independent routes,True,1 per main
+3x10+T,no shared transfer,False,61 of 70 without the tie
+4x7+T,coverage,True,70 of 70
+4x7+T,sustained duty,True,51.00 MW
+4x7+T,bridging,True,"80 s, cooling 50 s"
+4x7+T,ratings,False,"87.7 % transformer, 1101 A, 45.5 kA"
+4x7+T,rack supply,True,"100.0 % reached, board 91.4 %"
+4x7+T,independent routes,True,1 per main
+4x7+T,no shared transfer,False,61 of 70 without the tie
+4x10-2,coverage,False,61 of 70
+4x10-2,sustained duty,False,51.00 MW
+4x10-2,bridging,False,"40 s, cooling 20 s"
+4x10-2,ratings,True,"87.7 % transformer, 1101 A, 24.8 kA"
+4x10-2,rack supply,False,"83.3 % reached, board 76.1 %"
+4x10-2,independent routes,True,1 per main
+4x10-2,no shared transfer,True,none used
+4x10,coverage,True,70 of 70
+4x10,sustained duty,True,51.00 MW
+4x10,bridging,True,"50 s, cooling 20 s"
+4x10,ratings,True,"87.7 % transformer, 1101 A, 24.8 kA"
+4x10,rack supply,True,"100.0 % reached, board 91.4 %"
+4x10,independent routes,True,1 per main
+4x10,no shared transfer,True,none used
+4x11,coverage,True,70 of 70
+4x11,sustained duty,True,54.72 MW
+4x11,bridging,True,"50 s, cooling 20 s"
+4x11,ratings,True,"87.7 % transformer, 1101 A, 25.9 kA"
+4x11,rack supply,True,"100.0 % reached, board 91.4 %"
+4x11,independent routes,True,1 per main
+4x11,no shared transfer,True,none used
+4x8L,coverage,True,70 of 70
+4x8L,sustained duty,True,54.40 MW
+4x8L,bridging,True,"50 s, cooling 20 s"
+4x8L,ratings,True,"87.7 % transformer, 1101 A, 25.5 kA"
+4x8L,rack supply,True,"100.0 % reached, board 91.4 %"
+4x8L,independent routes,True,1 per main
+4x8L,no shared transfer,True,none used
+5x7,coverage,True,70 of 70
+5x7,sustained duty,True,53.55 MW
+5x7,bridging,True,"50 s, cooling 20 s"
+5x7,ratings,True,"87.7 % transformer, 734 A, 17.8 kA"
+5x7,rack supply,True,"100.0 % reached, board 91.4 %"
+5x7,independent routes,False,2 per main
+5x7,no shared transfer,True,none used
+5x7+M,coverage,True,70 of 70
+5x7+M,sustained duty,True,53.55 MW
+5x7+M,bridging,True,"50 s, cooling 20 s"
+5x7+M,ratings,True,"87.7 % transformer, 734 A, 17.8 kA"
+5x7+M,rack supply,True,"100.0 % reached, board 91.4 %"
+5x7+M,independent routes,False,"1 per main, needs a fifth main"
+5x7+M,no shared transfer,True,none used
+6x5,coverage,True,70 of 70
+6x5,sustained duty,True,51.00 MW
+6x5,bridging,True,"50 s, cooling 20 s"
+6x5,ratings,True,"87.7 % transformer, 550 A, 13.5 kA"
+6x5,rack supply,False,"100.0 % reached, board 100.5 %"
+6x5,independent routes,False,2 per main
+6x5,no shared transfer,True,none used

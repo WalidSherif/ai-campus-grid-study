@@ -1,0 +1,6 @@
+hours,mwh_per_train,mwh_per_block,capital_musd_per_block,note,shortage_mw
+0.171045,3.47222,10.4167,,"existing UPS battery of the surviving train, spent on the shortage only",20.3
+1,20.3,60.9,21.315,"added battery on every train, because any train may be the survivor",20.3
+4,81.2,243.6,63.336,"added battery on every train, because any train may be the survivor",20.3
+12,243.6,730.8,175.392,"added battery on every train, because any train may be the survivor",20.3
+24,487.2,1461.6,343.476,"added battery on every train, because any train may be the survivor",20.3

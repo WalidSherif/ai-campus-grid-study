@@ -1,0 +1,7 @@
+spectrum,cap_mvar,detune,thd_34kv_pct,limit_34kv,thd_hv_pct,limit_hv,tdd_hv_pct,tdd_limit,isc_over_il,resonance_h,status,option,supply
+active front end,0,0,4.43902,5,1.31153,1.5,3.32833,2.5,30.2339,27.05,FAIL,no capacitors,utility
+12-pulse rectifier,0,0,19.143,5,5.6559,1.5,10.6375,2.5,30.2339,27.05,FAIL,no capacitors,utility
+active front end,15,0,7.0729,5,2.0897,1.5,9.51459,2.5,30.2339,6.65,FAIL,15 Mvar plain capacitor per section,utility
+12-pulse rectifier,15,0,6.79178,5,2.00665,1.5,7.52998,2.5,30.2339,6.65,FAIL,15 Mvar plain capacitor per section,utility
+active front end,15,0.07,3.59427,5,1.06194,1.5,2.2352,2.5,30.2339,30.9,pass,15 Mvar detuned 7 % per section,utility
+12-pulse rectifier,15,0.07,14.7888,5,4.36943,1.5,7.69982,2.5,30.2339,30.9,FAIL,15 Mvar detuned 7 % per section,utility

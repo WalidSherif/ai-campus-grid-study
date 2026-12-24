@@ -1,0 +1,16 @@
+kind,item,low,middle,high,basis
+capital,"generator, USD/kW",600,650,2140,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit"
+capital,"UPS and battery, USD/kW of module",400,600,800,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint
+capital,"LV transformer and 480 V board, each",350000,600000,1e+06,ASSUMED
+capital,"static transfer switch, fixed",20000,30000,50000,ASSUMED
+capital,"static transfer switch, USD/MW",50000,80000,130000,ASSUMED
+capital,"34.5/13.8 kV transformer, USD/MVA",14000,30000,45000,low: value used in the planning study; middle and high: ASSUMED
+capital,"13.8 kV breaker cubicle, each",80000,150000,250000,ASSUMED
+capital,"campus main transformer, USD/MVA",14000,30000,45000,low: value used in the planning study; middle and high: ASSUMED
+capital,"500 kV bay for an added main, each",3e+06,6e+06,1e+07,ASSUMED
+capital,"34.5 kV breaker position, each",150000,250000,400000,ASSUMED
+capital,"34.5 kV cable, USD/km of run",400000,700000,1.2e+06,ASSUMED
+capital,"first fuel fill, USD/gal",3.75,3.75,3.75,reopt default
+upkeep,"generator, USD/kW-year",10,20,35,middle: reopt default; low and high: ASSUMED
+upkeep,"UPS, share of capital per year",0.02,0.03,0.05,ASSUMED
+upkeep,"other electrical, share of capital per year",0.005,0.01,0.02,ASSUMED

@@ -1,0 +1,221 @@
+{
+ "scope": "Synthetic screen of one 50 MW block. Conceptual sizing, not a certified design.",
+ "categories": 70,
+ "criteria": {
+  "coverage": "No unserved load in any placement of the 70 categories under the conservative rule.",
+  "sustained duty": "The worst surviving sets carry 50 MW at 85 % of nameplate, the average output the reference data sheet permits over 24 hours.",
+  "bridging": "Pickup ends within the autonomy of a battery aged to 80 %, and cooling and auxiliaries are back within 60 s.",
+  "ratings": "Transformers, feeders and the 13.8 kV bus stay within 100 % and 3000 A, and the fault duty with all sets of a train paralleled to the utility stays within the 40 kA class.",
+  "rack supply": "Every rack group keeps a live source for each pair of lost trains, with at most two cords and one static transfer switch.",
+  "independent routes": "With the four campus main transformers, one main outage removes at most one train of a block.",
+  "no shared transfer": "All 70 categories also pass when a normally open tie or reserve path shared between trains or blocks fails to close."
+ },
+ "chosen": "4x10",
+ "chosen_design": {
+  "key": "4x10",
+  "label": "Four trains, 10 sets each",
+  "trains": 4,
+  "sets": 10,
+  "boards": 10,
+  "mid_mva": 30,
+  "runs": 1,
+  "set_mw": 3.0,
+  "sections": 1,
+  "tie": false,
+  "reserve": 0,
+  "inputs": 3,
+  "mains": 4
+ },
+ "choice_by_cost_case": {
+  "low": "4x10",
+  "middle": "4x10",
+  "high": "4x10"
+ },
+ "cheaper_but_excluded": [
+  {
+   "option": "4x7+T",
+   "capital_saving_musd_per_block": 23.35356,
+   "annual_saving_musd_per_block": 3.097112,
+   "fails": [
+    "ratings",
+    "no shared transfer"
+   ]
+  },
+  {
+   "option": "4x10-2",
+   "capital_saving_musd_per_block": 4.4,
+   "annual_saving_musd_per_block": 0.49215,
+   "fails": [
+    "coverage",
+    "sustained duty",
+    "bridging",
+    "rack supply"
+   ]
+  },
+  {
+   "option": "5x7",
+   "capital_saving_musd_per_block": 20.81315,
+   "annual_saving_musd_per_block": 2.700465,
+   "fails": [
+    "independent routes"
+   ]
+  },
+  {
+   "option": "5x7+M",
+   "capital_saving_musd_per_block": 19.21315,
+   "annual_saving_musd_per_block": 2.521502,
+   "fails": [
+    "independent routes"
+   ]
+  },
+  {
+   "option": "6x5",
+   "capital_saving_musd_per_block": 41.2763,
+   "annual_saving_musd_per_block": 5.362282,
+   "fails": [
+    "rack supply",
+    "independent routes"
+   ]
+  }
+ ],
+ "present": {
+  "failed_pairs": 6,
+  "failed_placements": 1323,
+  "failed_by_rule_only": 1311,
+  "failed_physically": 12,
+  "surviving_mw": 29.7
+ },
+ "chosen_result": {
+  "sets_per_block": 40.0,
+  "sets_campus": 240.0,
+  "nameplate_mw_per_block": 120.0,
+  "placements": 9702,
+  "conservative_categories": 70,
+  "detailed_categories": 70,
+  "conservative_failed_placements": 0,
+  "detailed_failed_placements": 0,
+  "worst_capacity_mw": 54.0,
+  "margin_mw": 4.0,
+  "worst_served_mw": 50.0,
+  "slowest_pickup_s": 50.0,
+  "closed_transition_ka": 24.763914,
+  "fuel_gal_per_block": 166720.0,
+  "area_m2": 7400.0,
+  "ups_per_block": 80,
+  "lv_per_block": 40,
+  "capital_low_musd": 147.1852,
+  "capital_middle_musd": 198.1852,
+  "capital_high_musd": 433.1852,
+  "upkeep_low_musd": 2.2568,
+  "upkeep_middle_musd": 4.9636,
+  "upkeep_high_musd": 10.4512,
+  "annual_low_musd": 17.247938,
+  "annual_middle_musd": 25.1492,
+  "annual_high_musd": 54.572069,
+  "criteria_passed": 7,
+  "eligible": true
+ },
+ "limits_per_train": {
+  "lv_mw": 22.8,
+  "ups_mw": 25.65,
+  "feeder_mw": 31.335917,
+  "train_mw": 27.36,
+  "it": 40.0,
+  "critical": 41.666667,
+  "other": 8.333333,
+  "board_mw": 2.28,
+  "autonomy_s": 300.0
+ },
+ "fewest_sets_per_train": {
+  "3x11": 19,
+  "4x10": 10,
+  "5x7": 7,
+  "6x5": 5
+ },
+ "fuel": {
+  "gal_per_train": 41680.0,
+  "gal_per_block": 166720.0,
+  "load_share": 0.833333
+ },
+ "fuel_hours": 24.0,
+ "pickup": {
+  "complete_s": 50.0,
+  "cooling_s": 20.0,
+  "sets": 20,
+  "trains": 2,
+  "step_mw": 13.5,
+  "supplied": true
+ },
+ "present_pickup": {
+  "complete_s": 50.0,
+  "cooling_s": 20.0,
+  "sets": 22,
+  "trains": 2,
+  "step_mw": 14.85,
+  "supplied": true
+ },
+ "fault_duty_13kv": {
+  "utility_ka": 13.258746,
+  "sets_ka": 11.505168,
+  "closed_transition_ka": 24.763914,
+  "breaker_class_ka": 40
+ },
+ "present_fault_duty_13kv": {
+  "utility_ka": 21.36233,
+  "sets_ka": 12.655685,
+  "closed_transition_ka": 34.018016,
+  "breaker_class_ka": 40
+ },
+ "motor_start": {
+  "all_cooling_locked_rotor_mva": 54.545455,
+  "capability_mva": 117.36,
+  "note": "locked rotor current six times rated, ASSUMED; capability at a 30 % dip from the data sheet"
+ },
+ "placements_tested": {
+  "categories": 154716,
+  "chosen": 9702,
+  "triples": {
+   "3x11": 187460,
+   "3x19": 349504,
+   "4x10": 152096,
+   "4x11": 171700
+  },
+  "stress": 582015
+ },
+ "triple_outages": {
+  "3x11": {
+   "placements": 187460,
+   "conservative_failed": 98217,
+   "detailed_failed": 1341
+  },
+  "3x19": {
+   "placements": 349504,
+   "conservative_failed": 34398,
+   "detailed_failed": 597
+  },
+  "4x10": {
+   "placements": 152096,
+   "conservative_failed": 24192,
+   "detailed_failed": 792
+  },
+  "4x11": {
+   "placements": 171700,
+   "conservative_failed": 6912,
+   "detailed_failed": 792
+  }
+ },
+ "detailed_rule_check": {
+  "states": 232,
+  "largest_excess_over_bound_mw": 0.0,
+  "largest_gap_below_bound_mw": 0.0
+ },
+ "references": {
+  "mtu": "Rolls-Royce Solutions, mtu 20V4000 DS3000 diesel generator set data sheet, 3,000 kWe, 60 Hz, standby, 480 to 13,800 V. https://www.globalpwr.com/wp-content/uploads/cut-sheets/gps-mtu-3000-kw-spec-sheet.pdf",
+  "reopt": "National Renewable Energy Laboratory, REopt.jl, Generator default inputs (src/core/generator.jl), accessed 24 December 2026. https://github.com/NREL/REopt.jl",
+  "bofa": "BofA Global Research, Who Makes the Data Center, 9 September 2024, Exhibit 3. https://d28lcup14p4e72.cloudfront.net/273862/8991641/BofA%20-%20Who%20Makes%20the%20Data%20Center.pdf",
+  "irecruit": "iRecruit, Backup Generator Cost per MW for Data Centers: 2026 Pricing, 19 December 2026. https://www.irecruit.co/insights/backup-generator-cost-per-mw-data-centers-2026-pricing",
+  "nrel": "J. Marqusee, S. Ericson and D. Jenket, Emergency Diesel Generator Reliability and Installation Energy Security, NREL/TP-5C00-76553, 2020, Tables 3 and 4. https://docs.nlr.gov/docs/fy20osti/76553.pdf",
+  "iem": "Industrial Electric Mfg., Metal-Clad Medium Voltage Switchgear product sheet, 2025. https://www.iemfg.com/system/uploads/fae/file/asset/70/IEM-ProductSheet-MV-MetalCladSwitchgear-20250402.pdf",
+  "cat": "Caterpillar, C175-20 (60 Hz) diesel generator set, 3,150 to 4,000 ekW. https://www.cat.com/en_US/products/new/power-systems/electric-power/diesel-generator-sets/1000028913.html"
+ }
+}
