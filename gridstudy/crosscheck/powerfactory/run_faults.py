@@ -7,7 +7,7 @@ def rd(name):
     with open(D + '\\' + SLUG + '_' + name + '.csv') as f: return list(csv.DictReader(f))
 
 u = flat(app.GetCurrentUser())[0]
-[x for x in flat(u.GetContents('*.IntPrj')) if x.loc_name == 'PlanF_' + SLUG][0].Activate()
+[x for x in flat(u.GetContents('*.IntPrj')) if x.loc_name == globals().get('PREFIX', 'PlanF_') + SLUG][0].Activate()
 if not flat(app.GetActiveStudyCase()):
     flat(flat(app.GetProjectFolder('study'))[0].GetContents('*.IntCase'))[0].Activate()
 Sym = dict((x.loc_name, x) for x in flat(app.GetCalcRelevantObjects('*.ElmSym')))

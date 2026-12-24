@@ -145,7 +145,7 @@ class Reserve:
     fixed: np.ndarray  # MW per block credited to hydro plants, whose schedule is fixed
     plants: tuple = ()  # positions in `Planner.disp` of each plant that can exceed the floor; its own reserve is lost with it
     margin: np.ndarray | float = 1.0  # reserve held per megawatt lost, per block, set from the frequency simulation
-    commit: np.ndarray | None = None  # units x blocks, 0 or 1; None leaves the commitment relaxed
+    commit: np.ndarray | None = None  # units x blocks: 0, 1 or nan where the solver decides; None leaves all of it relaxed
     price: float = 0.0  # USD per MW and hour of reserve held, on top of the lost margin
     bess_share: float = 0.0  # share of its rating a grid-forming battery delivers at the frequency limit
     bess_hours: float = 1.0  # stored energy behind each credited battery megawatt
@@ -328,7 +328,9 @@ class Planner:
                 hi[oR:oB] = np.repeat(rv.cap, nT)
                 hi[oB:oY] = np.inf if nR and rv.bess_share > 0 else 0
                 if rv.commit is not None:
-                    lo[oU:oR] = hi[oU:oR] = rv.commit.ravel()
+                    fix, open_ = rv.commit.ravel(), np.isnan(rv.commit.ravel())
+                    lo[oU:oR], hi[oU:oR] = np.where(open_, 0, fix), np.where(open_, 1, fix)
+                    integ[oU:oR] = open_ * integer
             for i, k in enumerate(ups):
                 cost[oY + i] = (
                     uprate_capex(c, k)

@@ -91,33 +91,37 @@ def round_trip(e, path):
     write_raw(e, path, None, as_line=eq)
 
 
+def export_reduced(c, r, s, pois, out):
+    """Reduced grid around the connection points, solved in Python, for one operating point."""
+    keep = small_enough(c, pois)
+    e = ward(c, r, keep); round_trip(e, out / f"planF_{s}.raw")
+    q = solve(e); assert q.converged
+    full = np.abs(r.V[keep])
+    print(s, "kept", len(e.bus), "branches", len(e.branch), "machines", len(e.gen), "reduced vs full max dV %.2e" % np.abs(q.vm - full).max(), flush=True)
+    pd.DataFrame(dict(bus=e.ext, kv=e.bus[:, BKV], vm_full=full, vm=q.vm, va=np.rad2deg(np.angle(q.V)))).to_csv(out / f"planF_{s}_bus_python.csv", index=False)
+    lo, hi = np.minimum(e.ext[e.branch[:, F].astype(int)], e.ext[e.branch[:, T].astype(int)]), np.maximum(e.ext[e.branch[:, F].astype(int)], e.ext[e.branch[:, T].astype(int)])
+    b = pd.DataFrame(dict(k=np.arange(len(e.branch)), f=e.ext[e.branch[:, F].astype(int)], t=e.ext[e.branch[:, T].astype(int)], lo=lo, hi=hi, rate=e.branch[:, RATEA]))
+    b["ckt"] = b.groupby(["lo", "hi"]).cumcount() + 1
+    b["mva"] = np.maximum(np.abs(q.Sf), np.abs(q.St))
+    b.to_csv(out / f"planF_{s}_branch_python.csv", index=False)
+    rows = []
+    for k in np.flatnonzero(e.branch[:, RATEA] > 0):          # real branches only; equivalents carry no rating
+        d = e.copy(); d.branch[k, BSTAT] = 0
+        if components(d).max() > 0: continue
+        w = solve(d, q.V)
+        if not w.converged: w = solve(d)
+        rows.append(dict(k=int(k), label=branch_label(e, int(k)), converged=w.converged, **({f"v{int(x)}": w.vm[i] for i, x in enumerate(e.ext)} if w.converged else {})))
+    pd.DataFrame(rows).to_csv(out / f"planF_{s}_n1_python.csv", index=False)
+
+
 def export_grid():
     plan = json.loads((RESULTS / "validate" / "plan_F.json").read_text())
     pl = Planner(apply(load_case()))
     kw = dict(tag="F", l=plan["load_poi"], r=plan["re_poi"], upgrades=plan["final_uprates"], bess=None, statcom={})
     for name, t in blocks().items():
-        if name not in SLUG: continue
-        s = SLUG[name]
-        _, _, _, c, r, _ = solved_pair(pl, t, kw)
-        keep = small_enough(c, [plan["load_poi"], plan["re_poi"]])
-        e = ward(c, r, keep); round_trip(e, OUT / f"planF_{s}.raw")
-        q = solve(e); assert q.converged
-        full = np.abs(r.V[keep])
-        print(name, "kept", len(e.bus), "branches", len(e.branch), "machines", len(e.gen), "reduced vs full max dV %.2e" % np.abs(q.vm - full).max(), flush=True)
-        pd.DataFrame(dict(bus=e.ext, kv=e.bus[:, BKV], vm_full=full, vm=q.vm, va=np.rad2deg(np.angle(q.V)))).to_csv(OUT / f"planF_{s}_bus_python.csv", index=False)
-        lo, hi = np.minimum(e.ext[e.branch[:, F].astype(int)], e.ext[e.branch[:, T].astype(int)]), np.maximum(e.ext[e.branch[:, F].astype(int)], e.ext[e.branch[:, T].astype(int)])
-        b = pd.DataFrame(dict(k=np.arange(len(e.branch)), f=e.ext[e.branch[:, F].astype(int)], t=e.ext[e.branch[:, T].astype(int)], lo=lo, hi=hi, rate=e.branch[:, RATEA]))
-        b["ckt"] = b.groupby(["lo", "hi"]).cumcount() + 1
-        b["mva"] = np.maximum(np.abs(q.Sf), np.abs(q.St))
-        b.to_csv(OUT / f"planF_{s}_branch_python.csv", index=False)
-        rows = []
-        for k in np.flatnonzero(e.branch[:, RATEA] > 0):          # real branches only; equivalents carry no rating
-            d = e.copy(); d.branch[k, BSTAT] = 0
-            if components(d).max() > 0: continue
-            w = solve(d, q.V)
-            if not w.converged: w = solve(d)
-            rows.append(dict(k=int(k), label=branch_label(e, int(k)), converged=w.converged, **({f"v{int(x)}": w.vm[i] for i, x in enumerate(e.ext)} if w.converged else {})))
-        pd.DataFrame(rows).to_csv(OUT / f"planF_{s}_n1_python.csv", index=False)
+        if name in SLUG:
+            _, _, _, c, r, _ = solved_pair(pl, t, kw)
+            export_reduced(c, r, SLUG[name], [plan["load_poi"], plan["re_poi"]], OUT)
 
 
 def export_ninebus():
@@ -167,10 +171,10 @@ def export_campus():
     (OUT / "campus.iec").write_text("1 '1' 2\n4 '1' 2\n0 /\n0 /\n0 /\n")
 
 
-def compare():
+def compare_grid(out=OUT):
     rows = []
     for name, s in SLUG.items():
-        rd = lambda x: pd.read_csv(OUT / f"planF_{s}_{x}.csv")
+        rd = lambda x: pd.read_csv(out / f"planF_{s}_{x}.csv")
         b = rd("bus_python").merge(rd("bus_psse"), on="bus", suffixes=("", "_psse")); r = b[b.bus == 7098].iloc[0]
         da = ((b.va - r.va) - (b.va_psse - r.va_psse) + 180) % 360 - 180
         f = rd("branch_python").merge(rd("branch_psse"), on="k", suffixes=("", "_psse")); f = f[f.rate > 0]
@@ -179,7 +183,11 @@ def compare():
         dv = np.abs(m[cols].to_numpy() - m[[c + "_psse" for c in cols]].to_numpy())
         rows.append(dict(hour=name, buses=len(b), max_dv_pu=(b.vm - b.vm_psse).abs().max(), max_dangle_deg=da.abs().max(), max_dflow_mva=(f.mva - f.mva_psse).abs().max(),
                          outages=len(m), solved_psse=int(m.converged_psse.sum()), n1_max_dv_pu=np.nanmax(dv)))
-    d = pd.DataFrame(rows); d.to_csv(OUT / "comparison_grid.csv", index=False); print(d.T.to_string())
+    d = pd.DataFrame(rows); d.to_csv(out / "comparison_grid.csv", index=False); print(d.T.to_string())
+
+
+def compare():
+    compare_grid()
     compare_ninebus()
     s = pd.read_csv(OUT / "campus_sc_psse.csv")
     names = {2: "34.5 kV campus bus", 3: "34.5 kV block switchgear", 4: "13.8 kV block bus", 6: "480 V switchboard"}

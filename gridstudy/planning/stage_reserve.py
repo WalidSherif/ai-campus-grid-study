@@ -1,6 +1,6 @@
 """Reserve-constrained planning: repeat the site, uprate and battery selection with frequency security as a constraint.
 
-    python -m gridstudy.planning.stage_reserve [calibrate|alternatives|sensitivity]
+    python -m gridstudy.planning.stage_reserve [calibrate|alternatives|sensitivity|weather]
 
 Every alternative, including the grid without the project, meets the same rule (see reserve.py). The margin per block
 comes from the frequency model, because the governors act too slowly for a settled-frequency rule to hold the dip.
@@ -8,6 +8,7 @@ Results go to results/reserve. The original selection in results/optimize is not
 """
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -26,6 +27,7 @@ OUT = RESULTS / "reserve"
 TARGET = 59.35  # Hz, planned minimum: 0.05 Hz above the 59.3 Hz limit
 COLS = ("grid", "bess", "fuel", "no_load", "reserve", "wear", "curtail", "overload")
 WORKERS = 5
+GAP = 1e-5  # relative optimality gap of the integer solve
 
 
 def margins():
@@ -47,13 +49,18 @@ def make_rule(p, spec):
 
 
 def solve(p, load, re, bess, rv, **kw):
-    """Relax the commitment, round it up, then solve the integer plan for that commitment. Returns the plan and the bound."""
+    """Relax the commitment, keep what is already 0 or 1, and solve the rest as on/off decisions with the uprates.
+
+    Returns the plan and the relaxed cost, a lower bound for any commitment."""
     sites = ([] if load is None else [load], [] if re is None else [re])
     free = p.solve(*sites, bess=bess, reserve=rv, gap=PLAN_GAP, relax=True, **kw)
     if free.dispatch is None:
         return free, np.nan
-    rv.commit = (free.reserve["commit"] > 1e-3).astype(float)
-    s = p.solve(*sites, bess=bess, reserve=rv, gap=PLAN_GAP, **kw)
+    u = free.reserve["commit"]
+    rv.commit = np.where(u < 1e-3, 0.0, np.where(u > 1 - 1e-3, 1.0, np.nan))
+    s = p.solve(*sites, bess=bess, reserve=rv, gap=GAP, **kw)
+    if s.dispatch is not None:
+        rv.commit = np.round(s.reserve["commit"])
     return s, free.log[-1]["objective"]
 
 
@@ -66,33 +73,41 @@ def battery(p, s, t, droop=rs.BESS_DROOP):
 
 def calibrate_job(j):
     """Lowest frequency per block for one grid when every block holds the given margin."""
-    name, load, re, k = j
+    name, load, re, k, whole = j
     p = planner()
     rv = rs.rule(p, margin=k)
-    s = p.solve([] if load is None else [load], [] if re is None else [re], reserve=rv, gap=PLAN_GAP, relax=True)
+    if whole:
+        s, _ = solve(p, load, re, "none", rv)
+    else:
+        s = p.solve([] if load is None else [load], [] if re is None else [re], reserve=rv, gap=PLAN_GAP, relax=True)
     if s.dispatch is None:
         raise RuntimeError(f"{name}: {s.status}")
-    u = (s.reserve["commit"] > 1e-3).astype(float)
+    u = rv.commit if whole else (s.reserve["commit"] > 1e-3).astype(float)
     f = np.array([rs.worst_nadir(p, t, s.dispatch, u, rv, tend=40)[0] for t in range(len(k))])
     return name, f, s.log[-1]["objective"]
 
 
 def calibrate():
-    """Raise the margin block by block until all four grids stay above the target after every loss."""
+    """Raise the margin block by block until all four grids stay above the target after every loss.
+
+    The first rounds use the fast relaxed commitment. The last rounds use on/off commitment, which decides the result."""
     OUT.mkdir(parents=True, exist_ok=True)
     short = json.loads((RESULTS / "siting" / "shortlist.json").read_text())
     p = planner()
     grids = [("no project", None, None), ("campus only", short["load"][0], None)]
     grids += [(f"campus and plants at {p.c.label(r)}", short["load"][0], r) for r in (short["re"][0], short["re"][-1])]
-    k, log = np.full(len(p.prof), 1.5), []
+    k, log, whole = np.full(len(p.prof), 1.5), [], False
     with ProcessPoolExecutor(4) as ex:
-        for i in range(20):
-            got = list(ex.map(calibrate_job, [(*g, k) for g in grids]))
+        for i in range(30):
+            got = list(ex.map(calibrate_job, [(*g, k, whole) for g in grids]))
             f = np.min([g[1] for g in got], axis=0)
-            log += [dict(round=i, grid=n, lowest_hz=x.min(), blocks_below_target=int((x < TARGET).sum()), margin_min=k.min(), margin_max=k.max(), objective_usd=o) for n, x, o in got]
-            print(i, "lowest", f.min().round(4), "blocks below", int((f < TARGET).sum()), "margin", k.min().round(3), k.max().round(3), flush=True)
+            log += [dict(round=i, commitment="on/off" if whole else "relaxed", grid=n, lowest_hz=x.min(), blocks_below_target=int((x < TARGET).sum()), margin_min=k.min(), margin_max=k.max(), objective_usd=o) for n, x, o in got]
+            print(i, "on/off" if whole else "relaxed", "lowest", f.min().round(4), "blocks below", int((f < TARGET).sum()), "margin", k.min().round(3), k.max().round(3), flush=True)
             if (f >= TARGET).all():
-                break
+                if whole:
+                    break
+                whole = True
+                continue
             # The dip follows the unmet share of the loss. Aim 0.005 Hz above the target so that small schedule changes do not undo a step.
             k = np.where(f < TARGET, k * np.clip(((60 - f) / (60 - TARGET - 0.005)) ** 1.15, 1.005, 1.6), k)
         else:
@@ -147,7 +162,10 @@ def deliver(p, s, rv, t):
 
 def job(j):
     p = planner()
-    kw = {k: v for k, v in j.items() if k not in ("tag", "load", "re", "bess", "rule")}
+    kw = {k: v for k, v in j.items() if k not in ("tag", "load", "re", "bess", "rule", "line_limits")}
+    if not j.get("line_limits", True):
+        p = copy.copy(p)
+        p.cap = np.full_like(p.cap, 1e6)
     rv = make_rule(p, j.get("rule"))
     s, bound = solve(p, j["load"], j["re"], j.get("bess", "none"), rv, **kw)
     if s.dispatch is None:
@@ -167,14 +185,14 @@ def job(j):
     row.update(lowest_hz=f[i], lowest_block=i, lowest_loss=c.label(low[i][3]), lowest_loss_mw=low[i][4], blocks_below_limit=int((f < rs.F_LIMIT).sum()), blocks_below_target=int((f < TARGET - 1e-3).sum()),
                reserve_twh=float(h["reserve_mw"] @ w / 1e6), bess_reserve_mw=float(s.reserve["bess_mw"] @ w / w.sum()), committed=float(rv.commit.sum(0).mean()))
     row["upgrades"] = json.dumps({str(k): [v, branch_label(c, k)] for k, v in s.upgrades.items()}, default=float)
-    flows = [r for t in range(len(w)) for r in deliver(p, s, rv, t)] if not j["tag"].startswith("S:") else []
+    flows = [r for t in range(len(w)) for r in deliver(p, s, rv, t)] if not j["tag"].startswith(("S:", "W:")) else []
     if flows:
         row.update(delivery_cases=len(flows), delivery_lines_over=int(sum(r["lines_over"] > 0 for r in flows)), delivery_worst_pct=max(r["worst_pct"] for r in flows))
     if s.plant is not None and j["re"] is not None:
         row["re_gwh"] = float((s.plant.re_mw * w).sum() / 1e3)
         row["curtailed_pct"] = float(100 * (1 - (s.plant.re_mw * w).sum() / (s.plant.available * w).sum()))
         row["bess_gwh"] = float((s.plant.discharge * w).sum() / 1e3)
-    if not j["tag"].startswith("S:"):
+    if not j["tag"].startswith(("S:", "W:")):
         np.savez_compressed(OUT / f"plan_{j['tag']}_{j['load']}_{j['re']}.npz", dispatch=s.dispatch, gens=s.gens, upgrades=np.array(sorted(s.upgrades), dtype=int),
                             commit=rv.commit, unit_reserve=h["unit_mw"], units=rv.units, reserve=h["reserve_mw"], loss=h["largest_loss_mw"], nadir=f, bess_reserve=s.reserve["bess_mw"],
                             **{k: s.plant[k].values for k in ("re_mw", "charge", "discharge", "soc") if k in s.plant})
@@ -242,6 +260,7 @@ def sensitivity():
         ("reserve offered at 5 USD/MWh", {"rule": {"price": 5.0}}, True),
         ("no-load fuel -50 %", {"rule": {"no_load_scale": 0.5}}, True),
         ("no reserve rule", {"rule": {"secured": False}}, True),
+        ("no line limits", {"line_limits": False}, True),
     ]
     jobs = [dict(tag=f"S:{n}|F", **site, **kw) for n, kw, _ in cases]
     jobs += [dict(tag=f"S:{n}|ref", load=None, re=None, **kw) for n, kw, both in cases if both]
@@ -251,6 +270,21 @@ def sensitivity():
     print(s[["tag", "bess_mw", "bess_mwh", "n_upgrades", "net_cost", "net_fuel", "net_no_load", "net_grid", "net_bess", "lowest_hz"]].round(3).to_string())
 
 
+def weather():
+    """The two leading generation sites with five years of weather data, under the reserve rule."""
+    from .weather import read_weather, weather_blocks
+
+    t = pd.read_csv(OUT / "alternatives.csv")
+    load = int(t[t.tag == "F"].sort_values("net_cost").iloc[0].load_poi)
+    jobs = [dict(tag=f"W:{year}", load=load, re=site, plant_profiles={site: weather_blocks(d[d.index.year == year]).available_mw.to_numpy()})
+            for site, d in read_weather() for year in sorted(set(d.index.year))]
+    s = total(pd.concat([run(jobs, "weather"), t[t.tag == "reference"]], ignore_index=True))
+    s = s[s.tag != "reference"].assign(year=lambda x: x.tag.str[2:].astype(int))
+    s["above_cheapest"] = s.net_cost - s.groupby("year").net_cost.transform("min")
+    s.sort_values(["year", "net_cost"]).to_csv(OUT / "weather.csv", index=False)
+    print(s[["year", "re_name", "n_upgrades", "re_gwh", "net_cost", "above_cheapest", "bound_gap_usd", "lowest_hz"]].round(3).to_string())
+
+
 if __name__ == "__main__":
-    for step in sys.argv[1:] or ("calibrate", "alternatives", "sensitivity"):
+    for step in sys.argv[1:] or ("calibrate", "alternatives", "sensitivity", "weather"):
         globals()[step]()

@@ -1,5 +1,6 @@
 # Runs inside PowerFactory 15.1 (Python 3.3): load flow, N-1 and short circuit of plan F for one operating hour.
-# Expects app, flat, D (results/pf/plan_F) and SLUG to be defined by the caller.
+# Expects app, flat, D (results/pf/plan_F) and SLUG to be defined by the caller. PREFIX names the project, so that
+# another configuration (results/pf/final) does not reuse the archived one.
 import csv, time
 
 def rd(name):
@@ -14,7 +15,7 @@ def A(o, a):
     return v[-1] if isinstance(v, (list, tuple)) else v
 
 u = flat(app.GetCurrentUser())[0]
-NAME = 'PlanF_' + SLUG
+NAME = globals().get('PREFIX', 'PlanF_') + SLUG
 prj = [x for x in flat(u.GetContents('*.IntPrj')) if x.loc_name == NAME]
 if not prj:
     o = flat(app.GetFromStudyCase('ComPsse'))[0]

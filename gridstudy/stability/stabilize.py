@@ -62,9 +62,9 @@ def spread_reserve(c, r, raised=True):
 
 
 def system(c, r, f, project, pss=(), ev=()):
-    if not project: return dy.build(c, r, pss=pss, events=ev)
+    if not project: return dy.build(c, r, pss=pss, events=ev, gov=f.get("gov"))
     c2, re_mw, camp = split_project(c, r, f)
-    return dy.build(c2, r, project=dict(re_bus=f["re_poi"], re_mw=re_mw), campus=camp, pss=pss, events=ev)
+    return dy.build(c2, r, project=dict(re_bus=f["re_poi"], re_mw=re_mw), campus=camp, pss=pss, events=ev, gov=f.get("gov"))
 
 
 def damping_job(j):

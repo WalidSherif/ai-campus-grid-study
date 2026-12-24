@@ -16,16 +16,25 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-from ..core.grid import BS, GSTAT, PG, PMAX, PMIN, RESULTS
+from ..core import assumptions as A
+from ..core.grid import BS, GSTAT, PD, PG, PMAX, PMIN, RESULTS
 from ..core.security import redispatch
 from ..planning import reserve as rs
 from ..planning.stage_optimize import planner
 from ..steady_state.validate import blocks, plan_case, vset_fix
 from . import dynamics as dy
 from . import frequency as fq
+from .stage_dynamics import split_project
 
 PLAN = RESULTS / "reserve"
 OUT = RESULTS / "reserve_check"
+
+
+def campus_intake():
+    """Power the revised campus draws at the connection point with its losses and capacitor banks, MW and Mvar."""
+    t = pd.read_csv(RESULTS / "standby_options" / "revised_intake.csv")
+    row = t[(t.layout == "after") & t.method.str.contains("four detuned banks")].iloc[0]
+    return float(row.p_mw), float(row.q_mvar)
 
 
 def secured_case(p, tag, l, r, t, *, upgrades=None, statcom=None, bess=None, folder=PLAN, reference=None):
@@ -43,7 +52,13 @@ def secured_case(p, tag, l, r, t, *, upgrades=None, statcom=None, bess=None, fol
     c.gen[units[live], PG] = z["dispatch"][z["units"], t][live]
     limits = c.gen[units][:, [PMAX, PMIN]].copy()
     c.gen[units, PMAX] = c.gen[units, PMIN] = c.gen[units, PG]  # the balancing units are the ones without a governor
-    left = redispatch(c, -moved)
+    extra = 0.0
+    if l is not None:
+        # The plan prices 300 MW. The revised campus adds its own losses. Its banks keep the reactive demand below the
+        # 0.95 power factor of the plan, so the larger planned value stays in the case.
+        extra = campus_intake()[0] - A.PROJECT["load_mw"]
+        c.bus[l, PD] += extra
+    left = redispatch(c, extra - moved)
     if abs(left) > 1:
         raise ValueError(f"{left:.0f} MW of losses cannot be balanced without using the reserve")
     if reference is not None:
@@ -62,10 +77,21 @@ def losses(c, r, gov, n=2):
     return [(int(f.bus[i]), float(f.p[i])) for i in order]
 
 
+def network(c, r, gov, project, bess=None, events=(), pss=()):
+    """ANDES model of a secured case. With the project, the plant and the battery sit behind their own transformers."""
+    if project is None:
+        return dy.build(c, r, events=events, gov=gov, pss=pss)
+    c2, mw, campus = split_project(c, r, project)
+    pr = dict(re_bus=project["re_poi"], re_mw=mw)
+    if bess:
+        pr.update(bess_rating=bess["mw"], bess_mw_out=bess.get("p0", 0.0))
+    return dy.build(c2, r, mode="gfm" if bess else "none", project=pr, campus=campus, events=events, gov=gov, pss=pss)
+
+
 def trip_job(j):
     name, block, bus, mw, tend, c, r, gov, project, bess, h = j
     ev = [("Toggle", dict(model="GENROU", dev=f"M{bus}", t=1.0))]
-    ss, info = dy.build(c, r, events=ev, gov=gov) if project is None else dy.build(c, r, events=ev, gov=gov, **project)
+    ss, info = network(c, r, gov, project, bess, ev)
     t0 = time.time()
     ok = dy.run(ss, tend, h=h)
     ts = ss.dae.ts
@@ -98,6 +124,8 @@ def pair(p, t):
     s = selected()
     c0, r0, _ = secured_case(p, "reference", None, None, t, statcom=support(p, t))
     c1, r1, _ = secured_case(p, "F", s["l"], s["r"], t, statcom=support(p, t), bess=s["bess_mw"] if s["bess_mw"] >= 1 else None, reference=c0)
+    if s["bess_mw"] >= 1:
+        raise NotImplementedError("The selected plan has a battery. Pass its set point and rating to trip_job.")
     return {"no project": (c0, r0), "Plan F": (c1, r1)}, s
 
 
@@ -111,7 +139,8 @@ def block_job(j):
         raise RuntimeError(f"No AC solution in block {t}, {grid}")
     gov = dy.governors(p.c)
     name = {v: k for k, v in blocks().items()}.get(t, f"block {t}")
-    out = [trip_job((grid, name, bus, mw, tend, c, r, gov, None, None, 1 / 120)) for bus, mw in losses(c, r, gov, n)]
+    site = dict(load_poi=s["l"], re_poi=s["r"]) if grid == "Plan F" else None
+    out = [trip_job((grid, name, bus, mw, tend, c, r, gov, site, None, 1 / 120)) for bus, mw in losses(c, r, gov, n)]
     return [dict(t=t, load_factor=float(p.prof.load.iloc[t]), **x) for x in out]
 
 

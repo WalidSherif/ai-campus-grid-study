@@ -110,6 +110,7 @@ if __name__ == "__main__":
     psspy.progress_output(2, str(LOG), [0, 0]); psspy.report_output(2, str(LOG), [0, 0]); psspy.alert_output(2, str(LOG), [0, 0]); psspy.prompt_output(6, "", [0, 0])
     todo = sys.argv[1:] or ["grid", "campus", "ninebus"]
     if "grid" in todo: grid("peak"); grid("highre")
+    if "final" in todo: OUT = OUT / "final"; grid("peak"); grid("highre")      # the final configuration, results/psse/final
     if "campus" in todo: campus()
     if "ninebus" in todo:
         rows = [(0.05, *ninebus(0.05, 0.0, save="ninebus_3cycle.outx"))]
