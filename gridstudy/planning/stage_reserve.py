@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-from ..core.grid import PMAX, RATEA, RESULTS
+from ..core.grid import MBASE, PMAX, RATEA, RESULTS
 from ..core import assumptions as A
 from ..core.security import branch_label
 from ..stability import dynamics as dy
@@ -28,6 +28,7 @@ TARGET = 59.35  # Hz, planned minimum: 0.05 Hz above the 59.3 Hz limit
 COLS = ("grid", "bess", "fuel", "no_load", "reserve", "wear", "curtail", "overload")
 WORKERS = 5
 GAP = 1e-5  # relative optimality gap of the integer solve
+ROUNDS = 12  # most repeats while the flow limits after a plant loss are added
 
 
 def margins():
@@ -48,20 +49,50 @@ def make_rule(p, spec):
     return rv
 
 
-def solve(p, load, re, bess, rv, **kw):
+def solve(p, load, re, bess, rv, delivery="unit", droop=rs.BESS_DROOP, **kw):
     """Relax the commitment, keep what is already 0 or 1, and solve the rest as on/off decisions with the uprates.
 
+    delivery: the lines must also carry the replacement power after the loss of any one unit ("unit") or, for a
+    sensitivity, of a whole large plant ("plant"). These limits depend on which governors respond, so they are added and
+    the case is solved again until the resulting schedule meets them. None skips this check.
     Returns the plan and the relaxed cost, a lower bound for any commitment."""
     sites = ([] if load is None else [load], [] if re is None else [re])
-    free = p.solve(*sites, bess=bess, reserve=rv, gap=PLAN_GAP, relax=True, **kw)
-    if free.dispatch is None:
-        return free, np.nan
-    u = free.reserve["commit"]
-    rv.commit = np.where(u < 1e-3, 0.0, np.where(u > 1 - 1e-3, 1.0, np.nan))
-    s = p.solve(*sites, bess=bess, reserve=rv, gap=GAP, **kw)
-    if s.dispatch is not None:
+    settings = dict(bess=bess, reserve=rv, **kw)
+
+    def undeliverable(s, commit):
+        s.load_mw = kw.get("load_mw") or A.PROJECT["load_mw"]
+        return delivery and after_loss(p, s, rv, commit, droop, delivery)
+
+    for _ in range(ROUNDS if delivery == "plant" else 1):
+        free = p.solve(*sites, gap=PLAN_GAP, relax=True, **settings)
+        if free.dispatch is None:
+            return free, np.nan
+        u = free.reserve["commit"]
+        if delivery != "plant" or not undeliverable(free, (u > 1e-3).astype(float)):
+            break
+        settings["warm"] = free.cuts
+    for _ in range(ROUNDS):
+        rv.commit = np.where(u < 1e-3, 0.0, np.where(u > 1 - 1e-3, 1.0, np.nan))
+        s = p.solve(*sites, gap=GAP, **settings)
+        if s.dispatch is None:
+            return s, np.nan
         rv.commit = np.round(s.reserve["commit"])
-    return s, free.log[-1]["objective"]
+        if not undeliverable(s, rv.commit):
+            return s, free.log[-1]["objective"]
+        settings["warm"] = s.cuts
+    raise RuntimeError("The reserve still overloads a line after a loss")
+
+
+def after_loss(p, s, rv, commit, droop, size):
+    """Add a flow limit for each line that a loss overloads in this schedule. Returns how many limits are new or changed.
+
+    A limit that is already there and still exceeded is one whose excess the plan pays for, as for any line outage."""
+    found = {}
+    for t in range(len(p.prof)):
+        deliver(p, s, rv, t, commit, droop, found, size)
+    new = sum(k not in rv.after_loss or abs(v[0] - rv.after_loss[k][0]) > 0.02 for k, v in found.items())
+    rv.after_loss.update(found)
+    return new
 
 
 def battery(p, s, t, droop=rs.BESS_DROOP):
@@ -122,9 +153,12 @@ def calibrate():
     print(table.round(3).to_string())
 
 
-def deliver(p, s, rv, t):
-    """Branch loading after each large loss, once the governors have replaced it at a common frequency (DC flows)."""
-    c, f = p.c, rs.schedule_fleet(p, t, s.dispatch, rv.commit, rv)
+def deliver(p, s, rv, t, commit=None, droop=rs.BESS_DROOP, limits=None, size="plant"):
+    """Branch loading after each large loss, once the governors have replaced it at a common frequency (DC flows).
+
+    size: "plant" takes each plant that can set the reserve, "unit" takes every unit in service.
+    limits: a dictionary that receives a flow limit for every line close to its rating after a loss that overloads one."""
+    c, f = p.c, rs.schedule_fleet(p, t, s.dispatch, rv.commit if commit is None else commit, rv)
     lim = c.branch[:, RATEA].copy()
     for k in s.upgrades:
         lim[k] *= 1 + A.ECON["uprate"]
@@ -136,24 +170,34 @@ def deliver(p, s, rv, t):
         base += H[:, s.re_poi] * float(s.plant.re_mw.iloc[t] + s.plant.discharge.iloc[t] - s.plant.charge.iloc[t])
     if s.load_poi is not None:
         base -= H[:, s.load_poi] * s.load_mw
-    droop = np.array([rs.droop_share(k, 59.0) if g else 0.0 for k, g in zip(f.fuel, f.gov)]) * f.sn  # MW per Hz
-    b, rows = battery(p, s, t), []
+    per_hz = np.array([rs.droop_share(k, 59.0) if g else 0.0 for k, g in zip(f.fuel, f.gov)]) * f.sn  # MW per Hz
+    b, rows, at_fleet = battery(p, s, t, droop), [], H[:, f.bus]
     big = {int(p.gb[k[0]]) for k in rv.plants} | {int(x) for x, y in zip(f.bus, f.fuel) if y == "nuclear"}
-    for lost in sorted(big & set(f.bus.tolist())):
-        mw = f.p[f.bus == lost][0]
-        if mw <= 0:
+    events = [(b, np.flatnonzero(p.gb == b), 1.0) for b in sorted(big)]  # bus, lost units of the plan, share of the plant lost
+    if size == "unit":
+        rating = c.gen[p.disp, MBASE]
+        events = [(int(b), np.array([i]), min(rating[i] / f.sn[f.bus == b][0], 1.0)) for i, b in enumerate(p.gb) if b in f.bus]
+        events += [(int(b), np.array([], int), 1.0) for b, k in zip(f.bus, f.fuel) if k == "nuclear"]
+    for lost, units, share in events:
+        at = f.bus == lost
+        mw = f.p[at].sum() if share == 1 or not len(units) else s.dispatch[units, t].sum()
+        if mw <= 0.1:
             continue
-        room, gain = np.where(f.bus == lost, 0, f.room), np.where(f.bus == lost, 0, droop)
+        own = f.room[at].sum() if share == 1 else (c.gen[p.disp[units], PMAX] - s.dispatch[units, t]).sum()
+        room, gain = np.where(at, np.maximum(f.room - own, 0), f.room), np.where(at, 1 - share, 1) * per_hz
         lo, hi = 0.0, 5.0
         batt = lambda d: 0.0 if b is None else min(d / 60 / b["droop"], 1) * b["mw"] - max(0, min(d / 60 / b["droop"], 1) * b["mw"] + b["p0"] - b["mw"])
         for _ in range(60):
             d = (lo + hi) / 2
             lo, hi = (d, hi) if np.minimum(room, gain * d).sum() + batt(d) < mw else (lo, d)
-        after = base - H[:, lost] * mw + H[:, f.bus] @ np.minimum(room, gain * hi)
+        after = base - H[:, lost] * mw + at_fleet @ np.minimum(room, gain * hi)
         if b is not None:
             after += H[:, s.re_poi] * batt(hi)
         over = np.flatnonzero((np.abs(after) > lim * (1 + 1e-6)) & (np.abs(after) > np.abs(base) + 1))
         worst = int(over[np.argmax(np.abs(after[over]) / lim[over])]) if len(over) else -1
+        if limits is not None and len(over):
+            for l in np.flatnonzero((np.abs(after) > 0.95 * lim) & (np.abs(after) > np.abs(base) + 1)):
+                limits[int(l), lost, t, float(np.sign(after[l]))] = ((after[l] - base[l]) / mw, units, mw - s.dispatch[units, t].sum())
         rows.append(dict(block=t, lost=c.label(lost), lost_mw=mw, settled_hz=60 - hi, lines_over=len(over),
                          worst_pct=100 * abs(after[worst]) / lim[worst] if len(over) else 100 * (np.abs(after) / lim).max(),
                          worst_line=branch_label(c, worst) if len(over) else ""))
@@ -162,17 +206,18 @@ def deliver(p, s, rv, t):
 
 def job(j):
     p = planner()
-    kw = {k: v for k, v in j.items() if k not in ("tag", "load", "re", "bess", "rule", "line_limits")}
+    kw = {k: v for k, v in j.items() if k not in ("tag", "load", "re", "bess", "rule", "line_limits", "delivery")}
     if not j.get("line_limits", True):
         p = copy.copy(p)
         p.cap = np.full_like(p.cap, 1e6)
     rv = make_rule(p, j.get("rule"))
-    s, bound = solve(p, j["load"], j["re"], j.get("bess", "none"), rv, **kw)
+    droop = (j.get("rule") or {}).get("bess_droop", rs.BESS_DROOP)
+    secured = (j.get("rule") or {}).get("secured", True)
+    s, bound = solve(p, j["load"], j["re"], j.get("bess", "none"), rv, j.get("delivery", "unit") if secured and j.get("line_limits", True) else None, droop, **kw)
     if s.dispatch is None:
         raise RuntimeError(f"Cannot rank {j['tag']} ({j['load']}, {j['re']}): {s.status}")
     s.load_mw = kw.get("load_mw", A.PROJECT["load_mw"])
     c, w = p.c, p.prof.weight.values
-    droop = (j.get("rule") or {}).get("bess_droop", rs.BESS_DROOP)
     low = [rs.worst_nadir(p, t, s.dispatch, rv.commit, rv, bess=battery(p, s, t, droop), tend=40) for t in range(len(w))]
     f = np.array([x[0] for x in low])
     i = int(f.argmin())
@@ -180,7 +225,7 @@ def job(j):
     row = dict(tag=j["tag"], load_poi=j["load"], re_poi=j["re"], load_name=None if j["load"] is None else c.label(j["load"]),
                re_name=None if j["re"] is None else c.label(j["re"]), status=s.status, bess_mw=s.bess_mw, bess_mwh=s.reserve["bess_mwh"] if s.bess_mw else 0.0,
                n_upgrades=len(s.upgrades), overload_mwh=s.overload_mwh, **{f"cost_{k}": v for k, v in s.cost.items()})
-    row["objective"] = s.log[-1]["objective"]
+    row["objective"], row["loss_limits"] = s.log[-1]["objective"], len(rv.after_loss)
     row["bound_gap_usd"] = row["objective"] - bound
     row.update(lowest_hz=f[i], lowest_block=i, lowest_loss=c.label(low[i][3]), lowest_loss_mw=low[i][4], blocks_below_limit=int((f < rs.F_LIMIT).sum()), blocks_below_target=int((f < TARGET - 1e-3).sum()),
                reserve_twh=float(h["reserve_mw"] @ w / 1e6), bess_reserve_mw=float(s.reserve["bess_mw"] @ w / w.sum()), committed=float(rv.commit.sum(0).mean()))
@@ -188,6 +233,8 @@ def job(j):
     flows = [r for t in range(len(w)) for r in deliver(p, s, rv, t)] if not j["tag"].startswith(("S:", "W:")) else []
     if flows:
         row.update(delivery_cases=len(flows), delivery_lines_over=int(sum(r["lines_over"] > 0 for r in flows)), delivery_worst_pct=max(r["worst_pct"] for r in flows))
+        single = [r for t in range(len(w)) for r in deliver(p, s, rv, t, size="unit")] if secured else []
+        row.update(unit_cases=len(single), unit_lines_over=sum(r["lines_over"] > 0 for r in single), unit_worst_pct=max((r["worst_pct"] for r in single), default=np.nan))
     if s.plant is not None and j["re"] is not None:
         row["re_gwh"] = float((s.plant.re_mw * w).sum() / 1e3)
         row["curtailed_pct"] = float(100 * (1 - (s.plant.re_mw * w).sum() / (s.plant.available * w).sum()))
@@ -261,6 +308,7 @@ def sensitivity():
         ("no-load fuel -50 %", {"rule": {"no_load_scale": 0.5}}, True),
         ("no reserve rule", {"rule": {"secured": False}}, True),
         ("no line limits", {"line_limits": False}, True),
+        ("line limits after a whole plant loss", {"delivery": "plant"}, True),
     ]
     jobs = [dict(tag=f"S:{n}|F", **site, **kw) for n, kw, _ in cases]
     jobs += [dict(tag=f"S:{n}|ref", load=None, re=None, **kw) for n, kw, both in cases if both]

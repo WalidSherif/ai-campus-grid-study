@@ -149,6 +149,9 @@ class Reserve:
     price: float = 0.0  # USD per MW and hour of reserve held, on top of the lost margin
     bess_share: float = 0.0  # share of its rating a grid-forming battery delivers at the frequency limit
     bess_hours: float = 1.0  # stored energy behind each credited battery megawatt
+    # Flow limits after a plant loss: (line, lost bus, block, sign) -> (MW on the line per MW lost, positions in
+    # `Planner.disp` of the lost units, MW lost that the plan does not decide). The replacement power is in the factor.
+    after_loss: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -165,6 +168,7 @@ class Plan:
     overload_mwh: float
     gens: np.ndarray = field(default=None)
     reserve: dict = field(default=None)
+    cuts: tuple = field(default=None)  # uprate candidates and flow cuts, to start a repeated solve
 
 
 class Planner:
@@ -214,11 +218,13 @@ class Planner:
         plant_profiles=None,
         reserve=None,
         relax=False,
+        warm=None,
     ):
         """bess: 'none' | 'fixed' | 'free' (50 MW / 200 MWh modules) | 'sized' (50 MW modules with 1 to 4 hours of storage).
 
         reserve: a `Reserve` rule, or None for the original formulation without a reserve requirement.
-        relax: stop at the cut-complete linear relaxation, whose objective is a lower bound for the integer plan."""
+        relax: stop at the cut-complete linear relaxation, whose objective is a lower bound for the integer plan.
+        warm: `Plan.cuts` of an earlier solve of the same case. It saves rounds and removes no limit."""
         if bess not in ("none", "fixed", "free", "sized"):
             raise ValueError("bess must be 'none', 'fixed', 'free' or 'sized'")
         if max_rounds < 1:
@@ -288,6 +294,15 @@ class Planner:
         # One slack per line and block prices the worst overload once, independent
         # of how many distinct contingency cuts were generated during the solve.
         slack = {}
+        more, old = warm or ((), {})
+        for key, signs in old.items():
+            cons[key] = set(signs)
+            slack.setdefault((key[0], key[2]), len(slack))
+        losses = {} if rv is None else rv.after_loss
+        for l, _, t, _ in losses:
+            slack.setdefault((l, t), len(slack))
+        if upgrades:
+            ups += [k for k in dict.fromkeys([*more, *(key[0] for key in losses)]) if k not in ups and k not in self.frozen]
         t0 = time.time()
 
         def build(integer):
@@ -421,13 +436,13 @@ class Planner:
                     self.D[line, outage] * matrix[outage] if outage >= 0 else 0
                 )
 
-            for l, k, t in keys:
+            limits = [(l, t, combined(Hg, l, k), combined(hL, l, k), combined(f_fix, l, k)[t], cons[l, k, t]) for l, k, t in keys]
+            for (l, _, t, sign), (shift, lost, rest) in losses.items():
+                hg = Hg[l].copy()
+                hg[lost] += shift  # the lost output leaves its bus and returns where the governors add it
+                limits.append((l, t, hg, hL[l], f_fix[l, t] + shift * rest, (sign,)))
+            for l, t, hg, hh, ff, signs in limits:
                 q = slack[l, t]
-                hg, hh, ff = (
-                    combined(Hg, l, k),
-                    combined(hL, l, k),
-                    combined(f_fix, l, k)[t],
-                )
                 # Small shift factors can sum to material MW across generators.
                 keep = hg != 0
                 hr = np.array([hh[pos[b]] for b in rp])
@@ -442,7 +457,7 @@ class Planner:
                 va = np.r_[hg[keep], hr, hr, -hr, -load_mw * hl]
                 up = ec["uprate"] * cap[l]
                 yi = [oY + ups.index(l)] if l in ups else []
-                for sgn in cons[(l, k, t)]:
+                for sgn in signs:
                     row(
                         np.r_[ci, yi, oV + q].astype(int),
                         np.r_[sgn * va, [-up] * len(yi), -1],
@@ -588,4 +603,5 @@ class Planner:
             overload,
             self.disp,
             held,
+            (tuple(ups), {k: tuple(v) for k, v in cons.items()}),
         )
