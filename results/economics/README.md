@@ -13,14 +13,14 @@ Costs are kept apart by the party that carries them ([costs.csv](costs.csv)):
 | Grid operation and uprates of Plan F | 1.40 | 4.78 | -5.0 |
 | Solar and wind plants, capital and maintenance | 78.2 (no maintenance) | 95.6 | 880 |
 | Campus standby supply, distribution and losses | 172.2 | 151.3 | 1,189 (883 to 2,599) |
-| Shared grid measures, needed with or without the project | 120.6 | 247.9 | 1,851 |
+| Shared grid measures, needed with or without the project | 120.6 | 251.7 | 1,896 |
 
 Plan F also lowers the penalty for small overloads by 0.04 million USD per year. The planner counts it, which gives the 4.73
 million, but it is not money, so the first row leaves it out. The capital is negative because Plan F needs 5 million USD less of uprates than
 the secured grid without the project.
 
 The shared measures are the uprates that the published grid needs before any project (73.4), further uprates without the
-project (6.4), voltage support and common uprates (47.0), ratings that keep every branch at 95 % or less after an outage (31.5)
+project (6.4), voltage support and common uprates (47.0), ratings that keep every branch at 95 % or less after an outage (35.3)
 and primary reserve (89.7). They are the same with and without the project, so they are listed and not charged to it.
 
 - **Battery.** Not recommended for its savings: the full 200 MW and 800 MWh add 22.9 million USD per year. It pays only

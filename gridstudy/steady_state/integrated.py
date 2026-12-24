@@ -37,6 +37,7 @@ from .validate import blocks
 from ..planning.selection import chosen
 
 OUT = RESULTS / "integrated"
+DESIGN = "design points"  # where a margin uprate was found: here, or in the other blocks
 MARGIN = 95.0  # %, highest loading accepted after an outage. A design choice of this study
 # One more existing capacitor bank opens after an outage: 4127 Alice stays on a single line with little load after the loss
 # of the line to Bishop, and the bank would lift it to 1.16 pu with high renewables
@@ -54,11 +55,13 @@ def wires():
     return sorted(set(light.REINFORCE) | set(peak.WIRES))
 
 
-def margin_ratings():
-    """Final MVA rating of the branches uprated on both grids to keep outage loading at or below MARGIN, as found by `main`.
+def margin_ratings(found=None):
+    """Final MVA rating of the branches uprated on both grids to keep outage loading at or below MARGIN.
 
-    One of them already has a shared uprate and gets a second step."""
-    return pd.read_csv(OUT / "margin_uprates.csv").set_index("branch").revised_mva
+    `main` finds them at the four main operating points and `other_blocks` adds those of the other blocks. A branch that
+    already has a shared uprate gets a second step. found: only the branches of one of these two steps."""
+    d = pd.read_csv(OUT / "margin_uprates.csv").set_index("branch")
+    return d.revised_mva if found is None else d[d.found == found].revised_mva
 
 
 def case(p, name, plan, reference=None, margin=True, statcom=None):
@@ -70,7 +73,7 @@ def case(p, name, plan, reference=None, margin=True, statcom=None):
     k = [i for i in wires() if c.branch[i, RATEA] == rating[i]]
     c.branch[k, RATEA] *= 1 + A.ECON["uprate"]
     if margin:
-        m = margin_ratings()
+        m = margin_ratings(None if margin is True else margin)
         c.branch[m.index, RATEA] = m
     if not f.converged:
         raise RuntimeError(f"No AC solution for {plan} at {name}")
@@ -127,6 +130,7 @@ def summary(p, c, f, name, plan, event):
 
 
 def main(names=None):
+    """Screen without the margin uprates and choose them."""
     OUT.mkdir(parents=True, exist_ok=True)
     p, rows, events, kept = planner(), [], [], []
     names = names or list(blocks())
@@ -148,19 +152,27 @@ def main(names=None):
         before = pd.concat(events, ignore_index=True)
         pd.DataFrame(rows).to_csv(OUT / "security_before_margin.csv", index=False)
         before.to_csv(OUT / "outages_before_margin.csv", index=False)
-        found = uprates(p, kept)
+        found = uprates(p, kept).assign(found=DESIGN)
         found.to_csv(OUT / "margin_uprates.csv", index=False)
         print(found.round(3).to_string(), flush=True)
-        rows, events = [], []
-        for c, f, name, plan, _ in kept:
-            c.branch[found.branch, RATEA] = found.revised_mva
-            e = screen(pool, c, f, name)
-            # At 0.90 pu or more, only an outage above 85 % of the MVA rating can reach MARGIN in current
-            amps = pd.DataFrame(list(pool.map(_current, [(c, f, name, k) for k in e[e.max_loading_pct > 85].outage])), columns=["outage", "current_branch", "max_current_pct"])
-            e = e.merge(amps, on="outage", how="left").astype({"current_branch": "Int64"})
-            rows.append(summary(p, c, f, name, plan, e) | dict(n1_current_pct=e.max_current_pct.max(), above_margin_in_current=int((e.max_current_pct > MARGIN).sum()), max_lost_generation_mw=e.lost_gen_mw.max()))
-            print(rows[-1], flush=True)
-            events.append(e.assign(block=name, case=plan))
+
+
+def final(names=None):
+    """The screen at the four main operating points with every uprate, including those that `other_blocks` adds."""
+    p, rows, events = planner(), [], []
+    with ProcessPoolExecutor(int(os.environ.get("STUDY_WORKERS", 5))) as pool:
+        for name in names or list(blocks()):
+            ref = None
+            for plan in ("reference", "F"):
+                c, f, _ = case(p, name, plan, ref)
+                ref = c if ref is None else ref
+                e = screen(pool, c, f, name)
+                # At 0.90 pu or more, only an outage above 85 % of the MVA rating can reach MARGIN in current
+                amps = pd.DataFrame(list(pool.map(_current, [(c, f, name, k) for k in e[e.max_loading_pct > 85].outage])), columns=["outage", "current_branch", "max_current_pct"])
+                e = e.merge(amps, on="outage", how="left").astype({"current_branch": "Int64"})
+                rows.append(summary(p, c, f, name, plan, e) | dict(n1_current_pct=e.max_current_pct.max(), above_margin_in_current=int((e.max_current_pct > MARGIN).sum()), max_lost_generation_mw=e.lost_gen_mw.max()))
+                print(rows[-1], flush=True)
+                events.append(e.assign(block=name, case=plan))
     return pd.DataFrame(rows), pd.concat(events, ignore_index=True)
 
 
@@ -199,8 +211,11 @@ def uprates(p, kept):
 
 
 if __name__ == "__main__":
-    a, b = main()
-    a.to_csv(OUT / "security.csv", index=False)
-    b.to_csv(OUT / "outages.csv", index=False)
-    low_load(planner()).to_csv(OUT / "low_load_voltage.csv", index=False)
-    print(a.T.to_string())
+    if sys.argv[1:] == ["final"]:
+        a, b = final()
+        a.to_csv(OUT / "security.csv", index=False)
+        b.to_csv(OUT / "outages.csv", index=False)
+        print(a.T.to_string())
+    else:
+        main()
+        low_load(planner()).to_csv(OUT / "low_load_voltage.csv", index=False)

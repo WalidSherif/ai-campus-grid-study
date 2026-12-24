@@ -42,8 +42,8 @@
   "annual_musd": 47.017911452751974
  },
  "rating_margin": {
-  "capital_musd": 375.07664053846156,
-  "annual_musd": 31.453987650652383
+  "capital_musd": 420.53080848717946,
+  "annual_musd": 35.2657815157066
  },
  "standby": {
   "layout": "4x10",
@@ -114,8 +114,8 @@
   },
   "shared grid measures": {
    "original_musd_yr": 120.59982086327646,
-   "revised_musd_yr": 247.9372761209043,
-   "revised_capital_musd": 1850.6300587249423
+   "revised_musd_yr": 251.74906998595853,
+   "revised_capital_musd": 1896.0842266736602
   }
  },
  "excluded": [

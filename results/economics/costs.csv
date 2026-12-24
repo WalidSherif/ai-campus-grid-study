@@ -5,7 +5,7 @@ level,item,original_musd_yr,revised_musd_yr,revised_capital_musd,status,basis
 shared grid measures,uprates the grid needs before any project,73.40676472164832,73.40676472164832,875.3472853869469,estimated unit costs,results/optimize/baseline_plan.json
 shared grid measures,"further uprates without the project, before the reserve rule",0.17514468887617538,6.403759433420856,76.36235512587413,estimated unit costs,results/reserve/alternatives.csv
 shared grid measures,"voltage support and common uprates, with or without the project",47.017911452751974,47.017911452751974,546.86324895338,estimated unit costs,results/peak_support/capital.json
-shared grid measures,"ratings that keep every branch below 95 % after an outage, with or without the project",0.0,31.453987650652383,375.07664053846156,estimated unit costs,results/integrated/margin_uprates.csv
+shared grid measures,"ratings that keep every branch below 95 % after an outage, with or without the project",0.0,35.2657815157066,420.53080848717946,estimated unit costs,results/integrated/margin_uprates.csv
 shared grid measures,"primary reserve for the largest single loss, with or without the project",0.0,89.65485286243077,-23.019471279720293,calculated,secured minus unsecured reference in results/reserve/alternatives.csv
 plants,capital of the solar and wind plants,78.1681413807996,78.1681413807996,880.0,estimated unit costs,assumptions.PLANT
 plants,fixed operation and maintenance,0.0,17.472,0.0,"published average, 2022 USD","EIA, Annual Energy Outlook 2023"
