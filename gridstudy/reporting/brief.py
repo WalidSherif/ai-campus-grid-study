@@ -16,7 +16,7 @@ def tests(m):
     return [
         ("Loss of all generation at one connection", f"At least {m['RvLowProject']} Hz in {m['RvRuns']} runs", "59.3 Hz", "Pass"),
         ("Severe fault at the converters", f"At most {m['SfPeakMax']} pu, power back in {m['SfRestore']} ms", "1.20 pu, 1 s", "Pass"),
-        (f"Single outages, {m['InCases']} cases", f"Loading at most {m['InLoadMax']} %, voltage {m['InVmin']} to {m['InVmax']} pu", "95 % target, 0.90 to 1.10 pu", "Pass"),
+        (f"Single outages in all 24 blocks, {m['InAllCases']} cases", f"Loading at most {m['InAllLoad']} %, voltage {m['InAllVmin']} to {m['InAllVmax']} pu", "95 % target, 0.90 to 1.10 pu", "Pass"),
         ("Damping, with stabilizers", f"At least {m['InDamp']} %", "5 % screen", "Pass"),
         ("Campus standby supply", f"All {m['RedCases']} original cases and {m['ExtraAll']} maintenance pairs supplied", "No lost load", "Pass"),
         ("Fault at the campus, low load", f"Frequency settles at {m['SfCampusEnd']} Hz", "0.02 Hz band", "Pass"),
@@ -29,7 +29,7 @@ def programs(m):
         ("PowerFactory 15.1", f"2,000-bus load flow, {m['CvOutages']} outages, faults, campus", f"{m['CvDV']} pu on the grid"),
         ("PSS/E 36.7", f"{m['CvPsseBuses']}-bus equivalent with outages, and campus", f"{m['CvPsseDV']} pu on the equivalent"),
         ("ETAP 19", f"Campus load flow and faults, {m['CvEtapBuses']} buses", "below 1e-6 pu"),
-        ("MATLAB R2024b", "16 plant losses and the severe fault circuit", f"1.5e-6 Hz, {m['DuProgramDV']} pu"),
+        ("MATLAB R2024b", "16 plant losses and the severe fault circuit", f"{m['CvMatlabDf']} Hz, {m['DuProgramDV']} pu"),
         ("PSCAD 4.5", "Severe fault circuit", f"{m['DuProgramDV']} pu"),
     ]
 
@@ -70,10 +70,10 @@ All tests use one configuration ([results/integrated](../../results/integrated/R
 
 ## What was corrected
 
-- **Frequency.** The first schedule fell to {m['NewNadir']} Hz after the loss of the largest plant, because the planning model had no reserve rule. The new rule counts only the reserve that governors deliver in time, and it covers the loss of all generation at any single connection. It costs the grid USD {m['EcSecurity']} million per year with or without the project ([reserve](../../results/reserve/README.md), [check](../../results/reserve_check/README.md)).
-- **Severe fault.** The first converter model has no solution during the fault, at any time step. A model with a current limit solves it. With the original control the voltage then reaches {m['SfPeakOld']} pu. Withdrawing the voltage support once, when the voltage returns, holds it at {m['SfPeakMax']} pu. A circuit model showed that the plant and the wind plant next to it disturb each other through their common connection, so their current loops were retuned as well ([fault study](../../results/fault_study/README.md)).
+- **Frequency.** The first schedule fell to {m['NewNadir']} Hz after the loss of the largest plant, because the planning model had no reserve rule. The new rule counts only the reserve that governors deliver in time, and it covers the loss of any single plant. It costs the grid USD {m['EcSecurity']} million per year with or without the project ([reserve](../../results/reserve/README.md), [check](../../results/reserve_check/README.md)).
+- **Severe fault.** On the first schedule the first converter model has no solution during the fault, at any time step. A model with a current limit solves it. With the original control the voltage then reaches {m['SfPeakOld']} pu. Withdrawing the voltage support once, when the voltage returns, holds it at {m['SfPeakMax']} pu. A circuit model showed that the plant and the wind plant next to it disturb each other through their common connection, so their current loops were retuned as well ([fault study](../../results/fault_study/README.md)).
 - **Standby supply.** With three trains per block, {m['SbPairs']} of {m['ExtraAll']} maintenance cases lost load. Four trains of ten generators cover all of them in all {m['SbChosenPlacements']} placements of the failed parts ([layouts](../../results/standby_options/README.md)).
-- **Loading.** One line of the first design reached 99.994 % after an outage. {m['InUprates']} common uprates keep every branch at {m['InLoadMax']} % or less.
+- **Loading.** One line of the first design reached 99.994 % after an outage. {m['InUprates']} common uprates keep every branch at {m['InAllLoad']} % or less in all 24 blocks of the year.
 
 ## Verification
 
@@ -90,7 +90,7 @@ The programs share the input data, so they check the calculation and not the dat
 - The loss of both nuclear units at Wadsworth together is not covered. The frequency would fall to {m['RvStationLo']} to {m['RvStationHi']} Hz, and the grid has too little free capacity to prevent it without responsive load.
 - The grid itself needs the {m['InUprates']} uprates, voltage support with some further uprates (USD {m['EcSupportCapital']} million together) and stabilizers. These shared measures are priced separately, except the stabilizers, which are not priced.
 - Loss of a whole plant can overload a line to {m['RvDeliveryWorst']} %, with or without the project.
-- Some triple failures and several failed generator starts at once can still interrupt the campus.
+- Some triple failures can still interrupt the campus. With two trains out, one failed generator start can as well.
 
 The [technical review](../review.md) gives the reasoning behind these points.
 """

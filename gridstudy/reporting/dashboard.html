@@ -80,7 +80,7 @@ footer { margin-top:48px; padding-top:14px; padding-bottom:40px; border-top:1px 
 <p class="sub" id="fnote" style="margin-top:10px"></p>
 
 <h2>Single outages</h2>
-<p>Every line and transformer was taken out of service once in four operating conditions. The figures show Plan F.</p>
+<p>Every line and transformer was taken out of service once in all 24 blocks of the year. The figures show Plan F at the four main operating points.</p>
 <div class="grid"><figure id="load"></figure><figure id="volt"></figure></div>
 
 <h2>Campus standby supply</h2>
@@ -204,7 +204,7 @@ $("fq").onchange = $("prog").onchange = drawFault;
 /* outages */
 (function () {
   const o = D.outages, name = v => o[v].name.replace("high renewables, low load", "high renewables"), base = { x: [-0.5, 3.5], xticks: [0, 1, 2, 3], xfmt: name, h: 270, m: { b: 28, l: 56 } };
-  let p = frame("load", { ...base, title: "Highest loading after any outage", y: [92, 102], ylabel: "% of rating", legend: [{ name: "before the added ratings", color: B, fill: "#fff", kind: "dot" }, { name: "final", color: A, kind: "dot" }], limits: [{ v: 100, name: "rating" }, { v: 95, name: "target", color: "#5b6672" }] }); p.limits();
+  let p = frame("load", { ...base, title: "Highest loading after any outage", y: [90, 120], ylabel: "% of rating", legend: [{ name: "before the added ratings", color: B, fill: "#fff", kind: "dot" }, { name: "final", color: A, kind: "dot" }], limits: [{ v: 100, name: "rating" }, { v: 95, name: "target", color: "#5b6672" }] }); p.limits();
   o.forEach((r, i) => [[r.before, B, "#fff", -0.1, "before"], [r.after, A, A, 0.1, "final"]].forEach(([v, c, f, dx, n]) => hover(el("circle", { cx: p.X(i + dx), cy: p.Y(v), r: 6, fill: f, stroke: c, "stroke-width": 2 }, p.svg), [r.name, `${n}: ${v.toFixed(2)} %`, `${fmt(r.cases, 0)} outages`])));
   p.view(["condition", "before (%)", "final (%)", "outages"], o.map(r => [r.name, r.before.toFixed(2), r.after.toFixed(2), fmt(r.cases, 0)]));
   p = frame("volt", { ...base, title: "Range of voltage after any outage, final design", y: [0.88, 1.12], yd: 2, ylabel: "voltage (pu)", yticks: [0.9, 0.95, 1, 1.05, 1.1], limits: [{ v: 1.1, name: "1.10 pu limit" }, { v: 0.9, name: "0.90 pu limit", below: true }] }); p.limits();

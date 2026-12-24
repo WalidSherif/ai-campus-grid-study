@@ -179,7 +179,7 @@ def security():
     put("ExLowEvening", one(x, tag="F", block=EVE).lowest_reference, 3)
     i = csv("validate/summary_idle_units_off.csv"); i = i[(i.tag == "F") & (i.iteration == 0)]
     put("IdleHigh", int(one(i, block=HIGH).n1_project)); put("IdleLight", int(one(i, block=LIGHT).n1_project)); put("IdleFail", int((i.status != "pass").sum())); put("IdlePeak", int(one(i, block=PEAK).n1_project)); put("IdleEve", int(one(i, block=EVE).n1_project))
-    put("IdleNewUnsolved", int(i.n1_unresolved_project.sum()))
+    put("IdleNewUnsolved", WORDS[int(i.n1_unresolved_project.sum())])
     c, d, k = csv("voltage_support/corrected.csv"), csv("voltage_support/outages.csv"), js("voltage_support/capital.json")
     c2, d2, k2 = csv("peak_support/corrected.csv"), csv("peak_support/outages.csv"), js("peak_support/capital.json")
     cols = ["block", "case", "starts", "reserve_mw", "n0", "n1", "unsolved", "status"]; c = pd.concat([c2[cols], c[cols]]); d = pd.concat([d2, d])
@@ -402,6 +402,9 @@ def campus():
     ok = h[h.totals == "pass"]
     if len(ok) != 1 or (h.status == "pass").any(): raise ValueError("the harmonic verdicts changed: rewrite the section")
     ok = ok.iloc[0]; put("HarmTDD", ok.tdd_hv_pct, 2); put("HarmOrders", str(ok.orders_over).replace(" ", ", ")); put("HarmWorst", ok.worst_order); put("HarmWorstPct", ok.worst_order_pct, 2); put("HarmWorstLimit", ok.worst_order_limit, 2); put("HarmRes", h[h.option.str.contains("plain")].resonance_h.iloc[0], 1); put("IscIl", h.isc_over_il.iloc[0], 0)
+    from ..campus_design.campus import order_limit
+    full = h.isc_over_il.iloc[0] * csv("siting/candidates_load.csv").fault_mva.iloc[0] / (0.7 * csv("siting/candidates_load.csv").fault_mva_n1.iloc[0]); put("HarmRatioFull", full, 0); put("HarmLimitFull", order_limit(int(ok.worst_order), full), 2)
+    if ok.worst_order_pct <= order_limit(int(ok.worst_order), full): raise ValueError("the worst order passes with the full fault level: rewrite the text")
     af = lambda b, w: a[(a.fault == "maximum") & (a.bus == b) & a.clearing.str.contains(w)].iloc[0]
     put("ArcSlow", af("480 V switchboard", "short-time").e_cal, 1); put("ArcFast", af("480 V switchboard", "relay").e_cal, 1); put("ArcMV", af("13.8 kV block bus", "main 51").e_cal, 1); put("ArcMVfast", af("13.8 kV block bus", "relay").e_cal, 1)
     s2, m2, u2 = (q[(q.topology == "2N") & (q.event == e)] for e in ("single failure", "failure during maintenance", "single failure during utility loss"))

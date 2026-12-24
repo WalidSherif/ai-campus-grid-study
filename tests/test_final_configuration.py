@@ -62,6 +62,20 @@ def test_final_grid_passes_every_outage_with_margin():
     assert first.groupby("case").n1.sum().to_dict() == {"reference": 16, "F": 26} and first.n1_loading_pct.max() > 110  # the case before the rating margin is kept
 
 
+def test_the_other_blocks_pass_every_outage_with_the_equipment_of_the_design():
+    d, near = csv("integrated/other_blocks.csv"), csv("integrated/other_blocks_near_limit.csv")
+    assert len(d) == 40 and set(d.block) | {5, 6, 17, 20} == set(range(24)) and (d.outages == 3206).all()
+    assert (d.n0 == 0).all() and (d.n1 == 0).all() and (d.unsolved == 0).all() and d.n1_loading_pct.max() <= integrated.MARGIN
+    assert (d.vmin >= 0.95).all() and (d.vmax <= 1.05 + 1e-6).all() and (d.n1_vmin >= 0.90 - 1e-6).all() and (d.n1_vmax <= 1.10 + 1e-6).all()
+    # the loading before the uprates of these blocks is kept, and it was above the target
+    u = csv("integrated/margin_uprates.csv")
+    assert set(u.found) == {integrated.DESIGN, "other blocks"} and not u.branch.duplicated().any()
+    assert integrated.MARGIN < d.loading_before_added_uprates_pct.max() <= 100
+    # the violations before an existing bank switches are kept, and each of them needed a bank
+    first = near[near.violations_before_switching > 0]
+    assert len(first) == d.outages_beyond_limits_before.sum() > 0 and first.banks_mvar.notna().all()
+
+
 def test_commercial_programs_received_the_final_ratings():
     u = csv("integrated/margin_uprates.csv").set_index("branch").revised_mva
     for h in ("peak", "evening", "highre", "light"):

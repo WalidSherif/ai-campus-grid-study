@@ -111,7 +111,7 @@ def tiles(m):
     return [
         ["Lowest frequency after a plant loss", m["RvLowProject"], "Hz", f"first design {m['NewNadir']} Hz", "limit 59.3 Hz", True],
         ["Highest voltage after the severe fault", m["SfPeakMax"], "pu", "first design had no solution", "limit 1.20 pu", True],
-        ["Highest loading after an outage", m["InLoadMax"], "%", "first design 99.994 %", "target 95 %", True],
+        ["Highest loading after an outage", m["InAllLoad"], "%", "all 24 blocks. First design 99.994 %", "target 95 %", float(m["InAllLoad"]) <= 95],
         ["Lowest damping, with stabilizers", m["InDamp"], "%", f"first design {m['NewDamp']} %", "screen 5 %", True],
         ["Standby cases that lose load", "0", f"of {int(m['RedCases']) + int(m['ExtraAll'])}", f"first design {m['SbPairs']}", "limit 0", True],
         ["Frequency after a fault at the campus", m["SfCampusEnd"], "Hz", "not tested before", "limit 60.02 Hz", float(m["SfCampusEnd"]) <= 60.02],

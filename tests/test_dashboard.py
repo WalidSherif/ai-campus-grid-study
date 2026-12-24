@@ -47,3 +47,15 @@ def test_tiles_and_test_table_follow_the_results(data):
     tile = next(t for t in data["tiles"] if t[0] == "Frequency after a fault at the campus")
     assert tile[5] is bool(abs(end - 60) <= 0.02)
     assert [t[0] for t in data["tiles"] if t[5] is False] == [] and [t[3] for t in data["tests"]].count("Missed") == 0
+
+
+def test_every_value_lies_inside_the_axis_of_its_chart(data):
+    """The loading chart once ended at 102 % while two values of the first screen were 110 and 116 %."""
+    text = PAGE.read_text(encoding="utf-8")
+    axis = lambda title: [float(x) for x in re.search(re.escape(f'title: "{title}"') + r".*?y: \[([^\]]+)\]", text).group(1).split(",")]
+    lo, hi = axis("Highest loading after any outage")
+    assert all(lo < r[k] < hi for r in data["outages"] for k in ("before", "after"))
+    lo, hi = axis("Range of voltage after any outage, final design")
+    assert all(lo < r["low"] and r["high"] < hi for r in data["outages"])
+    lo, hi = axis("Largest frequency movement on the grid")
+    assert all(lo <= y <= hi for s in data["swings"].values() for k in ("none", "pss") for y in s[k])
