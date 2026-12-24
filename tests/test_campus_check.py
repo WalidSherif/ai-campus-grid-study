@@ -14,9 +14,13 @@ def test_radial_solution_repeats_the_archived_intact_state():
     saved = pd.read_csv(cc.OUT / "bus_python.csv").set_index("name").vm
     assert len(volts) == len(saved) == 55
     assert max(abs(volts[n] - saved[n]) for n in saved.index) < 1e-9
-    want = cr.expected_reduced()  # a separate iteration over the same file
-    assert total.real == pytest.approx(want["p"], rel=1e-6)
-    assert total.imag == pytest.approx(want["q"], rel=1e-5)
+    # expected_reduced keeps the path losses of a section at 1.02 pu, while the section settles at 1.0205 pu here.
+    # That approximation is worth 0.015 Mvar. PowerFactory, which has no such step, is the strict reference.
+    want = cr.expected_reduced()
+    assert total.real == pytest.approx(want["p"], abs=0.002)
+    assert total.imag == pytest.approx(want["q"], abs=0.02)
+    pf = pd.read_csv(cc.OUT / "states_pf.csv").iloc[0]
+    assert total.real == pytest.approx(pf.poi_mw, abs=1e-3) and total.imag == pytest.approx(pf.poi_mvar, abs=1e-3)
 
 
 def test_powerfactory_covers_every_exported_state():
