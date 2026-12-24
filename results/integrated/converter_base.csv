@@ -1,0 +1,85 @@
+run,case,quantity,as_run,converted,difference,finished
+plant_losses,"3, 7099 WADSWORTH 4",nadir_hz,59.32058242593519,59.32058934178212,6.915846924471225e-06,True
+plant_losses,"3, 7099 WADSWORTH 4",end_hz,59.66979644548624,59.66977165737725,-2.4788108994755476e-05,True
+plant_losses,"3, 7099 WADSWORTH 4",vmin,0.956874084082228,0.9568739068948808,-1.7718734712790507e-07,True
+plant_losses,"6, 4192 BROWNSVILLE 1 0",nadir_hz,59.66185539731816,59.64300621686184,-0.018849180456321335,True
+plant_losses,"6, 4192 BROWNSVILLE 1 0",end_hz,59.7914980935244,59.80622029185588,0.014722198331476477,True
+plant_losses,"6, 4192 BROWNSVILLE 1 0",vmin,0.8906837460582948,0.8965127304028662,0.005828984344571353,True
+events,"system peak, fault at campus POI",f_nadir,59.9263717943356,59.93020541040388,0.003833616068277479,True
+events,"system peak, fault at campus POI",f_end,60.00988745517356,60.00982036761639,-6.708755716999804e-05,True
+events,"system peak, fault at campus POI",v_swing_last_5s,5.913301004667471e-05,5.7814741162731664e-05,-1.318268883943048e-06,True
+events,"system peak, fault at renewable POI",f_nadir,59.995440485499465,60.00000000000002,0.004559514500556361,True
+events,"system peak, fault at renewable POI",f_end,60.00027685411741,60.009321743163056,0.009044889045647153,True
+events,"system peak, fault at renewable POI",v_swing_last_5s,1.8836993955773096e-06,4.796899120407261e-05,4.60852918084953e-05,True
+events,"system peak, campus load rejection",f_nadir,60.00000000000002,60.00000000000002,0.0,True
+events,"system peak, campus load rejection",f_end,60.02532377224925,60.02532377224928,2.842170943040401e-14,True
+events,"system peak, campus load rejection",v_swing_last_5s,0.0002435155600031,0.0002435155600004,-2.6999886701406517e-15,True
+events,"high renewables, low load, fault at campus POI",f_nadir,59.92119542923588,59.92532043724386,0.0041250080079819895,True
+events,"high renewables, low load, fault at campus POI",f_end,60.01763947022629,60.01720282266478,-0.00043664756151429174,True
+events,"high renewables, low load, fault at campus POI",v_swing_last_5s,4.7064713128430746e-05,4.287076596531936e-05,-4.193947163111389e-06,True
+events,"high renewables, low load, fault at renewable POI",f_nadir,59.993872377868165,59.99999999999998,0.006127622131813837,False
+events,"high renewables, low load, fault at renewable POI",f_end,60.00220389987692,60.02262395605084,0.020420056173925616,False
+events,"high renewables, low load, fault at renewable POI",v_swing_last_5s,3.938234281575248e-05,0.0066410773786553,0.006601695035839548,False
+events,"high renewables, low load, campus load rejection",f_nadir,59.99999999999998,59.99999999999998,0.0,True
+events,"high renewables, low load, campus load rejection",f_end,60.04297249540336,60.04297249540336,0.0,True
+events,"high renewables, low load, campus load rejection",v_swing_last_5s,0.0005628394018311,0.0005628394018373,6.200010123358357e-15,True
+ride_through,"system peak, stays connected, 0.0",f_peak,60.06563517498861,60.06365955677436,-0.0019756182142458556,True
+ride_through,"system peak, stays connected, 0.0",f_min,59.95307084156481,59.955225283526026,0.0021544419612169463,True
+ride_through,"system peak, stays connected, 0.0",f_end,60.01006450775309,60.009980205069056,-8.430268403714081e-05,True
+ride_through,"system peak, stays connected, 0.0",v_grid_peak,1.0609090736912583,1.060421451888936,-0.0004876218023222023,True
+ride_through,"system peak, stays connected, 0.0",v_campus_end,0.9913821763612638,0.9914610365855164,7.88602242526304e-05,True
+ride_through,"system peak, stays connected, 0.0",v_swing_last_5s,4.090661148470343e-05,3.624198282781155e-05,-4.664628656891885e-06,True
+ride_through,"system peak, returns, 300.0",f_peak,60.08875895498068,60.08656954497289,-0.002189410007794379,True
+ride_through,"system peak, returns, 300.0",f_min,59.93810242519625,59.94036787508821,0.0022654498919578714,True
+ride_through,"system peak, returns, 300.0",f_end,60.01025808181389,60.010177068702426,-8.101311146191392e-05,True
+ride_through,"system peak, returns, 300.0",v_grid_peak,1.0648964202686229,1.0641561784752058,-0.0007402417934170291,True
+ride_through,"system peak, returns, 300.0",v_campus_end,0.9913357711473452,0.991414575469667,7.880432232187928e-05,True
+ride_through,"system peak, returns, 300.0",v_swing_last_5s,2.515631141386532e-05,2.039390227481785e-05,-4.76240913904747e-06,True
+ride_through,"system peak, leaves, 300.0",f_peak,60.0919616330207,60.08980498967353,-0.0021566433471704727,True
+ride_through,"system peak, leaves, 300.0",f_min,59.95831802959821,59.96051838221862,0.0022003526204130708,True
+ride_through,"system peak, leaves, 300.0",f_end,60.03604045495558,60.03591910594204,-0.00012134901353988425,True
+ride_through,"system peak, leaves, 300.0",v_grid_peak,1.064929426716421,1.0641845114897617,-0.0007449152266594261,True
+ride_through,"system peak, leaves, 300.0",v_campus_end,0.993289142692202,0.9933915245494712,0.0001023818572691848,True
+ride_through,"system peak, leaves, 300.0",v_swing_last_5s,0.0003482284214038,0.0003426601993419,-5.568222061900021e-06,True
+ride_through,"system peak, leaves, 1552.4",f_peak,60.15601969282283,60.15427796823433,-0.0017417245884985277,True
+ride_through,"system peak, leaves, 1552.4",f_min,60.00000000000002,60.00000000000002,0.0,True
+ride_through,"system peak, leaves, 1552.4",f_end,60.13431588575551,60.13424467232817,-7.121342733995562e-05,True
+ride_through,"system peak, leaves, 1552.4",v_grid_peak,1.0722379189519262,1.0708734332545549,-0.0013644856973713537,True
+ride_through,"system peak, leaves, 1552.4",v_campus_end,0.9980659753233088,0.9981454983104884,7.952298717961437e-05,True
+ride_through,"system peak, leaves, 1552.4",v_swing_last_5s,0.0015524383063392,0.0015430357070659,-9.402599273299972e-06,True
+ride_through,"system peak, counts dips, 300.0",f_peak,60.11370607409668,60.110625714508544,-0.0030803595881394585,True
+ride_through,"system peak, counts dips, 300.0",f_min,59.93610128801546,59.93878817749631,0.0026868894808558252,True
+ride_through,"system peak, counts dips, 300.0",f_end,60.03050298719315,60.03039191794175,-0.00011106925140325075,True
+ride_through,"system peak, counts dips, 300.0",v_grid_peak,1.0467585655716822,1.0466962944539906,-6.227111769163685e-05,True
+ride_through,"system peak, counts dips, 300.0",v_campus_end,0.9936819002956228,0.9937950879445326,0.00011318764890988486,True
+ride_through,"system peak, counts dips, 300.0",v_swing_last_5s,0.0026513215267196,0.0023777528435352,-0.0002735686831844002,True
+ride_through,"high renewables, low load, stays connected, 0.0",f_peak,60.13339360569999,60.12957379453824,-0.0038198111617546715,True
+ride_through,"high renewables, low load, stays connected, 0.0",f_min,59.94953118857219,59.95214000278934,0.0026088142171545314,True
+ride_through,"high renewables, low load, stays connected, 0.0",f_end,60.01698699138347,60.01655379003528,-0.00043320134818713996,True
+ride_through,"high renewables, low load, stays connected, 0.0",v_grid_peak,1.0751706378655308,1.0727587729322834,-0.0024118649332474096,True
+ride_through,"high renewables, low load, stays connected, 0.0",v_campus_end,0.9863600537848676,0.9865159828108242,0.00015592902595662483,True
+ride_through,"high renewables, low load, stays connected, 0.0",v_swing_last_5s,3.91521578509968e-05,3.3187006283852405e-05,-5.965151567144396e-06,True
+ride_through,"high renewables, low load, returns, 300.0",f_peak,60.171989574067055,60.16783464223702,-0.004154931830036901,True
+ride_through,"high renewables, low load, returns, 300.0",f_min,59.93303814928716,59.93590707208581,0.002868922798654694,True
+ride_through,"high renewables, low load, returns, 300.0",f_end,60.0179919003698,60.01756600632698,-0.00042589404282011856,True
+ride_through,"high renewables, low load, returns, 300.0",v_grid_peak,1.0813327402350148,1.0778543008253971,-0.003478439409617673,True
+ride_through,"high renewables, low load, returns, 300.0",v_campus_end,0.9862206331486694,0.9863758976043938,0.00015526445572444647,True
+ride_through,"high renewables, low load, returns, 300.0",v_swing_last_5s,1.5144769342945176e-05,1.872180945750035e-05,3.5770401145551728e-06,True
+ride_through,"high renewables, low load, leaves, 300.0",f_peak,60.17402833795549,60.16983294259864,-0.004195395356852316,True
+ride_through,"high renewables, low load, leaves, 300.0",f_min,59.96112744201224,59.96387185118646,0.0027444091742196974,True
+ride_through,"high renewables, low load, leaves, 300.0",f_end,60.06167067222327,60.06112866290356,-0.0005420093197088249,True
+ride_through,"high renewables, low load, leaves, 300.0",v_grid_peak,1.081482492095614,1.0779857684711516,-0.0034967236244625166,True
+ride_through,"high renewables, low load, leaves, 300.0",v_campus_end,0.9878553483462522,0.9880523806958704,0.00019703234961820915,True
+ride_through,"high renewables, low load, leaves, 300.0",v_swing_last_5s,0.0006054355903662,0.0005954174698673,-1.0018120498900013e-05,True
+ride_through,"high renewables, low load, leaves, 1557.8",f_peak,60.3093127347773,60.30507801687722,-0.004234717900082785,True
+ride_through,"high renewables, low load, leaves, 1557.8",f_min,59.99999999999998,59.99999999999998,0.0,True
+ride_through,"high renewables, low load, leaves, 1557.8",f_end,60.238406552304895,60.23790025917111,-0.00050629313378181,True
+ride_through,"high renewables, low load, leaves, 1557.8",v_grid_peak,1.0976699259644167,1.0934662262978505,-0.004203699666566196,True
+ride_through,"high renewables, low load, leaves, 1557.8",v_campus_end,0.9947698784869052,0.9949917554315724,0.00022187694466713204,True
+ride_through,"high renewables, low load, leaves, 1557.8",v_swing_last_5s,0.002880594118481,0.0028633210511888,-1.7273067292199965e-05,True
+ride_through,"high renewables, low load, counts dips, 300.0",f_peak,60.20933803020445,60.20394616906949,-0.005391861134960152,True
+ride_through,"high renewables, low load, counts dips, 300.0",f_min,59.93731781905477,59.93880282140418,0.0014850023494119569,True
+ride_through,"high renewables, low load, counts dips, 300.0",f_end,60.052072721575634,60.051446342359306,-0.0006263792163281323,True
+ride_through,"high renewables, low load, counts dips, 300.0",v_grid_peak,1.057743021517038,1.057348641221959,-0.00039438029507898875,True
+ride_through,"high renewables, low load, counts dips, 300.0",v_campus_end,0.988723562061415,0.9889381515782432,0.00021458951682817862,True
+ride_through,"high renewables, low load, counts dips, 300.0",v_swing_last_5s,0.0025806563158162,0.0025135100935211,-6.71462222951e-05,True

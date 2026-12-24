@@ -46,6 +46,7 @@ STAGES = [
     ("other_blocks", "gridstudy.steady_state.other_blocks", "outages in the 20 other blocks, with further uprates and bank switching"),
     ("integrated_final", "gridstudy.steady_state.integrated final", "AC outage screen at the four main points with all measures together"),
     ("integrated_dynamics", "gridstudy.stability.integrated_dynamics", "damping, load swings, faults and trips with all measures together"),
+    ("converter_base", "gridstudy.stability.converter_base", "the same dynamic runs with every converter setting on the base of its own plant"),
     ("integrated_fault", "gridstudy.stability.integrated_fault", "severe fault on the final configuration and choice of the converter setting"),
     ("fault_plant", "gridstudy.crosscheck.fault_plant prepare", "severe-fault plant case for PSCAD and MATLAB"),
     ("final_check", "gridstudy.crosscheck.final_check export", "PowerFactory and PSS/E exchange files of the final configuration"),

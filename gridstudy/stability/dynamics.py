@@ -113,9 +113,13 @@ def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(),
     return ss, info
 
 
+MACHINE_BASE = False  # ANDES 2.0.0 leaves the five settings below on 100 MVA. True converts them to the rating of the plant
+
+
 def _ibr(ss, g, bus, sn, tag, vref):
-    ss.add("REGCA1", dict(idx=f"R{tag}", bus=bus, gen=g, Sn=sn, Tg=0.02, Rrpwr=10.0, Brkpt=0.9, Zerox=0.4, Lvplsw=1.0, Lvpl1=1.22, Volim=1.2, Lvpnt1=0.8, Lvpnt0=0.4, Iolim=-1.3, Tfltr=0.02, Khv=0.7, Iqrmax=99, Iqrmin=-99, Accel=0.7))
-    ss.add("REECB1", dict(idx=f"E{tag}", reg=f"R{tag}", PFFLAG=0, VFLAG=1, QFLAG=0, PQFLAG=0, Vdip=0.85, Vup=1.15, Vref0=vref, Trv=0.02, dbd1=-0.02, dbd2=0.02, Kqv=2.0, Iqh1=1.05, Iql1=-1.05, Tp=0.05, QMax=0.6, QMin=-0.6, VMAX=1.15, VMIN=0.85,
+    k = sn / 100 if MACHINE_BASE else 1.0
+    ss.add("REGCA1", dict(idx=f"R{tag}", bus=bus, gen=g, Sn=sn, Tg=0.02, Rrpwr=10.0 * k, Brkpt=0.9, Zerox=0.4, Lvplsw=1.0, Lvpl1=1.22 * k, Volim=1.2, Lvpnt1=0.8, Lvpnt0=0.4, Iolim=-1.3, Tfltr=0.02, Khv=0.7 * k, Iqrmax=99, Iqrmin=-99, Accel=0.7))
+    ss.add("REECB1", dict(idx=f"E{tag}", reg=f"R{tag}", PFFLAG=0, VFLAG=1, QFLAG=0, PQFLAG=0, Vdip=0.85, Vup=1.15, Vref0=vref, Trv=0.02, dbd1=-0.02, dbd2=0.02, Kqv=2.0 * k, Iqh1=1.05 * k, Iql1=-1.05 * k, Tp=0.05, QMax=0.6, QMin=-0.6, VMAX=1.15, VMIN=0.85,
                           Kqp=0.0, Kqi=0.0, Kvp=0.0, Kvi=0.0, Tiq=0.02, dPmax=1.0, dPmin=-1.0, PMAX=1.0, PMIN=-1.0, Imax=1.3, Tpord=0.05))
 
 

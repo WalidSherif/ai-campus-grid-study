@@ -1,13 +1,13 @@
 block,project,measure,event,detail,finished,t_end,f_nadir,t_nadir,f_end,v_swing_last_5s,seconds
-system peak,False,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.92941333379048,3.0801833333333257,60.00778831203449,3.324347004673989e-05,76
-system peak,False,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.996145002486806,1.833745236277484,60.00039010752238,5.56560460207578e-06,55
-system peak,True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.93518941789201,3.047683333333326,60.00801037498349,5.692006552981965e-05,75
-system peak,True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.99556865307124,1.836482422395831,60.00026739328392,2.078528310356376e-06,51
-system peak,True,final,campus load rejection,300 MW lost,True,20.0,59.99999999999998,0.0,60.02513822004176,0.0002455358637334,60
-system peak,True,final,renewable plant trip,all renewable output lost,True,120.0,59.919265448261896,120.0,59.919265448261896,1.0514365635927447e-05,913
-"high renewables, low load",False,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.86392299303346,3.133501979166659,60.02019156067912,1.0706267873805686e-05,75
-"high renewables, low load",False,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.99158643362143,2.921793855067303,60.00036161010552,6.239611898273267e-06,53
-"high renewables, low load",True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.89043794173987,3.051874895833326,60.02074682162161,1.778833070165131e-05,73
-"high renewables, low load",True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.9914872811876,2.8393279960514306,60.00132273641275,1.938443592175432e-05,52
-"high renewables, low load",True,final,campus load rejection,300 MW lost,True,20.0,60.0,0.0,60.04369904555286,0.0004412315524133,55
-"high renewables, low load",True,final,renewable plant trip,all renewable output lost,True,120.0,59.871915250788355,76.11676666667331,59.87201540559366,3.389150045052247e-07,1175
+system peak,False,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.924962044931895,3.095977083333326,60.00883533957514,3.640553644157496e-05,144
+system peak,False,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.99586471505755,1.8346522846351947,60.000400354535984,5.491147127667517e-06,113
+system peak,True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.9263717943356,3.103893749999993,60.00988745517356,5.913301004667471e-05,150
+system peak,True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.995440485499465,1.8429919898802023,60.00027685411741,1.8836993955773096e-06,100
+system peak,True,final,campus load rejection,300 MW lost,True,20.0,60.00000000000002,0.0,60.02532377224925,0.0002435155600031,114
+system peak,True,final,renewable plant trip,all renewable output lost,True,179.98343333333398,59.912123470073325,179.98343333333398,59.912123470073325,2.7828665678519826e-06,533
+"high renewables, low load",False,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.91036587280213,2.904190384609368,60.01949470994744,2.862300678563301e-05,129
+"high renewables, low load",False,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.99569638139331,2.830767053706228,60.0011306297821,3.875326522795319e-06,77
+"high renewables, low load",True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.92119542923588,2.8197915624999936,60.01763947022629,4.7064713128430746e-05,107
+"high renewables, low load",True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,59.993872377868165,2.649603269119974,60.00220389987692,3.938234281575248e-05,82
+"high renewables, low load",True,final,campus load rejection,300 MW lost,True,20.0,59.99999999999998,0.0,60.04297249540336,0.0005628394018311,93
+"high renewables, low load",True,final,renewable plant trip,all renewable output lost,True,179.98343333333398,59.864875837803226,179.98343333333398,59.864875837803226,4.163253608524542e-08,457

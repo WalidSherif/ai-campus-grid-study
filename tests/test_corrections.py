@@ -235,3 +235,95 @@ def test_opened_banks_close_again_when_the_voltage_falls_below_the_normal_range(
     for case, flow in ((c, f), (d, g)):
         v = flow.vm[case.bus[:, BKV] > 60]
         assert flow.converged and 0.95 <= v.min() and v.max() <= 1.05 + 1e-6
+
+
+def test_an_existing_bank_switches_when_an_outage_leaves_a_voltage_limit():
+    """The bank positions were chosen for four operating points. In another block an outage can need a bank in another position."""
+    from gridstudy.core.grid import BS
+    from gridstudy.planning.stage_optimize import planner
+    from gridstudy.steady_state import integrated, other_blocks
+
+    p = planner()
+    c, f, _ = integrated.case(p, 0, "reference")
+    full = np.maximum(np.r_[p.c.bus[:, BS], np.zeros(len(c.bus) - len(p.c.bus))], c.bus[:, BS])
+    for k, low in ((3187, True), (493, False)):  # Teague to Streetman ends at 0.87 pu, Rio Grande City to Edinburg at 1.12 pu
+        e = dict(zip(other_blocks.COLS, other_blocks.evaluate(c, f, k, full), strict=True))
+        steps = {int(b): x for b, x in json.loads(e["banks_mvar"]).items()}
+        assert e["violations_before_switching"] > 0 and (e["first_vmin"] < 0.90 if low else e["first_vmax"] > 1.10)
+        assert e["violations"] == [] and e["min_voltage"] >= 0.90 and e["max_voltage"] <= 1.10
+        assert steps and all((x > 0) == low and 0 <= c.bus[b, BS] + x <= full[b] + 0.01 for b, x in steps.items())
+    assert dict(zip(other_blocks.COLS, other_blocks.evaluate(c, f, 0, full)))["banks_mvar"] == ""  # an outage without a violation moves nothing
+
+
+def test_a_rating_step_changes_the_loading_and_not_the_flow():
+    """The other blocks repeat only the outages whose highest loading or current was on an uprated branch."""
+    from gridstudy.core.grid import BS, RATEA
+    from gridstudy.planning.stage_optimize import planner
+    from gridstudy.steady_state import integrated, other_blocks
+
+    p = planner()
+    c, f, _ = integrated.case(p, 9, "reference", margin=integrated.DESIGN)
+    full = np.maximum(np.r_[p.c.bus[:, BS], np.zeros(len(c.bus) - len(p.c.bus))], c.bus[:, BS])
+    a = dict(zip(other_blocks.COLS, other_blocks.evaluate(c, f, 636, full)))  # Gregory to Taft
+    hot = json.loads(a["above_margin"])
+    assert a["max_loading_pct"] > 99 and str(a["loading_branch"]) in hot
+    m = integrated.margin_ratings()
+    c.branch[m.index, RATEA] = m
+    b = dict(zip(other_blocks.COLS, other_blocks.evaluate(c, f, 636, full)))
+    assert b["above_margin"] == "" and b["max_loading_pct"] <= integrated.MARGIN
+    assert (a["min_voltage"], a["max_voltage"]) == pytest.approx((b["min_voltage"], b["max_voltage"]), abs=1e-9)
+
+
+def test_the_calculated_effect_of_a_bank_matches_a_small_step_of_the_power_flow():
+    """The bank that switches is chosen by its calculated effect on the worst bus, so this effect has to be right."""
+    from gridstudy.core.acpf import solve
+    from gridstudy.core.grid import BKV, QD
+    from gridstudy.core.security import outage_flow
+    from gridstudy.planning.stage_optimize import planner
+    from gridstudy.steady_state import integrated, other_blocks
+
+    c, f, _ = integrated.case(planner(), 4, "reference")
+    g, r, _ = outage_flow(c, f.V, 134, f.limits, main_island=True)  # Savoy to Bells, where the nearest banks are not enough
+    worst = int(np.where(g.bus[:, BKV] > 60, r.vm, 9.0).argmin())
+    gain = other_blocks.effect(g, r, worst)
+    for b in np.argsort(-gain)[:3]:
+        d = g.copy()
+        d.bus[b, QD] -= 1.0
+        assert solve(d, r.V, limits=r.limits).vm[worst] - r.vm[worst] == pytest.approx(gain[b], rel=0.02)
+
+
+# ---- converter settings on the rating of the plant ---------------------------------------------------------------------
+def test_the_switch_converts_the_five_settings_that_andes_leaves_on_100_mva(monkeypatch):
+    from gridstudy.stability import dynamics as dy
+
+    class Recorder:
+        def __init__(self):
+            self.used = {}
+
+        def add(self, model, param_dict=None, **k):
+            self.used[model] = {**(param_dict or {}), **k}
+            return "x"
+
+    def settings(on):
+        monkeypatch.setattr(dy, "MACHINE_BASE", on)
+        rec = Recorder()
+        dy._ibr(rec, "g", 1, 880.0, "T", 1.0)
+        return {k: v for m in rec.used.values() for k, v in m.items()}
+
+    raw, converted = settings(False), settings(True)
+    changed = {k for k in raw if isinstance(raw[k], float) and raw[k] != converted[k]}
+    assert changed == {"Kqv", "Iqh1", "Iql1", "Rrpwr", "Lvpl1", "Khv"}
+    assert all(converted[k] == pytest.approx(8.8 * raw[k]) for k in changed)
+    audit = csv("fault_study/base_audit.csv")
+    left = set(audit[(~audit.converted) & audit.model.isin(["REECB1", "REGCA1"])].parameter)
+    assert left <= changed
+
+
+def test_the_critical_runs_keep_the_limits_with_the_converted_settings():
+    t = csv("integrated/converter_base.csv")
+    done = t[t.finished]
+    assert (done[done.quantity == "nadir_hz"].converted > 59.3).all() and (done[done.quantity == "v_grid_peak"].converted <= 1.10).all()
+    lowest = csv("reserve_check/trips.csv").query("case == 'Plan F'").sort_values("nadir_hz").lost.iloc[0]
+    assert t.case.str.contains(lowest, regex=False).any()  # the loss with the lowest frequency is among the repeated runs
+    stopped = t[~t.finished].case.unique()
+    assert len(stopped) == 1 and "fault at renewable POI" in stopped[0]  # the severe fault, which the generic model cannot solve
