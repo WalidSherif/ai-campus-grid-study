@@ -13,7 +13,7 @@ from .grid import RESULTS, ROOT
 DOC = ROOT / "docs" / "report"
 FIG = DOC / "figures"
 INK, MUTED, GRID = "#1f2933", "#5b6673", "#e3e7ec"
-C1, C2, C3, C4, BAD = "#2f6db5", "#d07a1f", "#3a9a6b", "#8a5cc2", "#c0392b"
+C1, C2, C3, C4, BAD, PALE = "#2f6db5", "#d07a1f", "#1f2933", "#8a5cc2", "#c0392b", "#9aa5b1"
 W = 6.3                                             # text width of the report, inches
 plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral"], "mathtext.fontset": "stix", "font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
                      "legend.fontsize": 8.5, "legend.frameon": False, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "text.color": INK, "xtick.color": INK, "ytick.color": INK, "axes.linewidth": .7,
@@ -63,7 +63,7 @@ def siting():
 
 def joint():
     d = rd("siting/joint_region.csv"); fig, a = plt.subplots(figsize=(4.6, 2.7), layout="constrained"); ok = d[d.secure]; no = d[~d.secure]
-    a.scatter(ok.load_mw, ok.re_mw, s=28, color=C3, label="passes screen"); a.scatter(no.load_mw, no.re_mw, s=30, color=BAD, marker="x", label="N-1 overload")
+    a.scatter(ok.load_mw, ok.re_mw, s=28, color=C1, label="passes screen"); a.scatter(no.load_mw, no.re_mw, s=30, color=BAD, marker="x", label="N-1 overload")
     a.scatter([PROJECT["load_mw"]], [PROJECT["pv_mw"] + PROJECT["wind_mw"]], s=110, facecolor="none", edgecolor=INK, lw=1.4, label="project size")
     a.set_xticks(sorted(d.load_mw.unique()))
     a.set_yticks(sorted(d.re_mw.unique()))
@@ -81,7 +81,7 @@ def campus_transfer():
     fig, (a,b) = new(1.95, 2, width_ratios=(1.15, 1))
     y = np.arange(len(d))[::-1]
     left = np.zeros(len(d))
-    for name, color in zip(["A2", "B1", "B2"], [C1, "#79519b", "#197c67"]):
+    for name, color in zip(["A2", "B1", "B2"], [C1, "#79519b", C3]):
         amounts = d[f"{name}_mw"].to_numpy()
         a.barh(y, amounts, left=left, height=.60, color=color)
         for i, x, mw in zip(y, left, amounts):
@@ -90,7 +90,7 @@ def campus_transfer():
         left += amounts
     a.set(yticks=y, yticklabels=labels, xlim=(0,300), xticks=[0,100,200,300],
           xlabel="Demand carried by each surviving main (MW)")
-    b.barh(y, d.main_pct, height=.60, color=[BAD, C2, "#197c67"])
+    b.barh(y, d.main_pct, height=.60, color=[BAD, C2, C1])
     for i, value in zip(y, d.main_pct):
         b.text(5, i, f"{value:.1f}%", ha="left", va="center",
                color="white", fontweight="bold")
@@ -132,7 +132,7 @@ def pv():
 def frequency():
     fig, ax = new(2.7, 2)
     for blk, a in (("system_peak", ax[0]), ("high_renewables_low_load", ax[1])):
-        for mode, lab, c, ls in (("grid_alone", "grid without project", MUTED, "-"), ("no_battery", "no battery", C2, "-"), ("GFL_battery", "GFL battery", C1, "--"), ("GFM_battery", "GFM battery", C3, "-")):
+        for mode, lab, c, ls in (("grid_alone", "grid without project", PALE, "-"), ("no_battery", "no battery", C2, "-"), ("GFL_battery", "GFL battery", C1, "--"), ("GFM_battery", "GFM battery", C3, "-")):
             f = RESULTS / "dynamics" / "waves" / f"{blk}__{mode}__largest_unit_trip.npz"; g = f.with_name(f.stem + "__60s.npz"); f = g if g.exists() else f
             if f.exists(): w = np.load(f); a.plot(w["t"], w["f"], color=c, lw=1.3, ls=ls, label=lab)
         a.set_xlabel("time (s)")
@@ -241,7 +241,7 @@ def decision_checks():
     a.set_ylabel("Paris 2 minus Abilene ($ million/yr)")
     a.grid(axis="x", visible=False)
     a.set_title("Site objective difference", fontsize=10)
-    b.axvspan(.95, 1.05, color="#e3f3e8")
+    b.axvspan(.95, 1.05, color="#ebeff3")
     for i, (name, original) in enumerate(before.iterrows()):
         for j, (sample, color) in enumerate([(original, C2), (after.loc[name], C3)]):
             y = 3 - 2*i - j*.70
@@ -317,10 +317,10 @@ def etap():
 def fixes():
     """Frequency and post-fault voltage with the reserve and stabilizer measures."""
     W_ = RESULTS / "stabilize" / "waves"; fig, ax = new(2.8, 2)
-    for m, lab, c, ls in (("as_planned", "as dispatched", MUTED, "-"), ("reserve_spread", "same reserve, spread", C2, "-"), ("reserve_spread_and_raised", "spread and raised", C1, "-"), ("reserve_raised_and_stabilizers", "raised, with stabilizers", C3, "-")):
+    for m, lab, c, ls in (("as_planned", "as dispatched", PALE, "-"), ("reserve_spread", "same reserve, spread", C2, "-"), ("reserve_spread_and_raised", "spread and raised", C1, "-"), ("reserve_raised_and_stabilizers", "raised, with stabilizers", C3, "-")):
         w = np.load(W_ / f"system_peak__project__{m}__largest_unit_trip.npz"); ax[0].plot(w["t"], w["f"], color=c, lw=1.3, ls=ls, label=lab)
     ax[0].axhline(59.3, color=BAD, lw=1, ls=(0, (6, 4))); ax[0].text(60, 59.27, "59.3 Hz reference", fontsize=8, color=BAD, ha="right", va="top"); ax[0].set_xlabel("time (s)"); ax[0].set_ylabel("grid frequency (Hz)")
-    for m, c in (("as_planned", MUTED), ("reserve_raised_and_stabilizers", C3)):
+    for m, c in (("as_planned", PALE), ("reserve_raised_and_stabilizers", C3)):
         w = np.load(W_ / f"system_peak__project__{m}__fault_at_campus_POI.npz")
         elapsed = w["t"] - 1.083  # Scheduled clearing timestamp in stage_dynamics.
         post = elapsed >= 0
@@ -347,7 +347,7 @@ def reserve_replay():
     """Plot the actual 60 s trajectories under the revised economic dispatch."""
     fig, ax = new(2.25)
     cases = [
-        ("grid__as_planned", "no project", MUTED, "--"),
+        ("grid__as_planned", "no project", PALE, "--"),
         ("project__as_planned", "as dispatched", C2, "-"),
         ("project__reserve_spread", "redistributed", C1, "-"),
         ("project__reserve_spread_and_raised", "raised and redistributed", C3, "-"),

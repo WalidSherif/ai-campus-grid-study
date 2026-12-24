@@ -1,0 +1,29 @@
+\chapter{Verification Between Programs}\label{ch:verification}
+\section{Agreement on the same data}
+Three commercial programs repeated the grid and campus calculations on the same input data. \Cref{fig:agreement} shows the largest difference in each comparison. The converter models are compared in~\cref{ch:converters}. The comparison confirms that the calculations are carried out correctly. It cannot confirm the input data, because all programs share them.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{agreement}
+\caption[Agreement between the programs]{Largest difference between each commercial program and the calculation of this study, on a logarithmic scale. Voltage and loading are in percentage points, other quantities in percent.}\label{fig:agreement}
+\end{figure}
+
+PowerFactory solved Plan F on all \num{2000} buses at four operating points. The voltages differ by at most \qty{\PfDV}{\pu}. It also repeated \PfOut{} outages, 60 at each point, and the loadings differ by at most \num{\PfLd} percentage points. For faults, the positive-sequence impedance agrees within \qty{\PfZ}{\percent}. The line-to-ground current differs by \qty{\PfSlgMed}{\percent} at the median bus and by \qty{\PfSlg}{\percent} at the worst of \num{\PfSlgN} buses. PSS/E was available in an edition limited to 50 buses, so it solved a \PsseBuses{}-bus equivalent. \PsseSolved{} of its \PsseOut{} outages converged, and the remaining one fails in Python as well. ETAP reproduced the campus load flow, the fault currents within \qty{\EtapIEC}{\percent} and the arc-flash energy within \qty{\EtapArc}{\percent}.
+
+These runs were made on the archived versions of Plan F and of the campus. Later corrections to the dispatch, the plan and the feeder arrangement were checked in Python only.
+
+\section{Generator models in the nine-bus benchmark}
+The dynamic simulation was checked on the nine-bus example supplied with PowerFactory. The first comparison did not agree. After a three-cycle fault, the largest swing of generator 2 was \ang{69.0} in PowerFactory, \ang{76.1} in PSS/E and \ang{78.9} in ANDES, and the longest fault that the system survives differed as well (\cref{tab:ninebus}).
+
+\begin{table}[htb]\centering\small
+\caption[Nine-bus benchmark]{Nine-bus benchmark. The critical fault duration lies between the last stable and the first unstable duration tested.}\label{tab:ninebus}
+\begin{tabular}{@{}lN{2.1}l@{}}\toprule
+Program and machine model & {Largest swing (degrees)} & Critical duration (ms)\\\midrule
+\tabin{ninebus}\bottomrule
+\end{tabular}\end{table}
+
+The difference comes from the machine models. The PSS/E data hold the mechanical power constant, where the first ANDES model held the torque constant. PowerFactory includes magnetic saturation and converts the winding data differently~\cite{pfsym}. With each set of assumptions copied into ANDES, both results are reproduced (\cref{fig:ninebus}). The rotor angle then stays within \qty{\NinePsseErr}{\degree} of PSS/E and within \qty{\NinePfErr}{\degree} of PowerFactory, and within \qty{\NinePfLong}{\degree} for a longer fault in PowerFactory.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{rms_crosscheck}
+\caption[Matching the nine-bus machine models]{Angle of generator 2 after a three-cycle fault, compared with (a) PSS/E and (b) PowerFactory. The matched curve lies on the curve of the vendor program.}\label{fig:ninebus}
+\end{figure}
+
+The two commercial programs still disagree with each other, because their input data describe different machines. The practical conclusion is that a critical clearing time is only as good as the machine data behind it. The values here are not suitable for setting protection.

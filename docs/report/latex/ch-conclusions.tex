@@ -1,0 +1,24 @@
+\chapter{Conclusions and Recommendations}\label{ch:conclusions}
+\section{Answers to the study questions}
+The campus should connect at Wadsworth, \qty{500}{\kilo\volt}, which can carry it several times over. If the solar and wind plants are built, they should connect at Abilene, \qty{230}{\kilo\volt}. That choice rests on the better resource there, which makes Abilene cheaper than Paris in all five weather years. It is the weaker bus, and it works only with the revised dispatch and the planned upgrades.
+
+The best plan with solar and wind contains \NUpFWord{} and no battery. The plants save \musd{\FuelSave} of fuel per year on the assumed output, and less with real weather. Neither value repays their capital cost at \usd{\PlantKW} per kilowatt, so on cost alone a campus supplied from the grid is cheaper.
+
+With \qty{\SonoraQ}{\mega\var} of reactive support at Sonora, the project adds no violation to the intact grid and no material violation after a single outage. The grid itself needs more. It lacks responsive reserve, stabilizers on the large plants, and reactive support when idle generators are shut down. Two of these findings are serious. The loss of the largest plant fails the frequency limit with or without the project, and the cheapest schedule with the project leaves even less reserve than the one without it. A load swing near \qty{\SwingHz}{\hertz} excites an oscillation that the grid already has.
+
+Grid-following control is sufficient at Abilene. Grid-forming control works on much weaker grids but may lose synchronism after a fault on a strong one, so it is not a safe default.
+
+On the campus, the crossed feeders with a coordinated transfer correct the overload of the original arrangement. Two complete supplies do not cover all combined failures. Three independent trains do, at the price of \num{12} more generators per block.
+
+\section{Recommendations}
+\begin{enumerate}
+\item Add a responsive reserve of at least the largest plant, and voltage limits, to the planning model, and repeat the outage and frequency studies with the new dispatch.
+\item Test the coordinated transfer of the campus feeders with real relay and switching times.
+\item Agree on a limit on periodic load swings with the campus operator, together with a measurement at the connection point.
+\item Study the loss of several data centers together, because the loss of \qty{\AreaMW}{\mega\watt} exceeds the voltage limit and the loss of this campus does not.
+\item Require a demonstration of recovery at an SCR of 20 or more from any supplier of grid-forming equipment.
+\item Install arc-flash relays at \qty{480}{\volt} and \qty{13.8}{\kilo\volt}, and measure the harmonic spectrum of the cooling drives before fixing the capacitor design.
+\end{enumerate}
+
+\section{Remaining uncertainty}
+The largest uncertainty lies in the data. Dynamic, zero-sequence, cost and harmonic data are typical values, and only the output of the new plant was tested against real weather. The support package, the raised reserve and the stabilizers were each shown to work, but not all together on one operating point. The largest gap in the models is the recovery of a grid-forming battery from a nearby fault, which the grid model represents without a realistic current limit. The vendor programs confirmed the original versions of the plan and of the campus, and the later corrections were checked only with the programs written for the study. A real connection would need the utility's own model, equipment data from the manufacturers, a chronological year of operating points and a review by the grid operator.

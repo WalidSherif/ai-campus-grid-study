@@ -1,7 +1,7 @@
-"""Build the report and two-page brief from LaTeX: python -m gridstudy.portfolio
+"""Build the technical report and the two-page brief from LaTeX: python -m gridstudy.portfolio
 
-docs/report/tex holds the source. This module writes the two generated parts (the EMT numbers and the requirement matrix),
-runs the LaTeX engine and copies the result to docs/report/Portfolio_Report.pdf.
+docs/report/latex holds the report: report_numbers and report_figures write its numbers, tables and figures from results/.
+docs/report/tex holds the brief, whose numbers are written here. The PDFs go to docs/report.
 The engine is Tectonic (https://tectonic-typesetting.github.io): on the PATH, or its full path in the TECTONIC variable.
 """
 import json, math, os, re, shutil, subprocess, sys
@@ -9,28 +9,7 @@ import numpy as np
 import pandas as pd
 from .grid import RESULTS, ROOT
 
-DOC = ROOT / "docs" / "report"; TEX = DOC / "tex"; PDF = DOC / "Portfolio_Report.pdf"
-ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\,\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}", "<": r"$<$", ">": r"$>$"}
-
-
-def esc(s):
-    s = "" if pd.isna(s) else str(s)
-    for x, y in ((" %", "%"), ("max dV", "largest voltage difference"), ("max dAngle", "angle"), ("cal/cm2", "cal/cm²"), ("CCT", "critical clearing time"), ("investigate dV", "investigate differences"), ("<=", "≤"), (">=", "≥")): s = s.replace(x, y)
-    s = re.sub(r"outage of \d+ POINT COMFORT 2 0 - \d+ WADSWORTH 0", "Point Comfort-Wadsworth out", s); s = re.sub(r"(?<=\d)-(?=\d)", "–", s)
-    s = "".join(ESC.get(c, c) for c in s)
-    return re.sub(r"(\d(?:\.\d+)?)e[-–]0?(\d+)", r"$\1\\times10^{-\2}$", s)
-
-
-def matrix():
-    """The US rows of traceability.csv as a table that may run over several pages."""
-    t = pd.read_csv(DOC / "traceability.csv"); u = t[t.region == "US"]; out = [
-        r"{\footnotesize\setlength{\tabcolsep}{4pt}\begin{longtable}{@{}L{25mm}L{42mm}L{60mm}L{24mm}@{}}",
-        r"\caption[Requirements, results and status]{Requirements, measured results and status.}\label{tab:trace}\\\toprule\textbf{Case} & \textbf{Requirement} & \textbf{Result} & \textbf{Status}\\\midrule\endfirsthead",
-        r"\multicolumn{4}{@{}l}{\textit{Table \thetable, continued}}\\\toprule\textbf{Case} & \textbf{Requirement} & \textbf{Result} & \textbf{Status}\\\midrule\endhead\bottomrule\endfoot"]
-    for _, r in u.iterrows(): out.append(" & ".join((esc(r.case_id), esc(r.requirement), esc(r.result), esc(r.status))) + r"\\")
-    n = int((t.region == "UAE").sum())
-    out += [r"\end{longtable}}", rf"The matrix also lists {n} requirement areas of the Abu Dhabi codes. All are marked ``not assessed'', because the benchmark is a 60 Hz grid."]
-    (TEX / "traceability.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
+DOC = ROOT / "docs" / "report"; TEX = DOC / "tex"; LATEX = DOC / "latex"; PDF = DOC / "Portfolio_Report.pdf"
 
 
 def matched_swings(study="ai_load"):
@@ -315,21 +294,23 @@ def engine():
     return e
 
 
-def compile_pdf(source, destination):
-    r = subprocess.run([engine(), "-X", "compile", source], cwd=TEX, capture_output=True, text=True, encoding="utf-8", errors="replace"); log = r.stdout + r.stderr
+def compile_pdf(source, destination, folder=None):
+    folder = folder or TEX
+    r = subprocess.run([engine(), "-X", "compile", source], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace"); log = r.stdout + r.stderr
     if r.returncode:
         sys.exit(f"Tectonic could not build {source} (exit {r.returncode})\n{log[-4000:].strip()}")
     for line in log.splitlines():
         if line.startswith("warning") and "accessing absolute path" not in line:
             print(line)
-    (TEX / source).with_suffix(".pdf").replace(destination)
+    (folder / source).with_suffix(".pdf").replace(destination)
     print("wrote", destination, destination.stat().st_size, "bytes")
 
 
 def main():
+    from . import report_figures, report_numbers
+    if report_numbers.main() or report_figures.main(): sys.exit("The report was not rebuilt: a number or figure is missing")
     numbers()
-    matrix()
-    compile_pdf("report.tex", PDF)
+    compile_pdf("report.tex", PDF, LATEX)
     compile_pdf("brief.tex", DOC / "Executive_Brief.pdf")
 
 

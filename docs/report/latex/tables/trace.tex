@@ -1,0 +1,92 @@
+\texttt{BASE-0} & Base case matches published solution; investigate differences $>$ 0.005 pu & largest voltage difference $6.6\times10^{-5}$ pu vs MATPOWER; pandapower $1.3\times10^{-6}$ pu & Pass \\
+\texttt{PF-LF-1} & Commercial-tool load flow agrees with project engine & PowerFactory 15.1, 2000 buses: largest voltage difference $2.2\times10^{-5}$ pu, angle $1.7\times10^{-4}$ deg & Pass \\
+\texttt{PF-RMS-1} & Nine-bus RMS traces meet comparison tolerances & Fault duration at the stability limit. PowerFactory 83.3–103.3 ms, ANDES 53.3–63.3 ms. 14/14 trace checks failed & Fail \\
+\texttt{PSSE-RMS-1} & Third tool on the same benchmark & PSS/E fault duration at the stability limit 63.3–73.3 ms & Reported \\
+\texttt{PF-PLANF} & Sampled outages solve in both programs & PowerFactory, 4 snapshots. Largest voltage difference $2.2\times10^{-5}$ pu. 240/240 solve in PowerFactory. Max loading difference 0.00061 points & Pass \\
+\texttt{PF-SC-2000} & Compare fault impedance and ground current & PowerFactory Z1 at 2,000 buses, max 0.002\,\%. Ground current at 1,551 buses, 0.16\,\% median, 5.2\,\% worst & Reported \\
+\texttt{PSSE-GRID} & Independent load flow and N-1 in PSS/E & 28-bus equivalent: largest voltage difference $1.3\times10^{-7}$ pu; 29/30 sampled outages solve & Reported \\
+\texttt{PSSE-SC} & Campus faults in a third tool & $-$2.4 to +0.9\,\% against PowerFactory & Reported \\
+\texttt{ETAP-LF} & Campus load flow in ETAP & 31 buses, max difference 0.00001 points. Lowest voltage 95.01\,\% with nominal taps & Reported \\
+\texttt{ETAP-SC} & Campus faults in ETAP, two standards & Max difference 0.048\,\% (IEC), 0.046\,\% (ANSI) & Reported \\
+\texttt{ETAP-AF} & Incident energy at main-breaker clearing & 480 V 16.8, 13.8 kV 10.7 cal/cm\textsuperscript{2} (2002 edition 18.0, 12.5) & Reported (screening) \\
+\texttt{PF-HARM} & Same harmonic verdict in both programs & PowerFactory: 6/6 verdicts identical; max TDD difference 0.69 points & Pass \\
+\texttt{MAT-EMT} & Three-phase converter model with sampled control & MATLAB GFL limit SCR 2.65–3.15, 32/32 dip and single-phase fault runs recover & Reported \\
+\texttt{PSCAD-EMT} & Third EMT model, in PSCAD: three-phase, sampled control, switching & PSCAD: GFL limit SCR 2.70–3.20, within 0.05 of MATLAB; 32/32 fault runs recover & Reported \\
+\texttt{VAL-F-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 1 new violation in 4 snapshots & Fail \\
+\texttt{VAL-F-N1} & No material project N-1 violation or new non-convergence & 0 material, 2740 marginal, 0 new unsolved. Up to 6,610 pre-existing per snapshot & Pass \\
+\texttt{VAL-A-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 0 new violations in 4 snapshots & Pass \\
+\texttt{VAL-A-N1} & No material project N-1 violation or new non-convergence & 0 material, 3 marginal, 0 new unsolved. Up to 6,764 pre-existing per snapshot & Pass \\
+\texttt{VAL-C-N0} & No new N-0 violation at 0.95–1.05 pu and rated loading & 1 new violation in 4 snapshots & Fail \\
+\texttt{VAL-C-N1} & No material project N-1 violation or new non-convergence & 0 material, 2740 marginal, 0 new unsolved. Up to 6,610 pre-existing per snapshot & Pass \\
+\texttt{VAL-F-OFF} & Plan F with idle generators offline & 3 of 4 snapshots fail with idle units offline & Fail \\
+\texttt{PV-syst-intact} & Report the P-V convergence margin & Initial POI voltage 1.004 pu. Last solution at +5219 MW (intact grid, system peak) & Reported \\
+\texttt{PV-syst-outage} & Report the P-V convergence margin & Initial POI voltage 0.968 pu. Last solution at +4227 MW (Point Comfort to Wadsworth out, system peak) & Reported \\
+\texttt{PV-high-intact} & Report the P-V convergence margin & Initial POI voltage 1.003 pu. Last solution at +6000 MW (search ceiling) (intact grid, high renewables, low load) & Reported \\
+\texttt{PV-high-outage} & Report the P-V convergence margin & Initial POI voltage 0.966 pu. Last solution at +4305 MW (Point Comfort to Wadsworth out, high renewables, low load) & Reported \\
+\texttt{EIG-peak-grid} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.1\,\% (grid alone, system peak) & Below screen \\
+\texttt{EIG-peak-none} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.1\,\% (no battery, system peak) & Below screen \\
+\texttt{EIG-peak-GFL} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.1\,\% (GFL battery, system peak) & Below screen \\
+\texttt{EIG-peak-GFM} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.4\,\% (GFM battery, system peak) & Below screen \\
+\texttt{EIG-highRE-grid} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 3.9\,\% (grid alone, high renewables, low load) & Below screen \\
+\texttt{EIG-highRE-none} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 3.9\,\% (no battery, high renewables, low load) & Below screen \\
+\texttt{EIG-highRE-GFL} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 3.9\,\% (GFL battery, high renewables, low load) & Below screen \\
+\texttt{EIG-highRE-GFM} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 4.0\,\% (GFM battery, high renewables, low load) & Below screen \\
+\texttt{RMS-highRE-GFL} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 59.60 Hz, fault retried at 0.005 pu reactance & Modified fault \\
+\texttt{RMS-highRE-GFM} & Synchronism and 59.3 Hz frequency screen & 4/5 design events completed in step, minimum 59.61 Hz, fault retried at 0.005 pu reactance & Inconclusive \\
+\texttt{RMS-highRE-grid} & Synchronism and 59.3 Hz frequency screen & 3/3 design events completed in step, minimum 59.60 Hz & Pass \\
+\texttt{RMS-highRE-none} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 59.60 Hz, fault retried at 0.005 pu reactance & Modified fault \\
+\texttt{RMS-peak-GFL} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.57 Hz & Low frequency \\
+\texttt{RMS-peak-GFM} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.64 Hz & Low frequency \\
+\texttt{RMS-peak-grid} & Synchronism and 59.3 Hz frequency screen & 3/3 design events completed in step, minimum 58.60 Hz & Low frequency \\
+\texttt{RMS-peak-none} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.57 Hz & Low frequency \\
+\texttt{PSS-highRE-none} & Damping at least 5\,\% with stabilizers on units of 200 MVA and above & minimum among sampled modes 7.4\,\% with 173 stabilizers (high renewables, low load) & Pass \\
+\texttt{PSS-peak-none} & Damping at least 5\,\% with stabilizers on units of 200 MVA and above & minimum among sampled modes 7.8\,\% with 173 stabilizers (system peak) & Pass \\
+\texttt{RES-SPREAD} & Lowest frequency above 59.3 Hz after losing the largest plant & lowest frequency 59.37 Hz at system peak (reserve spread) & Pass \\
+\texttt{RES-RAISED} & Lowest frequency above 59.3 Hz after losing the largest plant & lowest frequency 59.69 Hz at system peak (reserve spread and raised) & Pass \\
+\texttt{AI-SWING} & Aggregate tie-line gain at most one at sampled frequencies & peak linear gain 9.2 MW per MW without stabilizers, 0.9 with & Pass with stabilizers only \\
+\texttt{AI-RIDE} & Campus transfer. Voltage $\leq$ 1.10 pu from 50 ms after final clearing & Peak frequency 60.24 Hz, transmission voltage 1.08 pu & Pass \\
+\texttt{AI-AREA} & Area transfer. Voltage $\leq$ 1.10 pu from 50 ms after final clearing & Peak frequency 60.47 Hz, transmission voltage 1.11 pu & Fail \\
+\texttt{EMT-LVRT} & Recovery after a 0.3 pu, 150 ms source dip & Recovery by SCR (runs recovered/total). GFL SCR 2 (0 of 6), 3 (3/6), 5 (6/6), 10 (6/6). GFM SCR 2 (6/6), 3 (6/6), 5 (6/6), 10 (6/6) & Mixed \\
+\texttt{EMT-SCR} & POI SCR above the sampled GFL thresholds & Bus 3088, N-1 SCR 4.52 on 1,000 MW base. GFL thresholds Python 2.95, MATLAB 3.15, PSCAD 3.20 & Pass \\
+\texttt{CAMP-SC} & Maximum fault current within breaker interrupting rating & worst duty 69\,\% (480 V switchboard) & Pass \\
+\texttt{CAMP-SC-PF} & Independent check of campus fault currents & PowerFactory $-$0.2 to +7.3\,\% against the Python model; worst duty 71\,\% & Pass \\
+\texttt{CAMP-PROT} & Grade devices at selected currents with $\geq$ 0.30 s margin & Minimum at selected points 0.30 s & Screen only \\
+\texttt{CAMP-AF} & Report incident energy, clearing time and mode & worst 18.8 cal/cm\textsuperscript{2} at 480 V switchboard (main short-time trip); 34.5 kV outside model range & Reported (screening) \\
+\texttt{CAMP-HARM} & Voltage THD and current TDD at the PCC within limits & 1/6 options pass; plain capacitors resonate near h = 6.7 & One option passes \\
+\texttt{CAMP-RED-4-to-make-3} & Maintain IT load for single failures with utility available & 1/7 single failures lose IT load (13.8 kV bus) & Fail \\
+\texttt{CAMP-RED-2N} & Maintain IT load for single failures with utility available & 0/7 single failures lose IT load & Pass \\
+\texttt{CAMP-BACKUP} & Maintain IT load under a single failure during utility loss & 1/7 scenarios lose IT load & Fail \\
+\texttt{CAMP-MAINT} & Maintain IT load under a failure during maintenance & 3/28 scenarios lose IT load & Fail \\
+\texttt{OPT-ECON} & Compare annual objectives against the no-project case & 4 configurations, 30 site cases, 10 sensitivities. Includes penalties. Renewable capital priced separately & Reported \\
+\texttt{VAL-PEAK} & Test both peak snapshots after commitment and voltage support & 12,824 outages, 0 issues. Peak loading 99.994\,\% & Pass \\
+\texttt{MARGIN-PK} & Test extra thermal margin at both peaks & 104 replays. 99.994\,\% to 98.789\,\% maximum for USD 81.54M & Reported \\
+\texttt{VAL-F-FIX} & Check two light-load snapshots on both grids after corrections & 12,824 outages, 0 violations or unsolved cases. 1,800 islanding outcomes & Pass \\
+\texttt{VAL-A-FIX} & Test optional support at an existing low voltage, Plan A & Mabank 0.949801 to 0.960467 pu. 0 material in 3,206 outages & Pass \\
+\texttt{VAL-F-EVE} & Restore evening voltage, Plan F & Sonora 0.949978 to 0.958074 pu. 0 material in 3,206 outages & Pass \\
+\texttt{VAL-C-EVE} & Restore evening voltage, Plan C & Sonora 0.949978 to 0.958074 pu. 0 material in 3,206 outages & Pass \\
+\texttt{CAMP-PAIR} & Original paired feeds, one main out & 145.14\,\% maximum with losses. 0/4 pass & Fail \\
+\texttt{CAMP-LOCAL} & Local transfer only, one main out & 119.02\,\% maximum with losses. 0/4 pass & Fail \\
+\texttt{CAMP-MAIN} & Coordinated transfers, one main out & 94.42\,\% maximum with losses. 4/4 pass & Pass \\
+\texttt{CAMP-PATH} & Retain all six blocks after loss of a feeder & 12 cases. Maximum main loading 93.60\,\% & Pass \\
+\texttt{OPT-FLOWS} & Reprice dispatch with full DC flows & 31 schedules. Largest difference USD 0.15633 & Pass \\
+\texttt{REF-ISLAND} & Follow the main island after reference transformer loss & 12 cases. Maximum disconnected demand 0.0 MW & Pass \\
+\texttt{VAL-MARGIN} & Check loading margin at high renewable output & 99.984\,\% to 98.84\,\% peak. USD 8.67M extra capital & Reported \\
+\texttt{TRIP-NEW} & Replay 60 s trip on revised dispatch & 58.11 Hz as dispatched. 58.22 Hz with spread reserve & Fail \\
+\texttt{TRIP-PLUS} & Increase and redistribute responsive thermal headroom & Minimum 59.69 Hz over 60 s with increased headroom & Pass \\
+\texttt{AI-NEW} & Compare the same two cycles on revised dispatch & 0.578 Hz. Tie amplitude 508 MW before and 57 MW after stabilizers & Reported \\
+\texttt{CAMP-3PATH} & Serve the original outage cases with three independent trains & 0 of 42 cases fail. Worst pickup 50 s, UPS margin 250 s & Pass \\
+\texttt{CAMP-3OUT} & Add a blackout to the maintenance and fault pairs & 6 of 28 cases lose IT load & Fail \\
+\texttt{CAMP-BOUND} & Estimate one-train capacity for combined failures & 57 sets per block. 0/28 extra cases lose load. Margin 1.3 MW & Reported \\
+\texttt{SITE-SAME} & Hold resource profiles equal between sites & Paris 2 minus Abilene, USD millions per year. Assumed +0.457, equal output $-$0.148 & Reported \\
+\texttt{SITE-ERA5} & Compare two sites with ERA5 weather proxies & Abilene objective below the Paris 2 lower bound in 5 of 5 years & Reported \\
+\texttt{GFM-INIT} & Check the fault-on voltage solution at the original settings & At 0.0001 pu fault reactance, renewable terminal magnitude $-$0.003105 pu & Inconclusive \\
+\texttt{GFM-RETRY} & Repeat the 0.005 pu fault & Reached 15.0 s. Battery terminal peak 1.540 pu & Pass \\
+\texttt{GFM-VREF} & Adjust the new inverter only, 0.0001 pu fault & No verified trajectory at both step limits & Inconclusive \\
+\texttt{GFM-STEP} & Refine the time step for the same single inverter change & No verified trajectory at both step limits & Inconclusive \\
+\texttt{GFM-BOTH} & Coordinate both inverters, 0.0001 pu fault & Reached 15.0 s. Battery terminal peak 1.498 pu & Pass \\
+\texttt{GFM-DUTY} & Assess the current implied by the coordinated fault simulation & Peak current at least 4.42 pu on 200 MVA base & Screen only \\
+\texttt{BENCH-PSSE} & Unsaturated ANDES against PSS/E & 7/7 pass. Maximum angle error 0.016 degrees & Pass \\
+\texttt{BENCH-PF} & Unsaturated ANDES against PowerFactory & 0/7 pass. Maximum angle error 29.923 degrees & Fail \\
+\texttt{MATCH-PF} & Match PowerFactory windings for the 50 ms fault & 7/7 pass. Maximum angle error 0.116 degrees & Pass \\
+\texttt{LONG-PF} & Match PowerFactory windings for the five-cycle fault & 7/7 pass. Maximum angle error 0.845 degrees & Pass \\
+\texttt{PROC-US} & Large-load and generation interconnection studies follow the TSP/ERCOT process & study methods mirror the steady-state, short-circuit and stability screens; no ERCOT data or approval & Not assessed \\

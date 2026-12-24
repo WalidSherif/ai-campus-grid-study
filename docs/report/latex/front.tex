@@ -1,0 +1,85 @@
+\begin{titlepage}
+  \centering
+  \vspace*{0pt plus 1fil}
+  \rule{\textwidth}{0.4pt}\par\vspace{1em}
+  {\LARGE\bfseries Interconnection Study of a\\[0.25em] 300~MW AI Data Center with 800~MW of\\[0.25em] Solar and Wind Generation on a\\[0.25em] 2,000-Bus Synthetic Texas Grid\par}\vspace{0.8em}
+  \rule{\textwidth}{0.4pt}\par\vspace{1.5em}
+  {\large Project Report\par}
+  \vspace*{0pt plus 1fil}
+  \begin{tabular}{@{}ll@{}}
+    Prepared by & \docauthor\\
+    Date & December 2026
+  \end{tabular}
+  \vspace{2em}
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This report studies the connection of a \qty{300}{\mega\watt} artificial intelligence (AI) data center, \qty{500}{\mega\watt} of solar and \qty{300}{\mega\watt} of wind generation to a synthetic 2,000-bus model of the Texas grid. It asks where the project should connect and whether a \qty{200}{\mega\watt}, \qty{800}{\mega\watt\hour} battery is worth building. It also asks whether the grid stays secure and stable, and how the campus electrical system should be arranged. Sites, line upgrades and storage were selected with a security-constrained mixed-integer model. The selected plan was then tested with AC load flow for \num{3206} branch outages at four operating points, time-domain and eigenvalue analysis of the whole grid, electromagnetic transient models of the converter plant, and a full campus design study. Six commercial or open programs repeated selected parts of the work.
+
+The best plan with the solar and wind plants connects the campus at Wadsworth, \qty{500}{\kilo\volt}, and the plants at Abilene, \qty{230}{\kilo\volt}, with \NUpFWord{} and no battery. It raises the annual planning objective by \musd{\ObjF} before the plants are paid for, or by USD~\WeatherPlanLo{} to~\WeatherPlanHi{}~million if their output is estimated from weather data. With the capital cost of the plants it reaches \musd{\AllIn}, against \musd{\ObjA} for the campus alone, so on cost alone the campus should buy from the grid. The AC check finds one small new voltage violation, which \qty{\SonoraQ}{\mega\var} of reactive support corrects, and no material new violation after an outage. The grid itself has two weaknesses. Losing the largest generating plant at system peak takes the frequency to \qty{\NewNadir}{\hertz} with the project and \qty{\NewNadirGrid}{\hertz} without it, below the \qty{59.3}{\hertz} limit used here, and one oscillation at \qty{\NewHz}{\hertz} has only \qty{\NewDamp}{\percent} damping. That oscillation amplifies periodic changes of the campus load \num{\NewGain} times on the lines into the coast area. The first is a shortage of reserve: raising it from \qty{\NewRoom}{\giga\watt} to \qty{\NewRoomRaised}{\giga\watt} and spreading it over \RespUnits{} units keeps the frequency above \qty{59.6}{\hertz}. Stabilizers on \NPss{} plants raise the damping to \qty{\NewDampPss}{\percent}. On the campus, the original feeder arrangement overloads a main transformer to \qty{\MainPaired}{\percent} when another is lost; a revised arrangement keeps it at \qty{\MainCross}{\percent}.
+
+The grid is synthetic, and its dynamic data, costs and operating profiles are assumed. The results rank alternatives and demonstrate a method. They do not establish that a real connection is feasible.
+
+\chapter*{Summary of Results}
+\addcontentsline{toc}{chapter}{Summary of Results}
+\Cref{tab:key} gives the answer to each study question and the condition attached to it. The chapters named in the last column hold the evidence.
+
+\begin{table}[H]\small
+\caption[Principal results]{Principal results of the study.}\label{tab:key}
+\begin{tabularx}{\linewidth}{@{}L{29mm}YL{45mm}l@{}}\toprule
+Question & Result & Condition or limit & Chapter\\\midrule
+Connection points & Campus at Wadsworth, \qty{500}{\kilo\volt}. Solar and wind at Abilene, \qty{230}{\kilo\volt}. & Abilene costs least in each of five weather years. With equal weather Paris would. & \ref{ch:siting}, \ref{ch:planning}\\\addlinespace
+Cost & \musd{\ObjF} per year before plant capital and \musd{\AllIn} with it. Campus alone: \musd{\ObjA}. & The assumed output is optimistic. Weather data give USD~\WeatherPlanLo{} to~\WeatherPlanHi{}~million before plant capital. & \ref{ch:planning}\\\addlinespace
+Battery & Not selected. It adds \musd{\BatteryAdd} per year. & Reserve, black-start and backup value are not priced. & \ref{ch:planning}\\\addlinespace
+Security after one outage & No material new violation. One new voltage violation on the intact grid, corrected with \qty{\SonoraQ}{\mega\var}. & \num{\Marginal} marginal crossings, almost all at one bus. Idle units are assumed to support voltage. & \ref{ch:security}\\\addlinespace
+Loss of the largest plant & \qty{\NewNadir}{\hertz} at system peak with the project, \qty{\NewNadirGrid}{\hertz} without it. & Fails the \qty{59.3}{\hertz} limit in both cases. Needs more reserve, not only a better spread: \qty{\NewRoomRaised}{\giga\watt} gives \qty{\NewRaised}{\hertz}. & \ref{ch:dynamics}\\\addlinespace
+Load swings & A swing at \qty{\NewHz}{\hertz} is amplified \num{\NewGain} times on the lines into the coast area. & Not amplified with \NPss{} stabilizers in service. & \ref{ch:load}\\\addlinespace
+Converter control & Grid-following control is stable down to a short-circuit ratio of \num{\GFLmin} to \num{\GFLmax}. The site has \num{\SiteSCR}. & Grid-forming control can slip a pole after a fault on a strong grid. & \ref{ch:converters}\\\addlinespace
+Campus transformers & Worst loading with one of four out falls from \qty{\MainPaired}{\percent} to \qty{\MainCross}{\percent}. & Needs crossed feeders and a coordinated load transfer. & \ref{ch:campus}\\\addlinespace
+Campus supply & Three supply trains keep the load on in all \RedCases{} cases tested. Two trains lose it in \TwoNLoss. & Needs loads with three inputs and \SetsThree{} generators per block. & \ref{ch:campus}\\\addlinespace
+Agreement of programs & PowerFactory and this study agree within \qty{\PfDV}{\pu} on \num{2000} bus voltages. & Shared input data, so the calculation is checked but the data are not. & \ref{ch:verification}\\\bottomrule
+\end{tabularx}\end{table}
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\chapter*{Abbreviations and Symbols}
+\addcontentsline{toc}{chapter}{Abbreviations and Symbols}
+\begin{small}\noindent
+\begin{tabularx}{\linewidth}{@{}l@{\hspace{1.2em}}Y@{\hspace{1.5em}}l@{\hspace{1.2em}}Y@{}}\toprule
+\multicolumn{4}{@{}l}{\textbf{Abbreviations}}\\\midrule
+2N & two complete, independent supplies & PLL & phase-locked loop\\
+AC, DC & alternating, direct current & POI & point of interconnection\\
+AI & artificial intelligence & pu & per unit\\
+EMT & electromagnetic transient & RMS & root mean square (phasor) simulation\\
+GFL & grid-following & SCR & short-circuit ratio\\
+GFM & grid-forming & STATCOM & static synchronous compensator\\
+MILP & mixed-integer linear program & TDD & total demand distortion\\
+N-0, N-1 & intact grid, one element out & UPS & uninterruptible power supply\\
+PCC & point of common coupling & X/R & ratio of reactance to resistance\\\bottomrule
+\end{tabularx}
+
+\vspace{1.2em}\noindent
+\begin{tabularx}{\linewidth}{@{}l@{\hspace{1.2em}}Yl@{}}\toprule
+\multicolumn{2}{@{}l}{\textbf{Symbols of the planning model}} & Unit\\\midrule
+$\mathcal{G},\mathcal{L},\mathcal{K},\mathcal{T}$ & sets of dispatchable units, branches, branch outages and time blocks & --\\
+$w_t$ & hours of the year represented by block $t$ & h\\
+$c_g$ & fuel price of unit $g$ & USD/MWh\\
+$c^{\mathrm{w}},c^{\mathrm{c}},c^{\mathrm{o}}$ & prices of battery wear, curtailment and overload & USD/MWh\\
+$\kappa_l,\kappa^{\mathrm{b}}$ & annual cost of uprating branch $l$ and of one battery module & USD\\
+$\bar P_g,\bar F_l$ & output limit of unit $g$, planning rating of branch $l$ & MW\\
+$H_{l,n},\Lambda_{l,k}$ & power-transfer and line-outage distribution factors & --\\
+$D_t,D^{\mathrm{c}},G_t$ & grid load with losses, campus load, fixed generation & MW\\
+$A_t$ & available solar and wind power & MW\\
+$\eta$ & one-way battery efficiency & --\\
+$p_{g,t},r_t$ & output of unit $g$, output of the new solar and wind plant & MW\\
+$b^{+}_t,b^{-}_t,e_t$ & battery charging, discharging and stored energy & MW, MWh\\
+$o_{l,t}$ & worst remaining overload of branch $l$ & MW\\
+$u_l,m$ & decision to uprate branch $l$, number of battery modules & --\\\bottomrule
+\end{tabularx}
+\end{small}
+\clearpage
+\pagenumbering{arabic}

@@ -38,7 +38,7 @@ STAGES = [
     ("etap_check", "gridstudy.etap_check", "ETAP load flow, faults and arc flash (saved exports) against Python"),
     ("harm_check", "gridstudy.harm_check", "PowerFactory harmonics (saved results) against Python"),
     ("report", "gridstudy.report", "figures, tables and the traceability matrix"),
-    ("portfolio", "gridstudy.portfolio", "the PDF report, from docs/report/tex"),
+    ("portfolio", "gridstudy.portfolio", "the PDF report and the brief, from docs/report/latex and docs/report/tex"),
 ]
 
 # Keep the standalone exporters accessible without rebuilding the figures twice

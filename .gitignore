@@ -31,3 +31,12 @@ results/psse/*.outx
 results/psse/*.sav
 results/etap/*.xls
 results/etap/*.xlsx
+docs/report/latex/*.pdf
+docs/report/latex/*.aux
+docs/report/latex/*.log
+docs/report/latex/*.out
+docs/report/latex/*.toc
+docs/report/latex/*.lof
+docs/report/latex/*.lot
+docs/report/latex/*.bbl
+docs/report/latex/*.blg

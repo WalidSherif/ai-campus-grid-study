@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{report}
+% Compiled with Tectonic (XeTeX), so the fonts are loaded by name instead of through fontenc.
+\usepackage{amsmath}
+\usepackage{fontspec,unicode-math}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmathfont{texgyretermes-math.otf}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx,booktabs,tabularx,longtable,array,multirow}
+\usepackage{siunitx}
+\sisetup{group-digits=integer,group-separator={,},group-minimum-digits=4,per-mode=symbol,range-units=single,range-phrase=--}
+\DeclareSIUnit{\var}{var}\DeclareSIUnit{\VA}{VA}\DeclareSIUnit{\pu}{pu}\DeclareSIUnit{\calorie}{cal}
+\renewcommand{\arraystretch}{1.15}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\captionsetup[table]{position=top,skip=5pt}
+\usepackage{enumitem}\setlist{nosep}
+\usepackage{titlesec}
+\titleformat{\chapter}{\normalfont\Large\bfseries}{\thechapter}{0.75em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.2em}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.75em}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\docshort}\fancyhead[R]{\small\docauthor}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{}
+\usepackage{xcolor}
+\definecolor{docnavy}{HTML}{1F2A44}
+\usepackage{tikz}\usetikzlibrary{arrows.meta}
+\usepackage{float}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\crefformat{equation}{Equation~(#2#1#3)}
+\newcommand{\doctitle}{Interconnection Study of a 300~MW AI Data Center with 800~MW of Solar and Wind Generation on a 2,000-Bus Synthetic Texas Grid}
+\newcommand{\docshort}{Interconnection Study of a 300~MW AI Data Center}
+\newcommand{\docauthor}{Walid Sherif Saeed}
+\hypersetup{pdftitle={Interconnection Study of a 300 MW AI Data Center with 800 MW of Solar and Wind Generation on a 2,000-Bus Synthetic Texas Grid},pdfauthor={Walid Sherif Saeed},pdfsubject={Power system planning and dynamics}}
+% --- layout
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{N}[1]{S[table-format=#1]}
+\makeatletter\newcommand{\tabin}[1]{\@@input tables/#1.tex }\makeatother
+\emergencystretch=1.5em\widowpenalty=10000\clubpenalty=10000
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}\setcounter{tocdepth}{1}
+% --- money: USD 1.23 million
+\newcommand{\musd}[1]{USD~\num{#1}~million}
+\newcommand{\usd}[1]{USD~\num{#1}}
+% floats that fill a page start at the top of it
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{20pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\graphicspath{{figures/}{../figures/}}

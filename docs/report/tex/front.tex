@@ -42,23 +42,3 @@ Campus design & A main outage loads one transformer to 145.1\,\%. Revised feeds 
 \textbf{What could change the decision?} Five years of regional weather favor Abilene. With the same generation profile at both sites, Paris 2 costs \$\PlanSiteGap~million less per year. Confirm site production before choosing. Verify the corrective switching and reserve changes together. The frequency test and shared equipment study use separate dispatches.
 
 \textbf{Verification.} A separate calculation checks line flows and charges for all 31 schedules. The original PowerFactory benchmark covers 240 sampled outages. Matching the generator equations in ANDES reproduces the two vendors' nine-bus stability ranges. The revised dispatch and campus topology use Python simulations. Utility cases and validated equipment models are still required.
-
-\ifdefined\BriefOnly\else
-\clearpage
-{\setlength{\parskip}{0pt}\setstretch{.97}\tableofcontents
-\clearpage
-{\fontsize{9.5}{11.3}\selectfont\listoffigures
-\listoftables}}
-\subsection*{Abbreviations}
-{\footnotesize\renewcommand{\arraystretch}{1.07}\begin{tabularx}{\linewidth}{@{}lY@{\hspace{6mm}}lY@{}}
-AC, DC & alternating, direct current & N-0, N-1 & intact grid; one element out of service\\
-EMT & electromagnetic transient simulation & PCC & point of common coupling\\
-GFL & grid-following converter control & PLL & phase-locked loop\\
-GFM & grid-forming converter control & POI & point of interconnection\\
-MILP & mixed-integer linear program & pu & per unit\\
-RMS & phasor-based dynamic simulation & TDD & total demand distortion (current)\\
-SCR & short-circuit ratio & UPS & uninterruptible power supply\\
-X/R & ratio of reactance to resistance & 2N & two complete, independent supplies
-\end{tabularx}}
-\clearpage\pagenumbering{arabic}
-\fi

@@ -1,0 +1,32 @@
+\chapter{AI Load Behavior}\label{ch:load}
+\section{Disconnection after a fault}
+In July 2024 a fault on a \qty{230}{\kilo\volt} line caused about \qty{1500}{\mega\watt} of data center load in the United States to move to backup supply~\cite{nercload}. The simulation repeats this behavior at Wadsworth. The campus leaves the grid when its voltage falls below \qty{0.90}{\pu}. Four responses were tested. The campus stays connected, or returns after \qty{0.5}{\second} of healthy voltage with a one-second ramp, or leaves for good at the first dip, or counts dips and leaves at the third. The thresholds and times of the return are assumed. A last case removes the load of the surrounding area together with the campus.
+
+\begin{table}[htb]\centering\small
+\caption[Effect of losing data center load after a fault]{Highest frequency and highest transmission voltage after a fault next to the campus. Voltages are taken from \qty{50}{\milli\second} after the last clearing.}\label{tab:ride}
+\begin{tabular}{@{}lN{4.0}N{2.2}N{1.2}N{2.2}N{1.2}@{}}\toprule
+Behavior & {Load lost} & \multicolumn{2}{c}{System peak} & \multicolumn{2}{c}{High renewables}\\\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & {(MW)} & {(Hz)} & {(pu)} & {(Hz)} & {(pu)}\\\midrule
+\tabin{ride}\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{ai_ride_through}
+\caption[Campus behavior after faults]{Campus behavior after a fault next to it at system peak. (a) Power taken from the grid. (b) Grid frequency.}\label{fig:ride}
+\end{figure}
+
+The loss of this campus alone is not a problem for the grid. In all single-campus cases the frequency reaches at most \qty{\RideF}{\hertz} and the highest transmission voltage \qty{\RideV}{\pu} (\cref{tab:ride,fig:ride}). The loss of about \qty{\AreaMW}{\mega\watt} in the same area is different. At high renewable output it raises the frequency to \qty{\AreaF}{\hertz} and one transmission voltage to \qty{\AreaV}{\pu}, above the limit of \qty{1.10}{\pu}. The risk comes from several data centers acting together, which a study of one connection does not show by default.
+
+\section{Power swings from training}
+Training jobs move the power of a whole site between two levels, with measured frequencies between about \qtylist{0.05;3}{\hertz}~\cite{choukse,krajacic}. The natural oscillations in~\cref{tab:modes} lie inside this range. The response of the grid was calculated from~\cref{eq:linear} at \NHz{} frequencies and then checked with time simulations in which the campus moves between \qty{50}{\percent} and \qty{100}{\percent} of its power.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{ai_swings}
+\caption[Amplification of power swings]{Power swings on the lines between the coast area and the rest of the grid at system peak. (a) Swing on the lines for each megawatt of campus swing; the dotted line marks no amplification. (b) Time simulation with the campus switching between \qty{150}{\mega\watt} and \qty{300}{\mega\watt} at \qty{\SwingHz}{\hertz}.}\label{fig:swings}
+\end{figure}
+
+The grid amplifies the swing in a narrow band. Between \qty{\SwingLo}{\hertz} and \qty{\SwingHi}{\hertz} the power on the lines into the coast area moves more than twice as much as the campus, and at \qty{\SwingHz}{\hertz} it moves \num{\SwingGain} times as much (\cref{fig:swings}). At high renewable output the largest value is \num{\SwingGainHigh}. With the \NPss{} stabilizers of~\cref{sec:fix} no calculated frequency is amplified; the largest value is \num{\SwingGainFix}.
+
+The time simulation confirms this. When the campus switches between two levels at \qty{\SwingHz}{\hertz}, the swing on the lines grows for a minute and reaches an amplitude of \qty{\SwingSquare}{\mega\watt}, on an initial flow of \qty{\TieFlow}{\mega\watt}. With stabilizers it stays at \qty{\SwingSquareFix}{\mega\watt}. The two runs have different lengths. Measured over the same two cycles just before \qty{40}{\second}, the amplitudes are \qty{\SwingMatched}{\mega\watt} and \qty{\SwingMatchedFix}{\mega\watt}.
+
+The linear and the time-domain results agree less well at the resonance than away from it. For a sinusoidal swing of \qty{\pm75}{\mega\watt} at \qty{0.2}{\hertz} they give \qty{\SwingSlowLin}{\mega\watt} and \qty{\SwingSlow}{\mega\watt}. At \qty{\SwingHz}{\hertz} they give \qty{\SwingSineLin}{\mega\watt} and \qty{\SwingSine}{\mega\watt} after one minute, so the linear estimate is \qty{\SwingDiff}{\percent} high. The reason was not found.
+
+For operation the result can be turned into a limit. If the total swing on the lines may not exceed \qty{100}{\mega\watt}, a sinusoidal campus swing at the resonance must stay below about \qty{\SwingLimit}{\mega\watt} from peak to peak. The \qty{100}{\mega\watt} is an example. A real limit needs the measured load spectrum of the site and the margin of each line.

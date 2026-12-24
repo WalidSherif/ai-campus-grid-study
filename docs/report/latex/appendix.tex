@@ -1,0 +1,92 @@
+\chapter{Input Data and Assumptions}\label{app:data}
+All values in this appendix are assumptions of the study unless a source is given. The project files hold the complete data.
+
+\section{Costs}
+\begin{table}[H]\centering\small
+\caption[Cost data of the planning model]{Cost data of the planning model.}\label{tab:costdata}
+\begin{tabularx}{\linewidth}{@{}YL{78mm}@{}}\toprule
+Item & Value\\\midrule
+New conductors on a line, 500, 230, 161, \qty{115}{\kilo\volt} & USD 1.6, 0.9, 0.7, 0.6~million per mile; length estimated from the reactance, at least 0.5 mile\\
+Second transformer of half the rating & \usd{14000} per \unit{\mega\VA} of the existing rating\\
+Reactive support & \usd{90000} per \unit{\mega\var}\\
+Battery & \usd{230} per \unit{\kilo\watt\hour} and \usd{120} per \unit{\kilo\watt}; \qty{3}{\percent} more for grid-forming control; \qty{1.5}{\percent} of capital per year for operation\\
+Battery efficiency & 0.92 in each direction\\
+Battery wear, curtailment, overload & USD 8, 5 and \num{2000} per \unit{\mega\watt\hour}\\
+Solar and wind plants, outside the planning model & \usd{1100} per \unit{\kilo\watt}; the source gives a value for solar~\cite{solar}, and the same value is assumed for wind\\
+Discount rate & \qty{8}{\percent}\\
+Life & 40 years for wires, 15 for the battery, 30 for reactive support and plants\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Representative days}
+The year is represented by a summer peak day (90 days), a winter day (120 days) and a mild day with high renewable output (155 days), each divided into eight blocks of three hours. \Cref{tab:days} gives the shapes. Solar output follows the assumed daylight curve scaled to the listed peak, and wind output varies by the listed amount around its mean with the maximum at 02:00.
+
+\begin{table}[H]\centering\small
+\caption[Representative days]{Representative days. Load is relative to the peak load of the grid, solar and wind to installed capacity.}\label{tab:days}
+\begin{tabular}{@{}lN{3.0}N{1.2}N{1.2}N{1.2}N{1.2}N{1.2}@{}}\toprule
+Day & {Days} & \multicolumn{2}{c}{Load} & {Solar} & \multicolumn{2}{c}{Wind}\\\cmidrule(lr){3-4}\cmidrule(l){6-7}
+ & & {lowest} & {highest} & {peak} & {mean} & {swing}\\\midrule
+Summer peak & 90 & 0.62 & 1.00 & 0.88 & 0.28 & 0.12\\
+Winter & 120 & 0.50 & 0.66 & 0.55 & 0.42 & 0.08\\
+Mild, high renewables & 155 & 0.41 & 0.56 & 0.80 & 0.52 & 0.12\\\bottomrule
+\end{tabular}\end{table}
+
+The output of the new plant is multiplied by a resource factor for its area, which ranges from 0.90 to 1.10 for wind and from 0.80 to 1.10 for solar. The fuel price of each gas or coal unit is its marginal cost at full output, taken from the cost curve in the grid file. Dispatchable units have no minimum output in the planning model. Hydro units run at \qty{45}{\percent} of their capacity times the load level.
+
+\section{Dynamic data}
+\begin{table}[H]\centering\small
+\caption[Synchronous machine data]{Synchronous machine data on machine rating.}\label{tab:machines}
+\begin{tabularx}{\linewidth}{@{}YL{88mm}@{}}\toprule
+Item & Value\\\midrule
+Inertia constant $H$ & gas \qty{4.5}{\second}, coal \qty{3.5}{\second}, nuclear \qty{4.0}{\second}, hydro \qty{3.2}{\second}\\
+Reactances & $X_d=1.8$, $X_q=1.7$, $X'_d=0.30$, $X'_q=0.55$, $X''=0.20$, $X_l=0.15$\\
+Open-circuit time constants & $T'_{d0}=\qty{8.0}{\second}$, $T'_{q0}=\qty{0.5}{\second}$, $T''_{d0}=\qty{0.03}{\second}$, $T''_{q0}=\qty{0.05}{\second}$\\
+Saturation & 0.05 at 1.0~pu and 0.30 at 1.2~pu\\
+Exciter (SEXS) & gain 100, lead-lag ratio 0.1, $T_B=\qty{10}{\second}$, $T_E=\qty{0.05}{\second}$, limits $-4$ and 8\\
+Governor (TGOV1) & droop \qty{5}{\percent}; $T_1=\qty{0.4}{\second}$, $T_2=\qty{2}{\second}$, $T_3$ from 6 to \qty{10}{\second}\\
+Stabilizer (IEEEST) & speed input, gain 15, washout \qty{5}{\second}, two stages of 0.30/\qty{0.03}{\second}, limits $\pm0.10$\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[H]\centering\small
+\caption[Converter data]{Converter data on converter rating.}\label{tab:convdata}
+\begin{tabularx}{\linewidth}{@{}YL{88mm}@{}}\toprule
+Item & Value\\\midrule
+Grid model, solar, wind, grid-following battery & REGCA1 and REECB1, current limit 1.3, voltage control\\
+Grid model, grid-forming battery & REGF1, droop 0.02\\
+Project transformers & \qty{10}{\percent} reactance on plant rating\\
+Converter filter in the detailed models & inductance 0.15, resistance 0.005, capacitance 0.05\\
+Control delay & \qty{150}{\micro\second}\\
+Current limit in the detailed models & 1.2\\
+Grid-forming control in the detailed models & droop 0.01, virtual impedance $0.1+\mathrm j0.3$\\
+Converter current in fault calculations & 1.2\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Fault and campus data}
+\begin{table}[H]\centering\small
+\caption[Fault and campus data]{Data for the fault and campus calculations.}\label{tab:campusdata}
+\begin{tabularx}{\linewidth}{@{}YL{88mm}@{}}\toprule
+Item & Value\\\midrule
+Zero-sequence data of lines & three times the positive-sequence impedance, 0.6 times the charging\\
+Grounding & transformers solidly grounded; a generator modeled on a transmission bus is grounded through 0.10~pu\\
+Subtransient reactance of generators & 0.20~pu on machine rating\\
+Ratio of site power to computing power & 1.25\\
+Power factor of the campus & 0.95\\
+Cooling motors, per block & \qty{8}{\mega\watt} electrical input, power factor 0.88, subtransient reactance 0.167~pu\\
+Feeder and block cables & \qty{1.2}{\kilo\meter} at \qty{34.5}{\kilo\volt}, two circuits of \qty{690}{\ampere}, loaded to at most \qty{80}{\percent}\\
+Low-voltage transformers & loaded to at most \qty{80}{\percent}\\
+UPS & efficiency \qty{96}{\percent}, loaded to at most \qty{90}{\percent}, \qty{5}{\minute} of storage\\
+Generators & \qty{3}{\mega\watt}, loaded to at most \qty{90}{\percent}, load steps of at most \qty{50}{\percent}\\
+Harmonic spectra, 5th, 7th, 11th, 13th & active front end \qtylist{2.0;1.5;1.0;0.8}{\percent}; 12-pulse rectifier \qtylist{1.5;1.0;6.0;4.5}{\percent}\\\bottomrule
+\end{tabularx}\end{table}
+
+\chapter{Requirements and Results}\label{app:trace}
+\Cref{tab:trace} links each requirement of the project to its result. ``Reported'' marks a result without a pass criterion. The codes are the names used in the project files.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{35mm}L{43mm}L{54mm}L{19mm}@{}}
+\caption[Requirements and results]{Requirements and results.}\label{tab:trace}\\\toprule
+Case & Requirement & Result & Status\\\midrule\endfirsthead
+\multicolumn{4}{@{}l}{\small\textbf{\tablename~\thetable.} Requirements and results (continued).}\\[3pt]\toprule
+Case & Requirement & Result & Status\\\midrule\endhead
+\bottomrule\endfoot
+\tabin{trace}
+\end{longtable}\endgroup

@@ -1,0 +1,42 @@
+\chapter{Converter Behavior}\label{ch:converters}
+\section{Lowest stable grid strength}
+Grid-following control works at Abilene. The site has an SCR of \num{\SiteSCR} on the full \qty{1000}{\mega\watt} of solar, wind and battery after the worst outage, and the control stays stable down to an SCR between \num{\GFLmin} and \num{\GFLmax}, depending on its settings and on the program (\cref{tab:scr}). Grid-forming control stays stable down to about \num{\GFMmax}.
+
+\begin{table}[htb]\centering\small
+\caption[Lowest stable short-circuit ratio]{Lowest stable SCR of the converter plant in three programs, by bandwidth of the phase-locked loop and X/R ratio of the grid.}\label{tab:scr}
+\begin{tabular}{@{}lN{2.0}N{1.2}N{1.2}N{1.2}@{}}\toprule
+Control & {X/R} & {Python} & {MATLAB} & {PSCAD}\\\midrule
+\tabin{scr}\bottomrule
+\end{tabular}\end{table}
+
+A faster phase-locked loop and a higher X/R ratio both raise the limit. The detailed models need an SCR that is higher by \numrange{\ScrLo}{\ScrHi} than the averaged Python model, so the averaged model is slightly optimistic. MATLAB and PSCAD agree within \num{\ScrMP}, one step of the search. The two use the same control equations, which makes this a check of the network solution and of the coding, and not of the control design.
+
+\begin{figure}[htb]\centering\includegraphics[width=.92\linewidth]{pscad_case}
+\caption[Converter plant in PSCAD]{Converter plant as built in PSCAD. One circuit per phase with converter, filter and grid is on the left and the sampled plant control on the right.}\label{fig:pscad}
+\end{figure}
+
+\section{Recovery from a voltage dip}
+\Cref{fig:emt} compares the two types of control during a dip to \qty{0.3}{\pu} that lasts \qty{150}{\milli\second}. At an SCR of 2 the grid-following plant does not recover, while the grid-forming plant recovers at both strengths. MATLAB and PSCAD ran \DipCases{} dip cases with the plant of~\cref{fig:pscad}. All of them ride through in both programs, and the voltages during the dip agree within \qty{\DipDV}{\pu} (\cref{fig:emtcheck}).
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{emt}
+\caption[Voltage dip with both types of control]{Voltage at the plant during and after a dip to \qty{0.3}{\pu}, from the averaged model, with (a) grid-following and (b) grid-forming control.}\label{fig:emt}
+\end{figure}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{emt_check}
+\caption[Converter plant in three programs]{Converter plant in three programs. (a) Lowest stable SCR with grid-following control. (b) Dip with grid-following control at an SCR of 3. (c) Dip with grid-forming control at an SCR of 20. (d) Dip with grid-forming control at an SCR of 5 and a switching bridge. In (b) to (d) the dashed PSCAD curve lies on the MATLAB curve.}\label{fig:emtcheck}
+\end{figure}
+
+\section{Pole slip on a strong grid}\label{sec:slip}
+Grid-forming control has a weakness that appears on strong grids. At an SCR of 20 the plant seems to recover from the dip, drifts for more than a second and then slips a pole. Its power reverses to \qty{\SlipP}{\pu} before it settles \qty{\SlipT}{\second} after the fault. The likely cause is the current limiter. It holds the output down during the fault while the control keeps advancing its angle.
+
+One remedy was tested in MATLAB. It holds the angle and limits the current reference while the limiter is active. \Cref{tab:slip} shows that it cures the three-phase dip but moves the problem to single-phase faults, where the plant recovered without it.
+
+\begin{table}[htb]\centering\small
+\caption[Settling time with grid-forming control]{Settling time of the grid-forming plant in seconds, as designed and with the remedy, in MATLAB.}\label{tab:slip}
+\begin{tabular}{@{}lllll@{}}\toprule
+Fault & SCR & As designed & \multicolumn{2}{l}{With the remedy}\\\cmidrule(l){4-5}
+ & & averaged bridge & averaged bridge & switching bridge\\\midrule
+\tabin{slip}\bottomrule
+\end{tabular}\end{table}
+
+This matters for the project because the SCR depends on the rating it is referred to. The value of \num{\SiteSCR} belongs to \qty{1000}{\mega\watt}. A \qty{200}{\mega\watt} battery alone would see five times as much, about \num{\SiteSCRBatt}, which lies in the range where the slip occurs. A supplier of grid-forming equipment should therefore demonstrate recovery at an SCR of 20 or more, for balanced and unbalanced faults.

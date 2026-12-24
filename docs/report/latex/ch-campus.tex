@@ -1,0 +1,91 @@
+\chapter{Campus Electrical Design}\label{ch:campus}
+\section{Arrangement}
+Four transformers step \qty{500}{\kilo\volt} down to four separate \qty{34.5}{\kilo\volt} sections. They feed six blocks of \qty{50}{\mega\watt}, each with two supply paths down to the \qty{480}{\volt} switchboards (\cref{tab:campusdesign,fig:etap}). One block carries \qty{\ITblock}{\mega\watt} of computing load; the rest is cooling, auxiliaries and losses.
+
+\begin{table}[htb]\centering\small
+\caption[Main campus equipment]{Main campus equipment. Ratings are assumed typical values.}\label{tab:campusdesign}
+\begin{tabular}{@{}lll@{}}\toprule
+Equipment & Number & Rating\\\midrule
+\tabin{campusdesign}\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{etap_oneline}
+\caption[Campus one-line diagram in ETAP]{One-line diagram of the campus in ETAP with the original feeder arrangement. One block is modeled down to \qty{480}{\volt}. Bus names were added to the drawing.}\label{fig:etap}
+\end{figure}
+
+\section{Loss of a main transformer}\label{sec:mains}
+The original arrangement does not survive the loss of a main transformer. Blocks were fed in fixed pairs, three from sections A1 and B1 and three from A2 and B2. When A1 fails, its whole load moves to B1, and the transformer there is loaded to \qty{\MainPaired}{\percent} of its rating.
+
+The revised arrangement in~\cref{fig:feeders} crosses the feeders of the last two blocks. A loss of A1 then divides its load between B1 and B2. This alone is not enough. One healthy block must also move its load from B1 to its other path, which brings all three remaining transformers to about \qty{100}{\mega\watt}. \Cref{tab:mains} shows that the highest loading then is \qty{\MainCross}{\percent}, including losses, for the loss of any of the four. The loss of any one of the \PathN{} block feeders loads a main transformer to at most \qty{\PathMain}{\percent}.
+
+\begin{figure}[htb]\centering
+\begin{tikzpicture}[font=\footnotesize,x=1cm,y=1cm,bus/.style={line width=1.6pt},f/.style={line width=.7pt},blk/.style={draw,minimum width=15mm,minimum height=7mm,align=center,fill=white}]
+\foreach \n/\y in {A1/3.0,A2/2.4,B1/1.8,B2/1.2}{\draw[bus] (0,\y)--(14.2,\y);\node[left] at (0,\y) {\n};}
+\foreach \k/\a/\b in {1/3.0/1.8,2/2.4/1.2,3/3.0/1.8,4/2.4/1.2}{
+ \pgfmathsetmacro{\x}{2.3*\k-1.0}\node[blk] (b\k) at (\x,-.3) {Block \k};
+ \draw[f] (\x-.4,\a)--(\x-.4,.05);\draw[f] (\x+.4,\b)--(\x+.4,.05);\fill (\x-.4,\a) circle (2pt);\fill (\x+.4,\b) circle (2pt);}
+\foreach \k/\a/\b in {5/3.0/1.2,6/2.4/1.8}{
+ \pgfmathsetmacro{\x}{2.3*\k-1.0}\node[blk,line width=1.2pt] (b\k) at (\x,-.3) {Block \k};
+ \draw[f] (\x-.4,\a)--(\x-.4,.05);\draw[f,dashed] (\x+.4,\b)--(\x+.4,.05);\fill (\x-.4,\a) circle (2pt);\fill (\x+.4,\b) circle (2pt);}
+\end{tikzpicture}
+\caption[Revised feeder arrangement]{Revised feeder arrangement between the four \qty{34.5}{\kilo\volt} sections and the six blocks. Dots mark connections. The two dashed feeders are the ones that were crossed.}\label{fig:feeders}
+\end{figure}
+
+\begin{table}[htb]\centering\small
+\caption[Transformer loading with one main transformer out]{Highest loading in percent of rating, including losses, and lowest voltage inside the campus with one main transformer out.}\label{tab:mains}
+\begin{tabular}{@{}lN{3.1}N{3.1}N{3.1}N{1.3}l@{}}\toprule
+Arrangement & {Main, all in} & {Main, one out} & {Block, one out} & {Voltage (pu)} & Verdict\\\midrule
+\tabin{mains}\bottomrule
+\end{tabular}\end{table}
+
+The result has a condition. The transfer of the healthy block must happen before the overloaded transformer trips, and the controls that do it were not modeled. The commercial programs were run on the original arrangement and were not repeated on the revised one.
+
+\section{Voltage, faults and protection}
+With automatic tap changers on the main transformers, every campus bus stays between \qty{\CampusVmin}{\pu} and \qty{\CampusVmax}{\pu}, also with one transformer out. With all taps fixed at nominal, ETAP finds \qty{\EtapVmin}{\percent} at the \qty{480}{\volt} switchboard, which is the edge of the permitted band. Tap changers are therefore needed.
+
+All switchgear can interrupt the calculated fault currents (\cref{tab:campusfaults}). The highest duty is \qty{\DutyMax}{\percent}, at the \qty{480}{\volt} switchboard. PowerFactory gives between \qty{\PfLow}{\percent} less and \qty{\PfHigh}{\percent} more than the design calculation, mainly because it includes the contribution of the motors to faults at \qty{34.5}{\kilo\volt}.
+
+\begin{table}[htb]\centering\small
+\caption[Campus fault currents]{Three-phase fault currents in the campus. The duty uses the higher of the two maximum values.}\label{tab:campusfaults}
+\begin{tabular}{@{}lN{2.1}N{2.1}N{2.1}N{2.1}N{2.0}@{}}\toprule
+Bus & \multicolumn{2}{c}{Design (kA)} & {PowerFactory} & {Breaker} & {Duty}\\\cmidrule(lr){2-3}
+ & {minimum} & {maximum} & {maximum (kA)} & {(kA)} & {(\%)}\\\midrule
+\tabin{campusfaults}\bottomrule
+\end{tabular}\end{table}
+
+Arc-flash energy depends mostly on the clearing time. At the \qty{480}{\volt} switchboard and maximum fault current, a trip after \qty{0.30}{\second} gives \qty{\ArcSlow}{\calorie\per\square\centi\meter}, and arc-flash relays that clear in \qty{0.08}{\second} reduce it to \qty{\ArcFast}{\calorie\per\square\centi\meter}. Such relays are recommended. \Cref{tab:arc} compares the two editions of the guide at the fault currents that ETAP calculates. Relay grading keeps \qty{0.30}{\second} between stages at the fault currents that were checked. A full time-current study was not made, and no category of protective equipment was assigned, because that is the decision of the responsible engineer.
+
+\begin{table}[htb]\centering\small
+\caption[Arc-flash energy in both editions of IEEE 1584]{Arc-flash energy at the fault currents calculated by ETAP, in cal/cm\textsuperscript{2}.}\label{tab:arc}
+\begin{tabular}{@{}lN{1.2}N{2.1}N{2.2}N{2.2}N{2.2}@{}}\toprule
+Bus & {Clearing} & {Fault} & \multicolumn{2}{c}{IEEE 1584-2002} & {IEEE 1584-2018}\\\cmidrule(lr){4-5}\cmidrule(l){6-6}
+ & {time (s)} & {current (kA)} & {Python} & {ETAP} & {ETAP}\\\midrule
+\tabin{arc}\bottomrule
+\end{tabular}\end{table}
+
+\section{Harmonics}
+Only one of six combinations of capacitors and cooling drives meets the limit for current distortion at the connection point (\cref{tab:harmonics,fig:campus}). It uses drives with an active front end and capacitors detuned by \qty{7}{\percent}, and its TDD of \qty{\HarmTDD}{\percent} is close to the limit of \qty{2.5}{\percent}. Plain capacitors resonate with the grid near harmonic order \num{\HarmRes} and make the distortion worse. The harmonic spectra are assumed. The margin is small enough that measured spectra are needed before the design can claim compliance.
+
+\begin{table}[htb]\centering\small
+\caption[Harmonic distortion]{Harmonic distortion with six combinations of capacitors and cooling drives.}\label{tab:harmonics}
+\begin{tabular}{@{}llN{2.1}N{1.1}N{2.2}l@{}}\toprule
+Capacitors & Cooling drives & \multicolumn{2}{c}{Voltage distortion (\%)} & {TDD (\%)} & Verdict\\\cmidrule(lr){3-4}
+ & & {\qty{34.5}{\kilo\volt}} & {\qty{500}{\kilo\volt}} & {\qty{500}{\kilo\volt}} & \\\midrule
+\tabin{harmonics}\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{campus}
+\caption[Fault currents and harmonic distortion]{(a) Largest three-phase fault current from the utility at each level of the campus against the breaker rating. (b) Current distortion at \qty{500}{\kilo\volt} for the combinations of~\cref{tab:harmonics}, in two programs.}\label{fig:campus}
+\end{figure}
+
+\section{Redundancy and standby supply}
+Three arrangements of the block supply were tested against the same list of failures. \Cref{tab:redundancy} counts the cases in which computing load is lost. With shared spare capacity, where four transformers carry the load of three, the failure of the \qty{13.8}{\kilo\volt} bus already interrupts the load on its own. Two complete supplies (2N) cover all single failures while the utility is available, but lose load in \TwoNLoss{} of \RedCases{} cases in total, when a generator section fails during a utility outage or a second element fails during maintenance.
+
+\begin{table}[htb]\centering\small
+\caption[Cases in which computing load is lost]{Cases in which computing load is lost, out of the number tested.}\label{tab:redundancy}
+\begin{tabular}{@{}llll@{}}\toprule
+Condition & Shared spare & Two supplies & Three trains\\\midrule
+\tabin{redundancy}\bottomrule
+\end{tabular}\end{table}
+
+Three independent trains, each with its own \qty{60}{\mega\VA} path and eleven generators, cover all \RedCases{} cases. The generators take over the load within \qty{\PickupThree}{\second}, and the batteries last \qty{\UpsTime}{\second}. This raises the number of generators per block from \SetsTwo{} to \SetsThree{} and requires that every load has three independent inputs. If maintenance, a failure and a utility outage coincide, \ExtraFail{} of \ExtraAll{} cases still lose load. Covering those as well would take \SetsBound{} generators per block and leave a margin of only \qty{\BoundMargin}{\mega\watt}. The study does not price these options or confirm that the equipment fits the site.

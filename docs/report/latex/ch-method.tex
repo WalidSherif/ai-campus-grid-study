@@ -1,0 +1,92 @@
+\chapter{System Data and Method}\label{ch:method}
+\section{Grid model}
+ACTIVSg2000 has \num{\NBus} buses, \num{\NBranch} branches (lines and transformers) and \num{\NGen} generators, and its published case serves \qty{\BaseLoad}{\mega\watt} of load. It is distributed with MATPOWER~\cite{birchfield,matpower}. The load flow used in this study is a Newton--Raphson solver with reactive power limits, written for the project. \Cref{tab:base} compares its solution of the unmodified case with three others. The differences are too small to matter in any later result, so the data were read correctly and the network equations agree with those of the other programs.
+
+\begin{table}[htb]\centering\small
+\caption[Check of the unmodified grid]{Check of the unmodified grid. Voltage differences are the largest over all buses.}\label{tab:base}
+\begin{tabularx}{\linewidth}{@{}YL{74mm}@{}}\toprule
+Check & Result\\\midrule
+Published MATPOWER solution & voltage within \qty{\BaseDV}{\pu}\\
+pandapower~\cite{pandapower}, same reactive limits & voltage within \qty{\BaseDVpp}{\pu}; losses \qty{\BaseLoss}{\mega\watt} in both\\
+PowerFactory 15.1 & voltage within \qty{\BaseDVpf}{\pu}, angle within \qty{\BaseDApf}{\degree}\\
+Intact grid & voltages \qtyrange{\BaseVmin}{\BaseVmax}{\pu}, highest loading \qty{\BaseLd}{\percent}\\
+Outage of each branch in turn & \BaseViol{} violations in \BaseViolOut{} of \num{\NBranch} outages; \NIsland{} outages isolate one or more buses\\\bottomrule
+\end{tabularx}\end{table}
+
+The published rating of many lines is too low for the load growth assumed in the planning model. A reference plan was therefore made first, without the project. It raises \BaselineN{} branch ratings at an estimated capital cost of \musd{\BaselineCapex}. This plan is part of every later case, with and without the project, so it does not affect the comparison between alternatives.
+
+\section{Project data}
+The campus draws \qty{300}{\mega\watt} at a power factor of 0.95. The solar and wind plant is rated \qty{800}{\mega\watt} and can hold a power factor of 0.95 in both directions. The battery consists of up to four modules of \qty{50}{\mega\watt} and \qty{200}{\mega\watt\hour}. Six configurations were defined. Plan A connects the campus alone. Plan B adds the solar and wind. Plan C adds the full battery with grid-following control, and Plan D the same battery with grid-forming control. Plan E would add reactive support, and Plan F lets the model choose line upgrades and battery size freely.
+
+\section{Planning model}\label{sec:model}
+The planning model selects branch upgrades, battery modules and the dispatch of \num{24} three-hour blocks that together represent \qty{8760}{\hour}. It uses the linear (DC) network equations and includes every branch outage that does not isolate a bus. One load site and one solar and wind site are fixed in each run, and the runs are then compared. The symbols are listed after the table of contents.
+
+The objective is the annual cost of upgrades, storage and operation:
+\begin{equation}\label{eq:objective}
+\min\ \sum_{l\in\mathcal{L}}\kappa_l u_l+\kappa^{\mathrm{b}}m+\sum_{t\in\mathcal{T}}w_t\Bigl[\sum_{g\in\mathcal{G}}c_g\,p_{g,t}+c^{\mathrm{w}}b^{-}_t+c^{\mathrm{c}}(A_t-r_t)+c^{\mathrm{o}}\sum_{l\in\mathcal{L}}o_{l,t}\Bigr].
+\end{equation}
+Supply meets demand in each block,
+\begin{equation}\label{eq:balance}
+\sum_{g\in\mathcal{G}}p_{g,t}+G_t+r_t+b^{-}_t-b^{+}_t=D_t+D^{\mathrm{c}},\qquad 0\le p_{g,t}\le\bar P_g,\quad 0\le r_t\le A_t,
+\end{equation}
+where $G_t$ is the fixed output of nuclear, hydro and existing solar and wind units. The battery follows
+\begin{equation}\label{eq:battery}
+e_{t+1}=e_t+3\Bigl(\eta\,b^{+}_t-\frac{b^{-}_t}{\eta}\Bigr),\qquad b^{+}_t+b^{-}_t\le 50\,m,\quad e_t\le 200\,m,\quad m\in\{0,\dots,4\},
+\end{equation}
+and returns to its starting energy at the end of each representative day. Let $f_{l,t}$ be the flow on branch $l$ obtained from the injections at every bus and the factors $H_{l,n}$. The security limits are
+\begin{equation}\label{eq:security}
+\bigl|f_{l,t}+\Lambda_{l,k}f_{k,t}\bigr|\le\bar F_l\,(1+0.5\,u_l)+o_{l,t},\qquad u_l\in\{0,1\},\quad o_{l,t}\ge 0,
+\end{equation}
+for every branch $l$, block $t$ and outage $k\in\mathcal{K}$, and for the intact grid with $\Lambda_{l,k}=0$.
+
+An upgrade raises the rating by half at unchanged impedance, which keeps the distribution factors constant and the model linear. The planning rating $\bar F_l$ is \qty{95}{\percent} of the published rating to leave room for reactive flow. The overload variable $o_{l,t}$ is priced at \usd{2000} per megawatt-hour. It is a modeling penalty, not money that anyone pays, and it is reported separately for that reason.
+
+The number of possible security constraints is too large to write out in full. The solver starts without them, checks every branch, outage and block against the solution, adds the violated constraints and solves again until none remains. HiGHS~\cite{highs} solves each mixed-integer problem to a relative gap of \num{1e-6}, which leaves an uncertainty of at most \usd{\GapUSD} per year in any objective. Capital costs become annual costs through the capital recovery factor
+\begin{equation}\label{eq:crf}
+\mathrm{CRF}(i,n)=\frac{i(1+i)^n}{(1+i)^n-1},
+\end{equation}
+with a discount rate $i$ of \qty{8}{\percent} and a life $n$ of 40~years for wires, 15 for the battery and 30 for reactive support and for the solar and wind plants. All costs in this report are differences from an optimized case without the project. \Cref{app:data} lists the prices and profiles.
+
+\section{AC security check}\label{sec:rules}
+The DC model ignores voltage. Each plan was therefore rebuilt as a full AC case at four operating points, namely the system peak, the evening peak, a block with high renewable output and low load, and the block with the lightest load. At each point the intact grid and all \num{\NBranch} single branch outages were solved, which follows the idea of the single-contingency tests in NERC TPL-001~\cite{tpl001} without claiming compliance. The limits are \qtyrange{0.95}{1.05}{\pu} for the intact grid and \qtyrange{0.90}{1.10}{\pu} after an outage, for buses above \qty{60}{\kilo\volt}, and a loading of \qty{100}{\percent}.
+
+A violation counts against the project only if the project causes it. Each outage is solved with and without the project, and the same element is compared. A new or worsened violation is material if the voltage changes by at least \qty{0.005}{\pu} or the loading by at least \qty{30}{\mega\VA}; smaller ones are reported as marginal. An outage that has no solution is solved again without the project to see whether the problem is new. Outages that isolate a bus are counted separately. The loss of a generator is studied in the dynamic simulation and not in this check. This rule measures the effect of the project. A pass does not mean that the grid as a whole is secure.
+
+Two operating assumptions affect the result. Generators with zero active output stay connected and support voltage, which is optimistic and is tested in~\cref{sec:support}. Capacitors are switched off where light load raises the voltage above \qty{1.05}{\pu}.
+
+\section{Dynamic model}
+The dynamic model represents the whole grid in ANDES~\cite{andes} with \num{\NStates} state variables. Every synchronous plant has a round-rotor machine model with an exciter, and \qty{40}{\percent} of the thermal plants and all hydro plants have a governor. Existing and new solar and wind plants use the standard positive-sequence converter models, and the grid-forming battery uses a droop model. \Cref{app:data} lists the parameters.
+
+Oscillations were studied on the linearized model. With the differential and algebraic variables collected in $\mathbf z$ and a small disturbance $\mathbf u$ of the load at Wadsworth,
+\begin{equation}\label{eq:linear}
+\mathbf E\,\dot{\mathbf z}=\mathbf J\,\mathbf z+\mathbf B\,\mathbf u,\qquad
+\zeta=\frac{-\sigma}{\sqrt{\sigma^2+\omega^2}},\qquad
+\mathbf z(\mathrm j\omega)=(\mathrm j\omega\mathbf E-\mathbf J)^{-1}\mathbf B\,\mathbf u,
+\end{equation}
+where $\mathbf E$ is singular and an eigenvalue $\sigma\pm\mathrm j\omega$ of the pair $(\mathbf J,\mathbf E)$ has the damping ratio $\zeta$. The last expression gives the response of the tie lines to a periodic change of the campus load. The study asks for \qty{5}{\percent} damping and for a frequency above \qty{59.3}{\hertz} after the loss of the largest plant. Load shedding is not modeled.
+
+\section{Converter and campus models}
+A \qty{200}{\mega\watt} converter plant behind a grid equivalent was modeled in three programs. Python uses an averaged model and the eigenvalues of its linearization. MATLAB and PSCAD use three-phase models with sampled control and, in some runs, a switching bridge. The strength of the grid is expressed by the short-circuit ratio,
+\begin{equation}\label{eq:scr}
+\mathrm{SCR}=\frac{S_{\mathrm k}}{P_{\mathrm{rated}}},
+\end{equation}
+where $S_{\mathrm k}$ is the three-phase fault level at the POI, without converters and after the outage that weakens it most, and $P_{\mathrm{rated}}$ is the rated power of the converters.
+
+The campus study follows published standards. Fault currents use the equivalent voltage source of IEC 60909~\cite{iec60909}, relay times the curves of IEEE C37.112~\cite{c37112}, arc-flash energy both editions of IEEE 1584~\cite{ieee1584a,ieee1584b}, and harmonic limits IEEE 519~\cite{ieee519}.
+
+\section{Programs}
+\Cref{tab:programs} lists what each program did. The main calculations were written in Python. The commercial programs repeated selected parts on the same data. The code, input data and result files are kept together in the project folder, and every number in this report is read from those result files.
+
+\begin{table}[htb]\centering\small
+\caption[Programs and their use]{Programs and their use in the study.}\label{tab:programs}
+\begin{tabularx}{\linewidth}{@{}L{37mm}Y@{}}\toprule
+Program & Use\\\midrule
+Python with HiGHS & load flow, outages, site selection, planning model, campus design\\
+ANDES & dynamics of the 2,000-bus grid, nine-bus benchmark\\
+pandapower & check of the load flow\\
+PowerFactory 15.1 & load flow, outages and faults on 2,000 buses, campus faults and harmonics, nine-bus benchmark\\
+PSS/E 36.7 (Xplore) & 28-bus equivalent of the grid, campus faults, nine-bus benchmark\\
+ETAP 19 & 31-bus campus model: load flow, faults and arc flash\\
+MATLAB R2024b & three-phase converter model\\
+PSCAD 4.5 & three-phase converter model\\\bottomrule
+\end{tabularx}\end{table}
