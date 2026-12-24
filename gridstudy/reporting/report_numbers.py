@@ -44,7 +44,7 @@ def sci(v, nd=1):
 
 def row(*c): return " & ".join(str(x) for x in c) + r" \\"
 def tick(ok): return "Pass" if ok else "Fail"
-WORDS = ("no", "one", "two", "three", "four", "five", "six")
+WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 def branch(label):
@@ -396,10 +396,12 @@ def campus():
         x, n = one(f, case="maximum", bus=b), one(f, case="minimum", bus=b); y = p[(p.bus == b) & (p.case == "maximum")]
         nm = re.sub(r"([\d.]+) (kV|V) ", lambda m: rf"\qty{{{m.group(1)}}}{{{chr(92) + 'kilo' if m.group(2) == 'kV' else ''}\volt}} ", b)
         out.append(row(nm, f"{n.ik3_ka:.1f}", f"{x.ik3_ka:.1f}", f"{y.pf_ik3_ka.iloc[0]:.1f}", f"{x.breaker_ka:.1f}", f"{100 * max(x.ik3_ka, y.pf_ik3_ka.iloc[0]) / x.breaker_ka:.0f}"))
-    T["campusfaults"] = out; put("DutyMax", max(p.pf_duty_pct.max(), f[f.case == "maximum"].duty_pct.max()), 0); put("PfLow", -p.diff_pct.min(), 1); put("PfHigh", p.diff_pct.max(), 1)
+    T["campusfaults"] = out; put("DutyMax", max(p.pf_duty_pct.max(), f[f.case == "maximum"].duty_pct.max()), 0); put("PfLow", p.diff_pct.min(), 1); put("PfHigh", p.diff_pct.max(), 1)
     lab = {"no capacitors": "None", "15 Mvar plain capacitor per section": "Plain", "15 Mvar detuned 7 % per section": r"Detuned, 7\,\%"}
-    T["harmonics"] = [row(lab[r.option], "Active front end" if "active" in r.spectrum else "12-pulse rectifier", f"{r.thd_34kv_pct:.1f}", f"{r.thd_hv_pct:.1f}", f"{r.tdd_hv_pct:.2f}", tick(r.status == "pass")) for _, r in h.iterrows()]
-    ok = h[h.status == "pass"]; put("HarmPass", len(ok)); put("HarmTDD", ok.tdd_hv_pct.iloc[0], 2); put("HarmRes", h[h.option.str.contains("plain")].resonance_h.iloc[0], 1); put("IscIl", h.isc_over_il.iloc[0], 0)
+    T["harmonics"] = [row(lab[r.option], "Active front end" if "active" in r.spectrum else "12-pulse rectifier", f"{r.thd_34kv_pct:.1f}", f"{r.thd_hv_pct:.1f}", f"{r.tdd_hv_pct:.2f}", tick(r.totals == "pass"), str(r.orders_over).replace(" ", ", ")) for _, r in h.iterrows()]
+    ok = h[h.totals == "pass"]
+    if len(ok) != 1 or (h.status == "pass").any(): raise ValueError("the harmonic verdicts changed: rewrite the section")
+    ok = ok.iloc[0]; put("HarmTDD", ok.tdd_hv_pct, 2); put("HarmOrders", str(ok.orders_over).replace(" ", ", ")); put("HarmWorst", ok.worst_order); put("HarmWorstPct", ok.worst_order_pct, 2); put("HarmWorstLimit", ok.worst_order_limit, 2); put("HarmRes", h[h.option.str.contains("plain")].resonance_h.iloc[0], 1); put("IscIl", h.isc_over_il.iloc[0], 0)
     af = lambda b, w: a[(a.fault == "maximum") & (a.bus == b) & a.clearing.str.contains(w)].iloc[0]
     put("ArcSlow", af("480 V switchboard", "short-time").e_cal, 1); put("ArcFast", af("480 V switchboard", "relay").e_cal, 1); put("ArcMV", af("13.8 kV block bus", "main 51").e_cal, 1); put("ArcMVfast", af("13.8 kV block bus", "relay").e_cal, 1)
     s2, m2, u2 = (q[(q.topology == "2N") & (q.event == e)] for e in ("single failure", "failure during maintenance", "single failure during utility loss"))

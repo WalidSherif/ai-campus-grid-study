@@ -5,6 +5,7 @@ import json, math
 
 import numpy as np
 
+from ..planning.selection import cheapest, plans
 from .report_numbers import EVE, HIGH, LIGHT, PEAK, R, SNAP, T, WORDS, csv, js, one, put, row, sci, tick
 
 
@@ -18,25 +19,29 @@ def reserve():
     """Plans under the primary reserve rule, their check in ANDES, sensitivities and weather years."""
     a, m = csv("reserve/alternatives.csv"), csv("reserve/margin.csv")
     if (a.blocks_below_limit.drop(a.index[a.tag == "unsecured"]) > 0).any(): raise ValueError("a secured plan misses the limit in the simple model")
-    b = a.sort_values("net_cost").drop_duplicates("tag").set_index("tag"); old = csv("optimize/alternatives.csv").sort_values("net_cost").drop_duplicates("tag").set_index("tag")
+    b = plans(a); old = csv("optimize/alternatives.csv").sort_values("net_cost").drop_duplicates("tag").set_index("tag")
     names, out = {"A": "Campus only", "B": "Campus, solar and wind", "C": "B with the full battery, grid-forming", "F": "Wires and battery optimized"}, []
     for t, n in names.items():
-        r = b.loc[t]; parts = [r.net_fuel, r.net_no_load, r.net_grid + r.net_overload, r.net_bess + r.net_wear + r.net_curtail + r.net_reserve]
-        if abs(r.net_overload) > 0.005: raise ValueError(f"plan {t}: the penalty needs its own column")
+        r = b.loc[t]; parts = [r.net_fuel, r.net_no_load, r.net_grid, r.net_bess + r.net_wear + r.net_curtail + r.net_reserve, r.net_overload]
         if not math.isclose(sum(parts), r.net_cost, abs_tol=1e-6): raise ValueError(f"plan {t}: parts do not add up")
         out.append(row(t, n, z(r.bess_mw, 0), *(z(v) for v in parts), z(r.net_cost), z(old.loc[t].net_cost)))
     T["reserveplans"] = out
     ref, free = a[a.tag == "reference"].iloc[0], a[a.tag == "unsecured"].iloc[0]; keys = [c for c in a if c.startswith("cost_") and c != "cost_capex_grid"]      # capital is already in the annual wire cost
     put("RvSecurityCost", (ref[keys].sum() - free[keys].sum()) / 1e6, 0); put("RvUpsRef", WORDS[len(json.loads(ref.upgrades))]); put("RvUpsCap", WORDS[len(json.loads(b.loc["F"].upgrades))].capitalize())
-    e = csv("reserve/sensitivity.csv").set_index("tag"); put("RvPlantLines", (e.loc["S:line limits after a whole plant loss|ref"][keys].sum() - ref[keys].sum()) / 1e6, 0); put("RvUnsecured", free.lowest_hz, 1)
+    e = csv("reserve/sensitivity.csv").set_index("tag"); x = e.loc["S:line limits after a whole plant loss|ref"]; y = (x.cost_overload - ref.cost_overload) / 1e6
+    put("RvPlantLines", (x[keys].sum() - ref[keys].sum()) / 1e6 - y, 0); put("RvPlantLinesPenalty", y, 0); put("RvUnsecured", free.lowest_hz, 1); put("RvLooseHz", min(e.loc[f"S:reserve margin -10 %|{k}"].lowest_hz for k in ("F", "ref")), 2)
     f = b.loc["F"]
     for k, t in (("F", "F"), ("A", "A"), ("C", "C")): put(f"RvObj{k}", b.loc[t].net_cost, 2)
     put("RvBess", f.bess_mw, 0); put("RvBessMWh", f.bess_mwh, 0); put("RvBatteryAdd", b.loc["C"].net_cost - f.net_cost, 1); put("RvFuelF", f.net_fuel, 2); put("RvNoLoadF", f.net_no_load, 2); put("RvWireF", f.net_grid, 2)
     ups = json.loads(f.upgrades); put("RvUps", WORDS[len(ups)]); put("RvCapex", f.cost_capex_grid / 1e6, 2) if "cost_capex_grid" in f else None
     s = a[a.tag == "F"].set_index(["load_poi", "re_poi"]).net_cost; w = int(f.load_poi)
     for k, i in (("ParisOne", 203), ("ParisTwo", 111), ("Abilene", 311)): put(f"RvSite{k}", s[w, i], 2)
-    put("RvGapLo", a.bound_gap_usd.min() / 1e6, 1); put("RvGap", a.bound_gap_usd.max() / 1e6, 1); put("RvSiteOther", a[(a.tag == "F") & (a.load_poi != w)].net_cost.min(), 1); put("RvCases", len(a)); put("RvRoomF", f.reserve_twh * 1e6 / 8760, 0); put("RvRoomGrid", ref.reserve_twh * 1e6 / 8760, 0)
+    put("RvGapLo", a.bound_gap_usd.min() / 1e6, 1); put("RvGap", a.bound_gap_usd.max() / 1e6, 1); o = cheapest(a, "F"); put("RvSiteLowest", o.net_cost, 2); put("RvSiteLowestName", o.load_name.split(" ", 1)[1].rsplit(" ", 1)[0].title()); put("RvSiteLead", f.net_cost - o.net_cost, 2); put("RvSiteGap", f.bound_gap_usd / 1e6, 1); put("RvCases", len(a)); put("RvRoomF", f.reserve_twh * 1e6 / 8760, 0); put("RvRoomGrid", ref.reserve_twh * 1e6 / 8760, 0)
     put("RvMarginLo", m.margin.min(), 2); put("RvMarginHi", m.margin.max(), 2); put("RvTarget", js("reserve/margin.json")["target_hz"], 2)
+    # both nuclear units of the largest station, which the rule leaves out
+    n = csv("reserve/station.csv"); x = n[~n.feasible].iloc[0]
+    if n.covered.any(): raise ValueError("the rule can cover the whole station now: rewrite its limits")
+    put("RvStation", n.loss_mw.iloc[0], 0); put("RvStationLo", min(ref.station_lowest_hz, f.station_lowest_hz), 1); put("RvStationHi", max(ref.station_highest_hz, f.station_highest_hz), 1); put("RvStationNeed", x.reserve_needed_mw, 0); put("RvStationSpare", x.spare_capacity_mw, 0)
     # full simulation
     c, u = csv("reserve_check/trips.csv"), js("reserve_check/summary.json")
     if not c.finished.all(): raise ValueError("a check run stopped early")
@@ -58,7 +63,7 @@ def reserve():
            "governors on 30 % of thermal plants": r"Governors on 30\,\% of thermal capacity", "governors on 60 % of thermal plants": r"Governors on 60\,\% of thermal capacity", "reserve offered at 5 USD/MWh": r"Reserve priced at \qty{5}{USD\per\mega\watt\hour}",
            "no-load fuel -50 %": r"No-load fuel $-$50\,\%", "no reserve rule": r"No reserve rule", "no line limits": r"No line limits", "line limits after a whole plant loss": r"Line limits after a whole plant loss"}
     if {x[2:].split("|")[0] for x in q.tag} != set(lab): raise ValueError("the list of reserve sensitivities changed")
-    T["reservesensitivity"] = [row("Base assumptions", z(f.bess_mw, 0), z(f.bess_mwh, 0), len(ups), z(f.net_cost))] + [row(lab[r.tag[2:].split("|")[0]], z(r.bess_mw, 0), z(r.bess_mwh, 0), int(r.n_upgrades), z(r.net_cost)) for r in q.itertuples()]
+    T["reservesensitivity"] = [row("Base assumptions", z(f.bess_mw, 0), z(f.bess_mwh, 0), len(ups), z(f.net_cost), z(f.net_overload))] + [row(lab[r.tag[2:].split("|")[0]], z(r.bess_mw, 0), z(r.bess_mwh, 0), int(r.n_upgrades), z(r.net_cost), z(r.net_overload)) for r in q.itertuples()]
     y = csv("reserve/weather.csv"); e = y.pivot(index="year", columns="re_poi", values="net_cost"); h = y.pivot(index="year", columns="re_poi", values="re_gwh"); d = e[111] - e[311]
     T["reserveweather"] = [row(k, f"{h.loc[k, 311]:.0f}", f"{h.loc[k, 111]:.0f}", z(e.loc[k, 311]), z(e.loc[k, 111]), z(d[k])) for k in e.index]
     put("RvWeatherLo", e[311].min(), 1); put("RvWeatherHi", e[311].max(), 1); put("RvWeatherGapLo", d.min(), 2); put("RvWeatherGapHi", d.max(), 2)
@@ -82,6 +87,15 @@ def standby():
     x = s["triple_outages"]["4x10"]; put("SbTripleN", x["placements"]); put("SbTripleFail", x["conservative_failed"]); put("SbTripleFailDetail", x["detailed_failed"])
     f = one(st[st.option == "4x10"], stress="sets that fail to start in every train", value="1") if st.value.dtype == object else one(st[st.option == "4x10"], stress="sets that fail to start in every train", value=1.0)
     put("SbStartMw", f.worst_capacity_mw, 1); put("SbStartFail", int(f.conservative_failed_pairs)); put("SbStartFailDetail", int(f.detailed_failed_pairs))
+    f = csv("standby_options/failure_to_start.csv"); f = f[(f.option == "4x10") & (f.outage == "two trains lost")].sort_values("failure_to_start")
+    if f.failure_to_start.tolist() != [0.0013, 0.0066, 0.0165]: raise ValueError("the failure rates changed: rewrite the limits of the standby design")
+    for k, v in zip(("Low", "Mid", "High"), f.unserved_equal_share): put(f"SbStart{k}", 100 * v, 1)
+    put("SbSplitLow", 100 * f.unserved_any_split.iloc[0], 2); put("SbSplitHigh", 100 * f.unserved_any_split.iloc[-1], 1)
+    six = t.loc["6x5"]; put("SbSixDetail", int(70 - six.detailed_categories))
+    # generator price at which the new layout costs as much as the old one, all other prices in the middle
+    k = csv("standby_options/cost_items.csv"); g = k.item == "generator, USD/kW"; d = lambda n: k[(k.option == n) & ~g].middle.sum(); kw = lambda n: k[(k.option == n) & g].amount.iloc[0]
+    put("SbBreakEven", round((d("3x11") - d("4x10")) / (kw("4x10") - kw("3x11")), -1), 0)
+    k = csv("standby_options/revised_outage_summary.csv").set_index("kind"); put("SbTransfer", int(k.loc["main + train"].coordinated)); put("SbTransferAll", int(k.loc["main + train"].cases)); put("SbTransferMain", k.loc["main + train"].main_pct, 1); put("SbTwoMain", WORDS[int(k.loc["main + main"].blocks_on_generators)])
     m = csv("standby_options/margins.csv").set_index("quantity"); put("SbDerate", 100 * m.loc["Lowest derating with full supply"].required, 1); put("SbSustained", m.loc["Generation at 85 % of nameplate, MW"].available, 1)
     put("SbStates", e["states"]); put("SbFuel", s["fuel"]["gal_per_block"], 0)
     T["sbcauses"] = [row(r.out.replace("generator switchgear section", "generator section").replace("LV critical transformer", "LV transformer").replace("13.8 kV bus", r"\qty{13.8}{\kilo\volt} bus").replace(" + ", " and "), int(r.placements),
@@ -115,19 +129,23 @@ def economics():
     b = s["standby"]; put("EcStandbyLow", b["capital_musd"][0], 0); put("EcStandbyCapital", b["capital_musd"][1], 0); put("EcStandbyHigh", b["capital_musd"][2], 0); put("EcStandbyYear", b["annual_musd"][1], 0)
     put("EcStandbyBefore", b["before_capital_musd"][1], 0); put("EcLosses", s["campus_losses"]["losses_musd_yr"], 2); put("EcSupplyPrice", s["campus_supply_usd_per_mwh"], 1); put("EcSecondSite", s["second_site"]["above_musd_yr"], 2)
     q = csv("reserve/sensitivity.csv").set_index("tag").net_cost; n = q["S:no line limits|F"]; put("EcNoLimits", n, 1); put("EcCongestion", n - s["plan_f"]["net_musd_yr"], 1)
+    w = s["weather"]; put("EcAllWeatherLo", w["with_plants_and_om_musd_yr"][0], 0); put("EcAllWeatherHi", w["with_plants_and_om_musd_yr"][1], 0); put("EcBreakEvenLo", round(w["breakeven_usd_per_kw"][0], -1), 0); put("EcBreakEvenHi", round(w["breakeven_usd_per_kw"][1], -1), 0)
+    put("EcBaseCapital", s["baseline_uprates"]["capital_musd"], 0); put("EcBase", s["baseline_uprates"]["annual_musd"], 1); put("EcBaseCount", len(js("optimize/baseline_plan.json")["upgrades"]))
+    small = ["capital cost of wires +50 %", "capital cost of wires -30 %", "discount rate 6 %", "discount rate 10 %", "reserve margin +10 %", "reserve margin -10 %", "governors on 30 % of thermal plants", "governors on 60 % of thermal plants"]
+    put("EcSmall", max(abs(q[f"S:{k}|F"] - s["plan_f"]["net_musd_yr"]) for k in small), 1)
     y = csv("reserve/weather.csv").pivot(index="year", columns="re_poi", values="re_gwh"); y = y[311] - y[111]; put("EcYieldLo", round(y.min(), -1), 0); put("EcYieldHi", round(y.max(), -1), 0)
     name = {"fuel and generator commitment against the grid without the project": "Fuel and generator commitment, Plan F", "line and transformer uprates against the grid without the project": "Uprates of Plan F",
-            "battery": "Battery", "voltage support and common uprates, with or without the project": "Voltage support and common uprates", "primary reserve for the largest plant loss, with or without the project": "Primary reserve",
+            "uprates the grid needs before any project": "Uprates of the published grid", "further uprates without the project, before the reserve rule": "Further uprates without the project", "battery": "Battery", "voltage support and common uprates, with or without the project": "Voltage support and common uprates", "primary reserve for the largest single loss, with or without the project": "Primary reserve",
             "ratings that keep every branch below 95 % after an outage, with or without the project": r"Ratings for a \qty{5}{\percent} margin", "capital of the solar and wind plants": "Capital", "fixed operation and maintenance": "Maintenance",
             "standby sets, UPS, distribution: capital and upkeep": "Standby supply and distribution", "losses inside the campus": "Losses inside the campus"}
     if set(c.item) != set(name): raise ValueError("the list of cost items changed")
     new = {t for t in name.values() if t.startswith(("Ratings for", "Primary reserve", "Maintenance", "Losses inside"))}
     if c[c.item.map(name).isin(new)].original_musd_yr.any(): raise ValueError("an item marked as not counted has a cost in the first study")
-    put("EcShared", s["support"]["annual_musd"] + s["rating_margin"]["annual_musd"], 1)
+    put("EcShared", s["support"]["annual_musd"] + s["rating_margin"]["annual_musd"], 1); put("EcSharedAll", c[c.level == "shared grid measures"].revised_musd_yr.sum(), 0)
     out = []
     for level, g in c.groupby("level", sort=False):
         out.append(rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{level[0].upper() + level[1:]}}}}}\\")
-        out += [row(r"\quad " + name[r.item], "{--}" if name[r.item] in new else z(r.original_musd_yr), z(r.revised_musd_yr), z(r.revised_capital_musd, 0), {"calculated": "calculated", "estimated unit costs": "unit costs", "published average": "published", "mostly assumed unit costs": "assumed"}[r.status]) for r in g.itertuples()]
+        out += [row(r"\quad " + name[r.item], "{--}" if name[r.item] in new else z(r.original_musd_yr), z(r.revised_musd_yr), z(r.revised_capital_musd, 0), {"calculated": "calculated", "estimated unit costs": "unit costs", "published average, 2022 USD": "published", "mostly assumed unit costs": "assumed"}[r.status]) for r in g.itertuples()]
     T["costlevels"] = out
 
 
@@ -140,66 +158,86 @@ def fault():
         g = b[(b.plant == plant) & (b.q_mvar < 0)].sort_values("q_mvar", ascending=False); put(f"SfAbsorb{k}", np.interp(1e-4, g.xf_min_solver, -g.q_mvar), 0)
     put("SfAbsorbed", -p["initial"]["q_in_model_mvar"], 0)
     f = b[(b.iq_pu < 0) & (b.xf_min_formula > 5e-5)]; put("SfFormulaErr", 100 * (f.xf_min_solver / f.xf_min_formula - 1).abs().max(), 0)
-    d, c, s = csv("integrated/fault_candidates.csv"), csv("integrated/fault_circuit.csv"), js("integrated/severe_fault.json")
-    if not (s["selected"] == s["on_original_schedule"] == "once"): raise ValueError("another fault control was selected: rewrite the fault chapter")
-    lab = {"improved": "Original settings", "quick": r"Fast path, \qty{2}{\milli\second}", "quick_1ms": r"Fast path, \qty{1}{\milli\second}", "quick_over": r"Fast path, \qty{2}{\milli\second}, and overvoltage response",
-           "quick_k1": r"Fast path, \qty{2}{\milli\second}, half the gain", "quick_k1_1ms": r"Fast path, \qty{1}{\milli\second}, half the gain", "quick_k1_over": "Fast path, half the gain, overvoltage response", "once": "Single withdrawal (selected)"}
+    # compared settings: network simulation of three faults and the circuit of both plants with the retuned current loop
+    d, c, s, first = csv("integrated/fault_candidates.csv"), csv("integrated/fault_circuit.csv"), js("integrated/severe_fault.json"), js("fault_study/selection.json")
+    new, old, sel = c[c.current_loop == "retuned"], c[c.current_loop == "original"], s["selected"]
+    if (sel, s["on_original_schedule"], first["selected"]) != ("once_1ms", "once", "once"): raise ValueError("another fault control was selected: rewrite the fault chapter")
+    if old.circuit_ok.any(): raise ValueError("a setting passes with the first current loop: rewrite the fault chapter")
+    ms = lambda t, x: rf"{t}, \qty{{{x}}}{{\milli\second}}"
+    lab = {"improved": "Original settings", "quick": ms("Fast path", 2), "quick_1ms": ms("Fast path", 1), "once": ms("Single withdrawal", 2), "once_1ms": ms("Single withdrawal", 1) + " (selected)",
+           "quick_over": ms("Fast path", 2) + ", overvoltage response", "once_over": ms("Single withdrawal", 2) + ", overvoltage response", "quick_k1": ms("Fast path", 2) + ", half the gain", "quick_k1_1ms": ms("Fast path", 1) + ", half the gain",
+           "once_k1": ms("Single withdrawal", 2) + ", half the gain", "quick_k1_over": "Fast path, half the gain, overvoltage response"}
     if set(d.name) != set(lab): raise ValueError("the list of fault controls changed")
-    T["faultcontrols"] = []
+    T["faultcontrols"], ok = [], []
     for n, t in lab.items():
-        g, e = d[d.name == n], c[c.name == n]
-        T["faultcontrols"].append(row(t, int(g.changes.iloc[0]), f"{g.v_poi_peak.max():.3f}", f"{e.emt_ring_50ms_pu.max():.3f}", z(e.mode_damping_pct.min(), 1), z(e.mode_damping_weaker_pct.min(), 1), tick(g.accepted.all() and e.circuit_ok.all())))
-    ok = [n for n in lab if d[d.name == n].accepted.all() and c[c.name == n].circuit_ok.all()]
-    if ok != ["once"]: raise ValueError(f"settings that pass both solutions: {ok}")
-    put("SfNetworkPass", WORDS[sum(d[d.name == n].accepted.all() for n in lab)].capitalize()); put("SfControls", len(lab)); put("SfControlWord", "eight" if len(lab) == 8 else len(lab))
+        g, e = d[d.name == n], new[new.name == n]; good = bool(g.accepted.all() and e.circuit_ok.all()); ok += [n] * good
+        T["faultcontrols"].append(row(t, int(g.changes.iloc[0]), f"{g.v_poi_peak.max():.3f}", z(one(old, name=n).mode_damping_weaker_pct, 1), z(e.mode_damping_weaker_pct.min(), 1), f"{e.emt_ring_50ms_pu.max():.3f}", tick(good)))
+    if set(ok) != set(s["accepted"]): raise ValueError(f"settings that pass both solutions: {ok}")
     r = lambda n, k="original": one(d, name=n, fault=k)
-    for k, n in (("Old", "improved"), ("New", "once"), ("Fast", "quick_1ms"), ("Slow", "quick")):
+    put("SfNetworkPass", WORDS[len(ok)].capitalize()); put("SfControls", len(lab)); put("SfControlWord", WORDS[len(lab)]); put("SfTie", abs(r("quick_1ms").v_poi_peak - r(sel).v_poi_peak), 4)
+    for k, n in (("Old", "improved"), ("New", sel), ("Fast", "quick_1ms"), ("Slow", "quick")):
         put(f"SfPeak{k}", r(n).v_poi_peak, 3); put(f"SfTerm{k}", r(n).v_re_peak, 3)
-    put("SfPeakMax", d[d.name == "once"].v_poi_peak.max(), 3); put("SfRestore", 1000 * d[d.name == "once"].p_restore_s.max(), 0); put("SfFreq", d[d.name == "once"].f_nadir.min(), 2); put("SfFaultV", r("once").v_poi_fault, 4)
-    w = {n: dict(np.load(R / f"integrated/waves/fault__{n}.npz")) for n in ("improved", "once")}; put("SfQOld", round(w["improved"]["q_re"].max(), -1), 0); put("SfQNew", w["once"]["q_re"][w["once"]["t"] > 1.083].max(), 0)
-    v = csv("emt/fault_plant/comparison.csv"); fast, new = v[v.case == "quick_1ms"], v[v.case == "once"]
-    put("SfRing", fast.ring_50ms_pu.min(), 2); put("SfRingHz", fast.ring_hz.mean(), 0); put("SfRingNew", new.ring_50ms_pu.max(), 3); put("SfRingWeak", v[v.case == "once_weaker"].ring_50ms_pu.max(), 2)
-    h = csv("integrated/fault_strength.csv"); g = h[h.name == "once"].sort_values("network_impedance"); x = np.interp(0, -g.mode_damping_pct[g.network_impedance >= 0.75], g.network_impedance[g.network_impedance >= 0.75])
-    put("SfDampNew", one(g, network_impedance=1.0).mode_damping_pct, 0); put("SfDampFast", one(h, name="quick_1ms", network_impedance=1.0).mode_damping_pct, 0); put("SfLimitZ", x, 1)
-    put("SfLimitScr", np.interp(x, g.network_impedance, g.short_circuit_ratio), 1); put("SfScr", one(g, network_impedance=1.0).short_circuit_ratio, 1)
+    g = d[d.name == sel]; top = g.v_poi_peak.max(); put("SfPeakMax", top, 3); put("SfSpare", 1.2 - top, 3); put("SfRestore", 1000 * g.p_restore_s.max(), 0); put("SfFreq", g.f_nadir.min(), 2); put("SfFaultV", r(sel).v_poi_fault, 4)
+    w = {n: dict(np.load(R / f"integrated/waves/fault__{n}.npz")) for n in ("improved", sel)}; put("SfQOld", round(w["improved"]["q_re"].max(), -1), 0); put("SfQNew", w[sel]["q_re"][w[sel]["t"] > 1.083].max(), 0)
+    # current loop: one plant hides the interaction, two plants show it
+    l, h = csv("integrated/fault_current_loop.csv"), csv("integrated/fault_strength.csv"); at = lambda n, k, u, y: one(h, name=n, plants=k, current_loop=u, network_impedance=y).mode_damping_pct
+    first_loop, best = one(l, current_loop_hz=300.0, feed_forward_hz=400.0), l[l.selected].iloc[0]
+    put("SfLoops", len(l)); put("SfLoopOld", first_loop.current_loop_hz, 0); put("SfForwardOld", first_loop.feed_forward_hz, 0); put("SfLoopNew", best.current_loop_hz, 0); put("SfForwardNew", best.feed_forward_hz, 0)
+    if (s["current_loop"]["wc"], s["current_loop"]["ff"]) != (best.current_loop_hz, best.feed_forward_hz): raise ValueError("the circuit uses another current loop than the table")
+    put("SfDampOne", at(sel, 1, "original", 1.0), 1); put("SfDampOneWeak", at(sel, 1, "original", 1.5), 1); put("SfDampTwo", first_loop["damping_pct_1"], 1); put("SfDampTwoWeak", first_loop["damping_pct_1.5"], 1); put("SfDampTwoHz", first_loop["mode_hz_1"], 0)
+    put("SfDampNew", best["damping_pct_1"], 1); put("SfDampNewTwo", best["damping_pct_2"], 1); put("SfDampFast", one(old, name="quick_1ms").mode_damping_pct, 0); put("SfRingHz", one(old, name="quick_1ms").mode_hz, 0); put("SfDampFastTwo", at("quick_1ms", 2, "retuned", 2.0), 1)
+    put("SfFirstLoopStudy", first["current_loop"]["wc"], 0)
+    g = h[(h.name == sel) & (h.plants == 2) & (h.current_loop == "retuned") & (h.network_impedance >= 1.75)].sort_values("network_impedance"); x = np.interp(-5, -g.mode_damping_pct, g.network_impedance)
+    put("SfLimitZ", x, 1); put("SfLimitScr", np.interp(x, g.network_impedance, g.short_circuit_ratio_both), 1); put("SfScr", one(h, name=sel, plants=2, current_loop="retuned", network_impedance=1.0).short_circuit_ratio_both, 1)
+    v = csv("emt/fault_plant/comparison.csv"); put("SfRingNew", v[v.case.isin(["selected", "selected_160"])].ring_50ms_pu.max(), 3); put("SfRingFirst", v[v.case == "selected_first_loop"].ring_50ms_pu.min(), 2); put("SfRingWeak", v[v.case == "selected_weaker"].ring_50ms_pu.max(), 3)
     u = s["circuit_criteria"]; put("SfRingLimit", u["ring_pu"], 2); put("SfDampLimit", u["damping_pct"], 0); put("SfWeaker", u["weaker"], 1)
     # changed conditions around the selected setting
     a = csv("integrated/severe_fault.csv"); names = {"system peak": "System peak", "with the optional battery": "With the optional battery", "original schedule with battery": "First schedule, with the battery", "original schedule without battery": "First schedule, without the battery",
-        "every plant on the new model": "New converter model at every plant", "half the time step": "Half the time step", "rise 0.1 pu": r"Withdrawal after a rise of \qty{0.1}{\pu}", "rise 0.3 pu": r"Withdrawal after a rise of \qty{0.3}{\pu}", "window 5 ms": r"Fast window of \qty{5}{\milli\second}",
-        "window 20 ms": r"Fast window of \qty{20}{\milli\second}", "short filter 1 ms": r"Short filter of \qty{1}{\milli\second}", "short filter 3 ms": r"Short filter of \qty{3}{\milli\second}", "current loop 2 ms": r"Current-loop lag of \qty{2}{\milli\second}", "phase-locked loop 20 Hz": r"Phase-locked loop of \qty{20}{\hertz}",
-        "fault at the campus": "Fault at the campus, high renewables", "fault at the campus, system peak": "Fault at the campus, system peak", "selected control at the project only": "Selected control at the project plant only"}
+        "every plant on the new model": "New converter model at every plant", "new STATCOMs on the generic model": "New STATCOMs on the generic model", "half the time step": "Half the time step", "rise 0.1 pu": r"Withdrawal after a rise of \qty{0.1}{\pu}", "rise 0.2 pu": r"Withdrawal after a rise of \qty{0.2}{\pu}",
+        "rise 0.4 pu": r"Withdrawal after a rise of \qty{0.4}{\pu}", "window 5 ms": r"Fast window of \qty{5}{\milli\second}", "window 20 ms": r"Fast window of \qty{20}{\milli\second}", "short filter 2 ms": r"Short filter of \qty{2}{\milli\second}", "short filter 3 ms": r"Short filter of \qty{3}{\milli\second}",
+        "current loop 2 ms": r"Current-loop lag of \qty{2}{\milli\second}", "phase-locked loop 20 Hz": r"Phase-locked loop of \qty{20}{\hertz}", "fault at the campus": "Fault at the campus, high renewables", "fault at the campus, system peak": "Fault at the campus, system peak", "selected control at the project only": "Selected control at the project plant only"}
     if set(a.case) != set(names) | {"original converter model"}: raise ValueError("the list of fault checks changed")
     a = a.set_index("case"); why = {"poi_overvoltage": "overvoltage", "terminal_overvoltage": "terminal overvoltage", "final_state": "final frequency"}
     T["faultchecks"] = [row(t, f"{a.loc[k].v_poi_peak:.3f}", f"{1000 * a.loc[k].p_restore_s:.0f}", f"{a.loc[k].f_nadir:.2f}", "Pass" if a.loc[k].accepted else "Fail (" + why[a.loc[k].failed.split(",")[0].strip()] + ")") for k, t in names.items()]
-    put("SfChecks", len(names)); put("SfChecksPass", int(a.loc[list(names)].accepted.sum())); put("SfOtherMax", r("once").v_ehv_max_post, 2); put("SfAllNew", a.loc["every plant on the new model"].v_ehv_max_post, 2); put("SfFirstModel", a.loc["original converter model"].v_poi_peak, 3)
-    put("SfCampusEnd", a.loc["fault at the campus"].f_end, 3)
+    failed = [k for k in names if not a.loc[k].accepted]
+    if failed != ["rise 0.1 pu", "selected control at the project only"]: raise ValueError(f"other checks fail now: {failed}")
+    put("SfChecks", len(names)); put("SfChecksPass", len(names) - len(failed)); put("SfOtherMax", r(sel).v_ehv_max_post, 2); put("SfAllNew", a.loc["every plant on the new model"].v_ehv_max_post, 2); put("SfFirstModel", a.loc["original converter model"].v_poi_peak, 3)
+    put("SfCampusEnd", a.loc["fault at the campus"].f_end, 3); put("SfProjectOnly", a.loc["selected control at the project only"].v_poi_peak, 3); put("SfRiseLow", a.loc["rise 0.1 pu"].v_poi_peak, 3); put("SfGeneric", a.loc["new STATCOMs on the generic model"].v_poi_peak, 3)
+    on = a[(a.disturbance == "severe fault") & (a.converters == sel)]; put("SfOwnRise", max(on.own_rise_re.max(), on.own_rise_315.max()), 2)
+    x = csv("integrated/fault_current_lag.csv"); y = lambda n, k: one(x, name=n, current_lag_ms=k)
+    if [k for k in x.current_lag_ms.unique() if y("improved", k).accepted] != [10.0] or not x[x.name == sel].accepted.all(): raise ValueError("the influence of the current-loop lag changed")
+    put("SfLagOld", y("improved", 10.0).v_poi_peak, 2); put("SfLagOldFive", y("improved", 5.0).v_poi_peak, 2)
+    from ..stability.reserve_check import support
+    put("SfStatcoms", len(support())); put("SfStatcomMvar", sum(support().values()), 0)
     m = csv("fault_study/mitigations.csv").set_index("case"); put("SfCases", len(m)); put("SfFirstCurrent", m.loc["original_coordinated"].i_bess_peak, 2); put("SfFirstPeakRaised", m.loc["original_coordinated"].v_poi_peak, 3)
     x = csv("fault_study/sensitivity.csv")
-    if set(x.case) != {"once"}: raise ValueError("the sensitivity runs belong to another control")
-    x = x[~x.change.str.startswith(("Imax", "battery Imax", "project plant only"))]; put("SfConstants", len(x)); put("SfConstantsMax", x.v_poi_peak.max(), 2)
-    if not x.accepted.all(): raise ValueError("a changed constant now fails: revise the chapter")
-    put("SfProjectOnly", a.loc["selected control at the project only"].v_poi_peak, 3)
-    put("SfOwnRise", 1.3 * 0.10 * 880 / 800, 2)
+    if set(x.case) != {first["selected"]}: raise ValueError("the sensitivity runs belong to another control")
+    x = x[~x.change.str.startswith(("Imax", "battery Imax", "project plant only"))]; bad = x[~x.accepted]
+    if list(bad.change) != ["withdrawal filter 8 ms"]: raise ValueError("other constants fail now: revise the chapter")
+    put("SfConstants", len(x)); put("SfConstantsPass", int(x.accepted.sum())); put("SfConstantsMax", x[x.accepted].v_poi_peak.max(), 2); put("SfFilterSlow", bad.v_poi_peak.iloc[0], 3)
     y = csv("fault_study/solver_validation.csv"); put("SfValid", len(y)); put("SfValidHz", y.hz_largest_error.max(), 4); put("SfValidV", y.v_poi_largest_error.max(), 4)
 
 
 def duty():
     """Currents and voltages that the equipment carries in the severe fault, and the same circuit in PSCAD and MATLAB."""
-    a = csv("integrated/severe_fault.csv").set_index("case"); b, o = a.loc["with the optional battery"], one(csv("integrated/fault_candidates.csv"), name="once", fault="original")
+    a = csv("integrated/severe_fault.csv").set_index("case"); b, o = a.loc["with the optional battery"], one(csv("integrated/fault_candidates.csv"), name=js("integrated/severe_fault.json")["selected"], fault="original")
     ka = lambda mva, pu: mva / 34.5 / math.sqrt(3) * pu
     put("DuDemandPlant", o.demand_re_peak, 1); put("DuDemandBattery", b.demand_bess_peak, 1); put("DuTimePlant", 1000 * o.saturated_re_s, 0); put("DuTimeBattery", 1000 * b.saturated_bess_s, 0)
     ms = lambda x: f"{1000 * x:.0f}"
     T["duty"] = [row("Current requested by the control (pu)", f"{o.demand_re_peak:.2f}", f"{b.demand_bess_peak:.2f}"), row("Current after the limiter (pu)", f"{o.i_re_peak:.2f}", f"{b.i_bess_peak:.2f}"), row("Same current (kA)", f"{ka(880, o.i_re_peak):.1f}", f"{ka(220, b.i_bess_peak):.1f}"),
                  row("Time at the limit (ms)", ms(o.saturated_re_s), ms(b.saturated_bess_s)), row("Plant transformer (pu of its rating)", f"{o.i_gsu_re_peak:.2f}", f"{b.i_gsu_bess_peak:.2f}"), row("Terminal voltage after clearing (pu)", f"{o.v_re_peak:.2f}", f"{b.v_bess_peak:.2f}"),
                  row(r"Time above \qty{1.2}{\pu} (ms)", ms(o.v_re_above_1p2_s), ms(b.v_bess_above_1p2_s))]
-    d = csv("emt/fault_plant/comparison.csv"); lab = {"improved": "Original settings", "quick_1ms": "Fast path, rejected", "once": "Single withdrawal", "once_160": r"\quad \qty{160}{\milli\second} fault", "once_weaker": r"\quad weaker network"}
+    d = csv("emt/fault_plant/comparison.csv"); lab = {"improved": "Original, first loop", "selected": "Selected, retuned loop", "selected_160": r"\quad \qty{160}{\milli\second} fault", "selected_weaker": r"\quad weaker network", "selected_first_loop": "Selected, first loop, weaker network"}
+    if set(d.case) != set(lab) | {"selected_half_step"}: raise ValueError("the list of circuit cases changed")
     g = lambda c, k: [f"{one(d, case=c, program=p)[k]:.3f}" for p in ("python", "matlab", "pscad")]
     T["dutyprograms"] = [row(t, *g(c, "v_peak"), *g(c, "ring_50ms_pu"), *(f"{float(x):.2f}" for x in g(c, "i_peak"))) for c, t in lab.items()]
     if not d.settled.all(): raise ValueError("a circuit run does not settle")
-    n = d[d.program != "python"]; ref = d[d.program == "python"].set_index("case"); base_ = n.case.str.replace("_half_step", ""); near = ~base_.eq("once_weaker").to_numpy()
-    dv = (n.v_peak.to_numpy() - ref.loc[base_].v_peak.to_numpy()); put("DuProgramDV", np.abs(dv[near]).max(), 3); put("DuProgramDVWeak", np.abs(dv[~near]).max(), 3); put("DuRuns", len(d))
-    put("DuInstantI", n.i_peak.max(), 2); put("DuInstantV", n.v_peak_instant.max(), 2); put("DuOver", 100 * (n.i_peak.max() / 1.3 - 1), 0)
-    h = one(d, case="once_half_step"); put("DuHalf", abs(h.v_peak - one(d, case="once", program="pscad").v_peak), 4)
+    n = d[d.program != "python"]; ref = d[d.program == "python"].set_index("case"); base_ = n.case.str.replace("_half_step", "")
+    gap = lambda k: np.abs(n[k].to_numpy() - ref.loc[base_, k].to_numpy())
+    put("DuProgramDV", gap("v_peak").max(), 3); put("DuProgramDI", gap("i_peak").max(), 2); put("DuRuns", len(d)); q = d[d.case.str.startswith("selected") & (d.case != "selected_first_loop")]
+    put("DuInstantI", q.i_peak.max(), 2); put("DuInstantV", d.v_peak_instant.max(), 2); put("DuInstantVNew", q.v_peak_instant.max(), 2); put("DuOver", 100 * (q.i_peak.max() / 1.3 - 1), 0)
+    l = csv("integrated/fault_current_loop.csv"); put("DuLoopOld", one(l, current_loop_hz=300.0, feed_forward_hz=400.0).peak_current_pu, 2); put("DuLoopNew", l[l.selected].peak_current_pu.iloc[0], 2)
+    h = one(d, case="selected_half_step"); put("DuHalf", abs(h.v_peak - one(d, case="selected", program="pscad").v_peak), 4)
 
 
 def integrated():
@@ -207,8 +245,14 @@ def integrated():
     s, f = csv("integrated/security.csv"), csv("integrated/security_before_margin.csv"); g = lambda d, k, c: one(d, block=k, case=c)
     if s.n0.sum() + s.n1.sum() + s.unsolved.sum(): raise ValueError("the final configuration has violations")
     T["insecurity"] = [row(SNAP[k], *(f"{g(d, k, c).n1_loading_pct:.1f}" for c in ("reference", "F") for d in (f, s)), f"{g(s, k, 'F').n1_vmin:.3f}", f"{g(s, k, 'F').n1_vmax:.3f}") for k in (PEAK, EVE, HIGH, LIGHT)]
-    put("InCases", int(s.outages.sum())); put("InLoadMax", s.n1_loading_pct.max(), 1); put("InFirstMax", f.n1_loading_pct.max(), 1); put("InFirstViol", WORDS[int(f[f.case == "F"].n1.sum())]); put("InVmin", s.n1_vmin.min(), 3); put("InVmax", s.n1_vmax.max(), 3)
+    put("InCases", int(s.outages.sum())); put("InLoadMax", s.n1_loading_pct.max(), 1); put("InFirstMax", f.n1_loading_pct.max(), 1); put("InFirstViol", int(f[f.case == "F"].n1.sum())); put("InFirstViolRef", int(f[f.case == "reference"].n1.sum())); put("InVmin", s.n1_vmin.min(), 3); put("InVmax", s.n1_vmax.max(), 3)
     put("InIsolated", WORDS[int(s.isolated_load_cases.max())].capitalize()); put("InIsolatedMw", s.max_isolated_load_mw.max(), 0)
+    put("InIslanded", int(s.islanded.sum())); put("InCurrentMax", s.n1_current_pct.max(), 1); put("InVminAt", SNAP[s.loc[s.n1_vmin.idxmin()].block]); put("InVminGap", s.n1_vmin.min() - 0.9, 4)
+    # why the support for the peak hours stays in service, and the bank that then has to open
+    from ..steady_state.peak_support import EXTRA
+    v = csv("integrated/low_load_voltage.csv"); off, on, end = (v[v.support == k] for k in ("peak devices off", "all devices on", "all devices on, bank at Alice switched"))
+    if end.violations.sum() or not on.violations.sum(): raise ValueError("the voltage at low load changed: rewrite the paragraph")
+    put("InLowDevices", sum(EXTRA.values()), 0); put("InLowOutages", WORDS[off[off.violations > 0].outage.nunique()]); put("InLowMin", off.min_voltage.min(), 3); put("InLowMax", off.max_voltage.max(), 3); put("InAliceV", on.max_voltage.max(), 3); put("InAliceBank", end.bank_opened_mvar.max(), 0)
     u = csv("integrated/margin_uprates.csv"); put("InUprates", len(u)); put("InMarginAbove", int(f[f.case == "F"].above_margin.max()))
     d = csv("integrated/damping.csv"); k = lambda b, p, m: one(d, block=b, project=p, stabilizers=m)
     T["indamping"] = [row(SNAP[b], *(f"{k(b, p, m).min_damping_pct:.2f}" for p in (False, True) for m in ("none", "200 MVA and above"))) for b in (PEAK, HIGH)]
@@ -242,14 +286,18 @@ def commercial():
         row("PSS/E", rf"Grid equivalent, {int(b.buses.max())} buses, two operating points", "Voltage", su(b.max_dv_pu.max()) + r"\,pu"), row("", rf"Grid outages, {int(b.solved_psse.sum())} of {int(b.outages.sum())} solved", "Voltage", su(b.n1_max_dv_pu.max()) + r"\,pu"),
         row("", "Campus load flow", "Voltage", rf"{lf.difference_pct.abs().max():.2f}\,\%"), r"\addlinespace",
         row("ETAP", rf"Campus load flow, {et['buses']} buses", "Voltage", su(et["max_voltage_difference_pu"]) + r"\,pu"), row("", rf"Campus faults, IEC 60909, {et['fault_buses']} buses", "Current", su(max(et["max_fault_difference_pct"].values())) + r"\,\%"), r"\addlinespace",
-        row("MATLAB", rf"Loss of a plant, {mf['events']} events", "Frequency", su(mf["max_wave_difference_hz"]) + r"\,Hz"), row("", "Severe fault, five cases", "Voltage, one cycle", f"{gap('matlab', 'v_peak'):.3f}" + r"\,pu"), r"\addlinespace",
-        row("PSCAD", "Severe fault, five cases", "Voltage, one cycle", f"{gap('pscad', 'v_peak'):.3f}" + r"\,pu"), row("", "", "Reactive power", f"{gap('pscad', 'q_end'):.4f}" + r"\,pu at the end")]
-    put("CvOutages", int(a.outages.sum())); put("CvDV", sci(a.max_dv_pu.max())); put("CvSlgMax", slg.max_pct.max(), 1); put("CvSlgMed", slg.median_pct.max(), 2); put("CvPsseBuses", int(b.buses.max())); put("CvPsseSolved", int(b.solved_psse.sum())); put("CvPsseOut", int(b.outages.sum()))
-    worst = a.set_index("hour").n1_worst_loading_pct; h = csv("integrated/security.csv").query("case == 'F'").set_index("block").n1_loading_pct; k = worst.idxmax(); put("CvPfWorst", worst[k], 1); put("CvHereWorst", h[k], 1)
+        row("MATLAB", rf"Loss of a plant, {mf['events']} events", "Frequency", su(mf["max_wave_difference_hz"]) + r"\,Hz"), row("", "Severe fault circuit, both plants", "Voltage, one cycle", f"{gap('matlab', 'v_peak'):.3f}" + r"\,pu"), r"\addlinespace",
+        row("PSCAD", "Severe fault circuit, both plants", "Voltage, one cycle", f"{gap('pscad', 'v_peak'):.3f}" + r"\,pu"), row("", "", "Reactive power", f"{gap('pscad', 'q_end'):.4f}" + r"\,pu at the end")]
+    put("CvOutages", int(a.outages.sum())); put("CvDV", sci(a.max_dv_pu.max())); put("CvSlgMax", slg.max_pct.max(), 1); put("CvSlgMed", slg.median_pct.max(), 2); put("CvPsseBuses", int(b.buses.max())); put("CvPsseSolved", int(b.solved_psse.sum())); put("CvPsseOut", int(b.outages.sum())); put("CvPsseDV", sci(max(b.max_dv_pu.max(), b.n1_max_dv_pu.max())))
+    # the same outage in PowerFactory and in the outage screen
+    from ..crosscheck.final_check import SEVERE; from ..crosscheck.pf_plan import SLUG
+    worst = a.set_index("hour").n1_worst_loading_pct; k = worst.idxmax(); q = csv(f"pf/final/{SLUG[k]}_n1_pf.csv"); q = q.loc[q.max_loading.idxmax()]; h = one(csv("integrated/outages.csv"), block=k, case="F", outage=int(q.k))
+    put("CvPfWorst", q.max_loading, 1); put("CvHereWorst", h.max_loading_pct, 1); put("CvPfWorstAt", SNAP[k].lower()); put("CvPerPoint", int(a.outages.max())); put("CvSevere", SEVERE)
     gc = csv("pf/final/ground_fault_cause.csv"); put("CvSlgFixed", gc[gc.magnetizing_times_leakage > 0].max_pct.max(), 2)
     cf = csv("pf/campus_revised/comparison_faults.csv"); put("CvCampusFault", cf.difference_pct.max(), 1); put("CvCampusFaultMotor", (100 * (cf.pf_ka / cf.pandapower_ka - 1).abs()).max(), 1)
     put("CvLimitI", gap("pscad", "i_peak"), 2)
     br = csv("standby_options/revised_faults.csv").set_index(["case", "bus"]).breaker_ka; j = cf[cf.case == "maximum"]; put("CvBreaker", max(100 * r.pf_ka / br[r.case, r.bus] for r in j.itertuples()), 0); put("CvEtapBuses", et["buses"]); put("CvStates", pc["states"])
+    st = csv("pf/campus_revised/states_python.csv").out; singles = int((~st.str.contains("+", regex=False) & (st != "none")).sum()); put("CvSingles", singles); put("CvPairs", int(st.str.contains("+", regex=False).sum())); put("CvPairsAll", math.comb(singles, 2))
     p = csv("pf/final/poi_faults.csv"); v = lambda bus, conv: p[(p.bus == bus) & (p.converters == conv)].iloc[0]; put("CvPoiCampus", v(7095, True).k3_pf_ka, 1); put("CvPoiPlant", v(3088, True).k3_pf_ka, 1); put("CvPoiPlantNo", v(3088, False).k3_pf_ka, 1)
 
 
@@ -257,11 +305,13 @@ def requirements(add):
     """Rows of the traceability matrix for the final design."""
     ok = lambda x: "pass" if x else "fail"; US, P = "US", "Project criterion"
     c, s = csv("reserve_check/trips.csv"), js("integrated/severe_fault.json"); a = csv("integrated/fault_candidates.csv"); a = a[a.name == s["selected"]]
-    add(US, "Final design", "Frequency at least 59.3 Hz after the loss of any large plant", P, "FIN-RES", f"{int(c.above_limit.sum())}/{len(c)} runs above the limit, lowest {c.nadir_hz.min():.2f} Hz", ok(c.above_limit.all()), "results/reserve_check/trips.csv")
-    u = csv("reserve/alternatives.csv"); u = u[u.unit_cases.notna() & (u.tag != "unsecured")]
+    add(US, "Final design", "Frequency at least 59.3 Hz after the loss of all generation at any single connection", P, "FIN-RES", f"{int(c.above_limit.sum())}/{len(c)} runs above the limit, lowest {c.nadir_hz.min():.2f} Hz", ok(c.above_limit.all()), "results/reserve_check/trips.csv")
+    n = csv("reserve/station.csv"); h = csv("reserve/alternatives.csv"); h = h[h.tag != "unsecured"]
+    add(US, "Final design", "Frequency at least 59.3 Hz after the loss of both units of the largest nuclear station", "Extreme event, BAL-003 loss", "FIN-STATION", f"{n.loss_mw.iloc[0]:,.0f} MW lost, lowest {h.station_lowest_hz.min():.1f} Hz", ok(n.covered.any()), "results/reserve/station.csv", "Responsive load or storage is needed, the generators have too little free capacity")
+    u = h[h.unit_cases.notna()]
     add(US, "Final design", "Reserve reaches the load without overload after the loss of any single unit", P, "FIN-DELIV", f"{int(u.unit_cases.sum()):,} cases, highest loading {u.unit_worst_pct.max():.0f} %", ok(not u.unit_lines_over.sum()), "results/reserve/alternatives.csv", "Loss of a whole plant can overload lines and is reported, not constrained")
     add(US, "Final design", "Severe fault: voltage at the connection at most 1.20 pu, power back within 1 s", "PRC-029-2", "FIN-FAULT", f"highest {a.v_poi_peak.max():.3f} pu, power back in {1000 * a.p_restore_s.max():.0f} ms, three faults", ok(a.accepted.all()), "results/integrated/fault_candidates.csv", "Repeat with the validated model of the supplier")
-    e = csv("integrated/fault_circuit.csv"); e = e[e.name == s["selected"]]
+    e = csv("integrated/fault_circuit.csv"); e = e[(e.name == s["selected"]) & (e.current_loop == "retuned")]
     add(US, "Final design", "Severe fault: no lasting fast oscillation in the circuit model", P, "FIN-FAST", f"{e.emt_ring_50ms_pu.max():.3f} pu left after 50 ms, damping {e.mode_damping_weaker_pct.min():.1f} % on the weaker network", ok(e.circuit_ok.all()), "results/integrated/fault_circuit.csv")
     v = csv("integrated/severe_fault.csv").set_index("case").loc["fault at the campus"]
     add(US, "Final design", "Frequency back within 0.02 Hz after a fault at the campus, low load", P, "FIN-CAMPUS", f"{v.f_end:.3f} Hz at the end", ok(v.accepted), "results/integrated/severe_fault.csv", "Model secondary frequency control")
@@ -271,7 +321,7 @@ def requirements(add):
     add(US, "Final design", "Campus supplied in every original case and every maintenance pair", P, "FIN-STANDBY", f"{len(r)} categories, {int(r.placements.sum()):,} placements, {lost} categories lose load", ok(not lost), "results/standby_options/scenarios_revised.csv", "Some triple outages and failed starts lose load")
     f = csv("pf/final/comparison_loadflow_n1.csv"); add(US, "Final design", "Final configuration solves in PowerFactory", P, "FIN-PF", f"max dV {f.max_dv_pu.max():.1e} pu; {int(f.outages_solved_pf.sum())}/{int(f.outages.sum())} outages solve", ok((f.outages_solved_pf == f.outages).all()), "results/pf/final/comparison_loadflow_n1.csv")
     k = js("etap/revised/summary.json"); add(US, "Final design", "Revised campus load flow in ETAP", P, "FIN-ETAP", f"{k['buses']} buses, max dV {k['max_voltage_difference_pu']:.1e} pu", "reported", "results/etap/revised/summary.json")
-    x = csv("emt/fault_plant/comparison.csv"); w = x[(x.case == "once") & (x.program != "python")].v_peak - one(x, case="once", program="python").v_peak
+    x = csv("emt/fault_plant/comparison.csv"); w = x[(x.case == "selected") & (x.program != "python")].v_peak - one(x, case="selected", program="python").v_peak
     add(US, "Final design", "Severe fault circuit in PSCAD and MATLAB", P, "FIN-EMT", f"voltage peak of the selected control within {w.abs().max():.4f} pu of Python", "reported", "results/emt/fault_plant/comparison.csv")
     add(US, "Final design", "Annual cost by owner", P, "FIN-COST", f"USD {js('economics/summary.json')['with_plants_and_om_musd_yr']:.1f} million per year with the plants, estimated unit costs", "reported", "results/economics/summary.json")
 

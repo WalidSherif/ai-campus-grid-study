@@ -12,6 +12,7 @@ import pandas as pd
 
 from ..campus_design.standby_options import EXTRA, KINDS
 from ..core.grid import RESULTS, ROOT
+from ..planning.selection import chosen
 from . import report_numbers
 from .brief import programs, tests, value
 
@@ -36,7 +37,7 @@ def frequency():
     grid = np.r_[np.arange(0, 12, 0.2), np.arange(12, 30.1, 0.5)]
     out = {"t": [round(float(x), 2) for x in grid], "blocks": [], "first": {}}
     plans = rd("reserve/alternatives.csv")
-    best = plans[plans.tag == "F"].sort_values("net_cost").iloc[0]
+    best = chosen(plans, "F")
     plan = wave(f"reserve/plan_F_{int(best.load_poi)}_{int(best.re_poi)}.npz")
     for t in range(24):
         item = {"name": f"{DAYS[t // 8]}, {3 * (t % 8):02d}-{3 * (t % 8) + 3:02d} h" + (f" ({NAMED[t]})" if t in NAMED else ""),
@@ -53,19 +54,20 @@ def frequency():
 
 
 def fault():
-    """Network simulation of the severe fault and the circuit check that rejected one setting."""
-    names = {"improved": "original settings", "quick_1ms": "permanent fast withdrawal (rejected)", "once": "single withdrawal (selected)"}
+    """Network simulation of the severe fault, and the circuit of both plants with the first and the retuned current loop."""
+    names = {"improved": "original settings", "once_1ms": "single withdrawal (selected)"}
+    loops = {"selected_first_loop": "first current loop", "selected_weaker": "retuned current loop (selected)"}
     ms = np.r_[np.arange(-20, 0, 2.0), 0, np.arange(1, 83, 2.0), 83.2, np.arange(83.4, 140, 0.5), np.arange(140, 201, 2.0)]
-    out = {"t": [round(float(x), 1) for x in ms], "names": names, "network": {}}
+    out = {"t": [round(float(x), 1) for x in ms], "names": names, "loops": loops, "network": {}}
     for k in names:
         w = wave(f"integrated/waves/fault__{k}.npz")
         out["network"][k] = {q: curve(1e3 * (w["t"] - 1), w[c], ms, d) for q, c, d in (("v", "v_poi", 3), ("i", "i_re", 3), ("p", "p_re", 1), ("q", "q_re", 1))}
     w, fine = wave("emt/fault_plant/waves.npz"), np.arange(60, 200.1, 0.5)
     out["tc"] = [round(float(x), 1) for x in fine]
-    d = rd("emt/fault_plant/comparison.csv").query("case == 'once'").v_peak_instant
+    d = rd("emt/fault_plant/comparison.csv").query("case.str.startswith('selected') and case != 'selected_first_loop'", engine="python").v_peak_instant
     out["note"] = (f"The network model works with one-cycle values, and the 1.20 pu limit refers to them. The circuit model also shows the momentary voltage: "
-                   f"while the fault phases open one after the other, it reaches {d.max():.2f} pu for a few milliseconds with every setting. The equipment must tolerate this.")
-    out["circuit"] = {p: {k: curve(1e3 * (w["t"] - 1), w[f"{p}__{k}__v"], fine, 3) for k in names} for p in ("pscad", "matlab", "python")}
+                   f"while the fault phases open one after the other, it reaches {d.max():.2f} pu for a few milliseconds with the selected control. The equipment must tolerate this.")
+    out["circuit"] = {p: {k: curve(1e3 * (w["t"] - 1), w[f"{p}__{k}__v"], fine, 3) for k in loops} for p in ("pscad", "matlab", "python")}
     return out
 
 
@@ -112,7 +114,7 @@ def tiles(m):
         ["Highest loading after an outage", m["InLoadMax"], "%", "first design 99.994 %", "target 95 %", True],
         ["Lowest damping, with stabilizers", m["InDamp"], "%", f"first design {m['NewDamp']} %", "screen 5 %", True],
         ["Standby cases that lose load", "0", f"of {int(m['RedCases']) + int(m['ExtraAll'])}", f"first design {m['SbPairs']}", "limit 0", True],
-        ["Frequency after a fault at the campus", m["SfCampusEnd"], "Hz", "not tested before", "limit 60.02 Hz", False],
+        ["Frequency after a fault at the campus", m["SfCampusEnd"], "Hz", "not tested before", "limit 60.02 Hz", float(m["SfCampusEnd"]) <= 60.02],
         ["Grid cost of Plan F", m["EcNet"], "million USD/yr", "without the plants", "", None],
         ["Cost with the solar and wind plants", m["EcAll"], "million USD/yr", "capital and maintenance", "", None],
     ]

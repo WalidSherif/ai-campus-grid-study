@@ -17,7 +17,7 @@ def rebuilt(tmp_path_factory):
 
 def test_saved_numbers_and_tables_match_the_results(rebuilt):
     names = ["numbers.tex"] + [f"tables/{p.name}" for p in (rebuilt / "tables").iterdir()]
-    assert len(names) == 26
+    assert len(names) == 43  # numbers.tex and 42 tables
     for name in names:
         assert (OUT / name).read_text(encoding="utf-8") == (rebuilt / name).read_text(encoding="utf-8"), name
 

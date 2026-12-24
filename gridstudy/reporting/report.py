@@ -397,7 +397,7 @@ def traceability():
                 f"480 V {low.etap_2018_cal:.1f}, 13.8 kV {medium.etap_2018_cal:.1f} cal/cm2 (2002 edition {low.etap_2002_cal:.1f}, {medium.etap_2002_cal:.1f})",
                 "reported (screening)", "results/etap/comparison_arc_flash.csv", "Verify clearing times and equipment geometry with the responsible engineer")
     if hc is not None:
-        add("US", "Harmonics", "Same harmonic verdict in both programs", "IEEE 519-2022", "PF-HARM", f"PowerFactory: {(hc.pf_status == hc.python_status).sum()}/{len(hc)} verdicts identical; max TDD difference {(hc.pf_tdd_hv - hc.python_tdd_hv).abs().max():.2f} points", "pass" if len(hc) and hc.pf_status.eq(hc.python_status).all() else "fail", "results/pf/harmonics/comparison.csv")
+        add("US", "Harmonics", "Same harmonic verdict in both programs", "IEEE 519", "PF-HARM", f"PowerFactory: {(hc.pf_status == hc.python_status).sum()}/{len(hc)} verdicts identical, {(hc.pf_totals == hc.python_totals).sum()}/{len(hc)} on the totals alone; max TDD difference {(hc.pf_tdd_hv - hc.python_tdd_hv).abs().max():.2f} points", "pass" if len(hc) and hc.pf_status.eq(hc.python_status).all() else "fail", "results/pf/harmonics/comparison.csv")
     if mm is not None and md is not None:
         w = mm[mm.pll_hz > 0].min_stable_scr
         add("US", "Weak grid", "Three-phase converter model with sampled control", "Project criterion", "MAT-EMT", f"MATLAB GFL limit SCR {w.min():.2f}-{w.max():.2f}, {int(md.rides_through.sum())}/{len(md)} dip and single-phase fault runs recover", "reported", "results/emt/matlab/min_scr.csv, results/emt/matlab/dips.csv",
@@ -503,10 +503,10 @@ def traceability():
             f"worst {w.e_cal:.1f} cal/cm2 at {w.bus} ({w.clearing}); 34.5 kV outside model range", "reported (screening)", "results/campus/arc_flash.csv",
             "Verify actual clearing times before assessing protection")
     if hm is not None:
-        best = hm[hm.status == "pass"]
-        add("US", "Harmonics", "Voltage THD and current TDD at the PCC within limits", "Selected IEEE 519-2022 metrics, 500 kV PCC", "CAMP-HARM",
-            f"{len(best)}/{len(hm)} options pass; plain capacitors resonate near h = {hm.resonance_h.min():.1f}", "one option passes" if len(best) == 1 else ("mixed" if len(best) else "fail"),
-            "results/campus/harmonics.csv", "Confirm individual harmonic limits with measured spectra")
+        best, total = hm[hm.status == "pass"], hm[hm.totals == "pass"]
+        add("US", "Harmonics", "Voltage THD, current TDD and every current order at the PCC within limits", "IEEE 519, 500 kV PCC, limits per order of the 2014 edition", "CAMP-HARM",
+            f"{len(best)}/{len(hm)} options meet all limits; {len(total)}/{len(hm)} meet THD and TDD, with orders {total.orders_over.iloc[0] if len(total) else '-'} above their own limit", "pass" if len(best) else "fail",
+            "results/campus/harmonics.csv", "Measured spectra and a filter for the orders from 23")
     if red is not None:
         for topo, g in red.groupby("topology", sort=False):
             single = g[g.event == "single failure"]

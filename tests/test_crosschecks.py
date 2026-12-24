@@ -34,7 +34,7 @@ def test_revised_campus_matches_etap_with_its_transformer_taps():
 
 def test_powerfactory_harmonic_verdicts_agree():
     d = pd.read_csv(RESULTS / "pf" / "harmonics" / "comparison.csv")
-    assert len(d) == 6 and (d.pf_status == d.python_status).all()
+    assert len(d) == 6 and (d.pf_status == d.python_status).all() and (d.pf_totals == d.python_totals).all()
 
 
 pscad = pytest.mark.skipif(not (RESULTS / "emt" / "pscad" / "comparison_dips.csv").exists(), reason="no saved PSCAD results")

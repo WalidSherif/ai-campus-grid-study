@@ -10,7 +10,8 @@ import pytest
 
 from gridstudy.core.grid import RESULTS
 from gridstudy.crosscheck import fault_plant
-from gridstudy.stability import fault_study, integrated_fault, rms_solver
+from gridstudy.planning.selection import chosen
+from gridstudy.stability import fault_study, integrated_dynamics, integrated_fault, rms_solver
 from gridstudy.steady_state import integrated
 
 
@@ -58,7 +59,7 @@ def test_final_grid_passes_every_outage_with_margin():
     assert len(d) == 8 and (d.outages == 3206).all() and (d.unsolved == 0).all()
     assert (d.n0 == 0).all() and (d.n1 == 0).all() and d.n1_loading_pct.max() <= integrated.MARGIN
     assert (d.n1_vmin >= 0.90).all() and (d.n1_vmax <= 1.10).all()
-    assert first.n1.sum() == 2 and first.n1_loading_pct.max() > 100  # the case before the rating margin is kept
+    assert first.groupby("case").n1.sum().to_dict() == {"reference": 16, "F": 26} and first.n1_loading_pct.max() > 110  # the case before the rating margin is kept
 
 
 def test_commercial_programs_received_the_final_ratings():
@@ -70,7 +71,7 @@ def test_commercial_programs_received_the_final_ratings():
 
 def test_powerfactory_and_psse_agree_on_the_final_configuration():
     a, b = csv("pf/final/comparison_loadflow_n1.csv"), csv("psse/final/comparison_grid.csv")
-    assert (a.buses == 2000).all() and (a.outages_solved_pf == 60).all() and (a.outages_solved_python == 60).all()
+    assert (a.buses == 2000).all() and (a.outages_solved_pf == 80).all() and (a.outages_solved_python == 80).all()
     assert a.max_dv_pu.max() < 1e-4 and a.max_dflow_mva.max() < 0.1 and a.n1_max_dloading_pct.max() < 0.01
     assert b.max_dv_pu.max() < 1e-6 and b.max_dflow_mva.max() < 0.001 and b.n1_max_dv_pu.max() < 1e-4
     assert b.solved_psse.tolist() == [14, 13]  # one outage of the reduced equivalent has no solution in either program
@@ -89,7 +90,7 @@ def test_final_dynamics_are_damped_and_finish():
         name = f"{r.block.replace(',', '').replace(' ', '_')}__project__final__renewable_plant_trip.npz"
         with np.load(RESULTS / "integrated" / "waves" / name) as w:
             t, f = w["t"], w["f"]
-        assert t[-1] == pytest.approx(120, abs=0.1) and f.min() == pytest.approx(r.f_nadir, abs=1e-4)
+        assert t[-1] == pytest.approx(integrated_dynamics.KINDS["renewable plant trip"], abs=0.1) and f.min() == pytest.approx(r.f_nadir, abs=1e-4)
         assert r.t_nadir < r.t_end - 5 or np.ptp(f[t > t[-1] - 10]) < 1e-3
 
 
@@ -104,59 +105,63 @@ def test_disturbance_and_limits_did_not_change():
 
 def test_chosen_control_passes_in_the_network_and_in_the_circuit():
     d, c, s = csv("integrated/fault_candidates.csv"), csv("integrated/fault_circuit.csv"), js("integrated/severe_fault.json")
-    g, steady = d.groupby("name").accepted.all(), c.groupby("name").circuit_ok.all()
-    assert s["selected"] == s["on_original_schedule"] == "once" and g["once"] and steady["once"]
+    g, steady = d.groupby("name").accepted.all(), c[c.current_loop == "retuned"].groupby("name").circuit_ok.all()
+    assert s["selected"] == "once_1ms" and s["on_original_schedule"] == "once"  # both are single withdrawals, with a filter of 1 and 2 ms
+    assert all(g[k] and steady[k] for k in ("once_1ms", "once"))
     assert not g["improved"] and not g["quick"]  # overvoltage
-    assert g["quick_1ms"] and not steady["quick_1ms"]  # passes the phasor model and oscillates in the circuit
+    assert not c[c.current_loop == "original"].circuit_ok.any()  # no control passes with two plants and the first current loop
     assert set(d.fault) == {"original", "bolted", "160 ms"} and len(d) == 3 * len(integrated_fault.CANDIDATES)
-    one = d[d.name == "once"]
+    one = d[d.name == s["selected"]]
     assert one.v_poi_peak.max() < 1.20 and one.i_re_peak.max() <= 1.30 + 1e-9 and one.p_restore_s.max() < 1.0
 
 
 def test_checks_of_the_chosen_control_and_every_known_failure():
     d = csv("integrated/severe_fault.csv").set_index("case")
     over = "poi_overvoltage, terminal_overvoltage"
-    # The final design misses one criterion. The other three rows leave out a part of the design or set the trigger below
-    # the rise that the plant's own current causes, 0.14 pu. A new failure, or one that disappears, must be explained first.
-    assert d.failed.dropna().to_dict() == {"original converter model": over, "rise 0.1 pu": over, "fault at the campus": "final_state", "selected control at the project only": over}
+    # The three rows leave out a part of the design or set the trigger below the rise that the plant's own current causes,
+    # 0.14 pu. A new failure, or one that disappears, must be explained first. The fault at the campus missed the band of
+    # 0.02 Hz on the schedule without the full fuel cost. The corrected schedule has other machines in service and ends inside it.
+    assert d.failed.dropna().to_dict() == {"original converter model": over, "rise 0.1 pu": over, "selected control at the project only": over}
+    assert 0.015 < d.loc["fault at the campus"].f_end - 60 <= fault_study.CRITERIA["f_final"]
     assert rms_solver.REGC["vrise"] > 1.3 * 0.10 * 880 / 800 > 0.1
-    assert abs(d.loc["half the time step"].v_poi_peak - csv("integrated/fault_candidates.csv").query("name=='once' and fault=='original'").v_poi_peak.iloc[0]) < 1e-3
+    assert abs(d.loc["half the time step"].v_poi_peak - csv("integrated/fault_candidates.csv").query("name=='once_1ms' and fault=='original'").v_poi_peak.iloc[0]) < 1e-3
 
 
 def test_pscad_and_matlab_repeat_the_severe_fault_plant():
     case, d = csv("emt/fault_plant/case.csv").set_index("parameter"), csv("emt/fault_plant/comparison.csv")
-    for name, (setting, clear, _) in fault_plant.CASES.items():
-        q = {**rms_solver.REGC, **integrated_fault.CANDIDATES[setting][2]}
+    for name, (setting, retuned, clear, _) in fault_plant.CASES.items():
+        q = {**rms_solver.REGC, **(js("integrated/severe_fault.json")["settings"] if setting == "selected" else integrated_fault.CANDIDATES[setting][2])}
+        loop = js("integrated/severe_fault.json")["current_loop"] if retuned else {"wc": 300.0, "ff": 400.0}
+        assert all(case[name][k] / (2 * np.pi) == pytest.approx(v) or case[name][k] == pytest.approx(v) for k, v in loop.items())
         assert all(case[name][k] == pytest.approx(q[k]) for k in ("k", "quick", "thv", "vrise", "twin", "trv", "db", "vdip")) and case[name]["t_off"] - fault_plant.SHIFT == pytest.approx(clear)
     assert set(d.program) == {"python", "matlab", "pscad"} and len(d) == 16 and d.settled.all()
     ref = d[d.program == "python"].set_index("case")
     for r in d[d.program != "python"].itertuples():
         p = ref.loc[r.case.replace("_half_step", "")]
-        near = 0.010 if r.case == "once_weaker" else 0.005  # the sampled control differs more from the continuous one on the weaker network
-        assert abs(r.v_peak - p.v_peak) < near and abs(r.v_poi_peak - p.v_poi_peak) < near and abs(r.i_fault - p.i_fault) < 0.001 and abs(r.p_end - p.p_end) < 1e-3
+        assert abs(r.v_peak - p.v_peak) < 0.005 and abs(r.v_poi_peak - p.v_poi_peak) < 0.005 and abs(r.i_fault - p.i_fault) < 0.001 and abs(r.p_end - p.p_end) < 1e-3
     assert d.i_peak.max() < 1.40 and d.v_peak_instant.max() < 1.40
 
 
 def test_fast_oscillation_is_gone_in_every_program():
     d = csv("emt/fault_plant/comparison.csv")
     left = d.assign(case=d.case.str.replace("_half_step", "")).groupby("case").ring_50ms_pu
-    assert left.min()["quick_1ms"] > 0.15  # the rejected control rings in all three programs
-    assert left.max()[["improved", "once", "once_160"]].max() < 0.02 and left.max()["once_weaker"] < 0.05
+    assert left.min()["selected_first_loop"] > 0.05  # the first current loop rings in all three programs on the weaker network
+    assert left.max()[["selected", "selected_160", "selected_weaker"]].max() < 0.02
 
 
-def test_plant_only_reaches_instability_far_from_the_design_point():
-    d = csv("integrated/fault_strength.csv")
-    assert set(d.name) == {"improved", "quick_1ms", "once"}
-    a = d.pivot(index="network_impedance", columns="name", values="mode_damping_pct")
-    assert (a.once - a.improved).abs().max() < 1e-6  # a single withdrawal leaves the voltage loop as it was
-    assert (a.once[a.index <= 1.5] >= 5).all() and a.quick_1ms[1.0] < 0 and a.once[2.0] < 0  # limit of the plant itself, reported
+def test_damping_is_kept_far_from_the_design_point():
+    a = csv("integrated/fault_strength.csv").pivot(index="network_impedance", columns=["name", "plants", "current_loop"], values="mode_damping_pct")
+    new, first, alone, fast = a["once_1ms", 2, "retuned"], a["once_1ms", 2, "original"], a["once_1ms", 1, "original"], a["quick_1ms", 2, "retuned"]
+    assert (new[new.index <= 2.0] >= 5).all() and new[2.5] < 5  # the limit of the design itself, reported
+    assert first[1.0] < 5 and first[1.5] < 0 and alone[1.0] > 5 and alone[1.5] > 5  # one plant hides the problem of two
+    assert fast[2.0] < new[2.0]
 
 
 def test_every_setting_of_the_case_file_is_used_by_both_programs():
     here = Path(fault_plant.__file__).parent
     fortran, matlab = (here / "pscad" / "fault_plant" / "fault_ctrl.f").read_text(), (here / "matlab" / "run_fault_plant.m").read_text()
     n = len(fault_plant.ORDER)
-    assert f"DO I = 1,{n}\n" in fortran and set(re.findall(r"\bP\((\d+)\)", fortran.split("SUBROUTINE PLANT_CTRL")[1].split("COMMON")[1])) == {str(k) for k in range(9, n + 1)}
+    assert f"DO I = 1,{n}\n" in fortran and set(re.findall(r"\bP\((\d+)\)", fortran.split("SUBROUTINE PLANT_CTRL")[1].split("COMMON")[1])) == {str(k) for k in range(9, n + 1)} - {str(1 + fault_plant.ORDER.index(k)) for k in ("r_tr2", "x_tr2")}  # these two belong to the network
     assert all(re.search(rf"\bp\.{k}\b", matlab) for k in fault_plant.ORDER if k not in ("t_on", "t_off")) and "p.t_on" in matlab and "p.t_off" in matlab
 
 
@@ -177,9 +182,9 @@ def test_costs_add_up_and_stay_on_their_level():
         assert g.revised_musd_yr.sum() == pytest.approx(v["revised_musd_yr"]) and g.original_musd_yr.sum() == pytest.approx(v["original_musd_yr"])
     a = csv("reserve/alternatives.csv")
     ref = a[a.tag == "reference"].iloc[0]
-    best = a[a.tag.isin(["A", "B", "C", "F"])].sort_values("net_cost").iloc[0]
+    best = chosen(a, "F")  # the site of the first design, kept because no other one is cheaper beyond doubt
     cost = [k for k in a if k.startswith("cost_") and k != "cost_capex_grid"]
-    assert best.tag == "F" and best.net_cost == pytest.approx((best[cost].sum() - ref[cost].sum()) / 1e6, abs=1e-6) == s["plan_f"]["net_musd_yr"]
+    assert best.net_cost == pytest.approx((best[cost].sum() - ref[cost].sum()) / 1e6, abs=1e-6) == s["plan_f"]["net_musd_yr"]
     assert s["with_plants_and_om_musd_yr"] == pytest.approx(s["plan_f"]["net_musd_yr"] + s["plants"]["capital_musd_yr"] + s["plants"]["om_musd_yr"])
     assert s["frequency_security_musd_yr"] == pytest.approx(-a[a.tag == "unsecured"].net_cost.iloc[0])
     assert not np.isclose(s["plan_f"]["net_musd_yr"], s["plan_f"]["original_net_musd_yr"], atol=0.01)

@@ -42,6 +42,8 @@ def test_outages_costs_and_standby_match_the_results(data):
     assert lost == {"first": 6, "revised": 0}
 
 
-def test_missed_criterion_is_shown(data):
-    assert [t[0] for t in data["tiles"] if t[5] is False] == ["Frequency after a fault at the campus"]
-    assert [t[3] for t in data["tests"]].count("Missed") == 1
+def test_tiles_and_test_table_follow_the_results(data):
+    end = pd.read_csv(RESULTS / "integrated/severe_fault.csv").set_index("case").f_end["fault at the campus"]
+    tile = next(t for t in data["tiles"] if t[0] == "Frequency after a fault at the campus")
+    assert tile[5] is bool(abs(end - 60) <= 0.02)
+    assert [t[0] for t in data["tiles"] if t[5] is False] == [] and [t[3] for t in data["tests"]].count("Missed") == 0

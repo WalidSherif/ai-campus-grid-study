@@ -6,6 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 
+from ..planning.selection import cheapest, chosen
 from .report_figures import BAD, C1, C2, DASH, DASHDOT, DOT, GRID, INK, LIGHT, MUTED, RESULTS, below, new, plt, rd, save, tag
 
 DAYS = {"summer peak": "summer peak", "winter": "winter", "mild, high renewables": "mild, windy"}
@@ -23,7 +24,7 @@ def _days(a):
 
 def reserve_blocks():
     t = rd("reserve/alternatives.csv")
-    best = t[t.tag == "F"].sort_values("net_cost").iloc[0]
+    best = chosen(t, "F")
     with np.load(RESULTS / "reserve" / f"plan_F_{int(best.load_poi)}_{int(best.re_poi)}.npz") as z:
         reserve, loss, low = z["reserve"], z["loss"], z["nadir"]
     full = rd("reserve_check/trips.csv")
@@ -75,8 +76,8 @@ def cost_comparison():
     fig, ax = new(2.9, 2, gridspec_kw=dict(width_ratios=(1.15, 1)))
     names = {"A": "A, campus only", "C": "C, full battery", "B": "B, solar and wind", "F": "F, optimized"}
     y = np.arange(len(names))[::-1]
-    for off, t, c, lab in ((0.2, old, LIGHT, "first study"), (-0.2, new_, C1, "with the reserve rule")):
-        v = [t[t.tag == k].net_cost.min() for k in names]
+    for off, t, pick, c, lab in ((0.2, old, cheapest, LIGHT, "first study"), (-0.2, new_, chosen, C1, "with the reserve rule")):
+        v = [pick(t, k).net_cost for k in names]
         ax[0].barh(y + off, v, height=0.36, color=c, label=lab)
         for i, x in zip(y + off, v):
             ax[0].text(x + 0.7, i, f"{x:.2f}", va="center", fontsize=8)
@@ -150,7 +151,7 @@ def _shade(axes):
         a.set_xlabel("time after the fault starts (ms)")
 
 
-CONTROLS = (("improved", C2, DASHDOT, "original settings"), ("once", C1, "-", "single withdrawal"))
+CONTROLS = (("improved", C2, DASHDOT, "original settings"), ("once_1ms", C1, "-", "selected control"))
 
 
 def fault_waveforms():
@@ -182,7 +183,7 @@ def fault_power():
         ax[1].plot(t, w["q_re"], color=c, lw=1.4, ls=ls)
     before = w["p_re"][w["t"] < 1][-1]
     ax[0].axhline(0.95 * before, color=MUTED, lw=1, ls=DOT)
-    ax[0].text(-15, 0.95 * before - 14, "95 % of the output before the fault", fontsize=8, va="top", color=INK)
+    ax[0].text(2, 0.95 * before - 14, "95 % of prior power", fontsize=8, va="top", color=INK)
     ax[0].set_ylabel("active power (MW)")
     ax[1].set_ylabel("reactive power (Mvar)")
     for a in ax:
@@ -218,8 +219,8 @@ def fault_programs():
     t = 1e3 * (w["t"] - 1)
     fig, ax = new(2.8, 2)
     for k, c, ls, lw, lab in (("python", C2, "-", 1.2, "Python, averaged circuit"), ("matlab", C1, "-", 2.0, "MATLAB, three phases"), ("pscad", INK, DASH, 1.0, "PSCAD, three phases")):
-        ax[0].plot(t, w[f"{k}__once__v"], color=c, lw=lw, ls=ls, label=lab)
-        ax[1].plot(t, w[f"{k}__once__i"], color=c, lw=lw, ls=ls)
+        ax[0].plot(t, w[f"{k}__selected__v"], color=c, lw=lw, ls=ls, label=lab)
+        ax[1].plot(t, w[f"{k}__selected__i"], color=c, lw=lw, ls=ls)
     ax[0].set_ylabel("terminal voltage (pu)")
     ax[1].set_ylabel("plant current (pu of 880 MVA)")
     for a in ax:
@@ -232,24 +233,27 @@ def fault_programs():
 
 
 def fault_damping():
-    """The rejected fast withdrawal against the single one: terminal voltage in the circuit and small-signal damping."""
+    """First against retuned current loop: terminal voltage on a weaker network, and damping of the fast mode with one and two plants."""
     w, s = _wave("emt/fault_plant/waves.npz"), rd("integrated/fault_strength.csv")
     t = 1e3 * (w["t"] - 1)
     fig, ax = new(2.8, 2)
-    for k, c, ls, m, lab in (("quick_1ms", C2, DASHDOT, "s", "permanent fast withdrawal"), ("once", C1, "-", "o", "single withdrawal")):
-        ax[0].plot(t, w[f"pscad__{k}__v"], color=c, lw=1.3, ls=ls, label=lab)
-        d = s[s.name == k].sort_values("network_impedance")
-        ax[1].plot(d.network_impedance, d.mode_damping_pct, m, color=c, ms=4.5, ls=ls, lw=1.3)
+    s = s[s.name == "once_1ms"]
+    for k, n, loop, c, ls, m, lab in (("selected_first_loop", 2, "original", C2, DASHDOT, "s", "first loop, both plants"), (None, 1, "original", MUTED, DASH, "^", "first loop, project plant alone"),
+                                      ("selected_weaker", 2, "retuned", C1, "-", "o", "retuned loop, both plants")):
+        if k:
+            ax[0].plot(t, w[f"pscad__{k}__v"], color=c, lw=1.3, ls=ls)
+        d = s[(s.plants == n) & (s.current_loop == loop)].sort_values("network_impedance")
+        ax[1].plot(d.network_impedance, d.mode_damping_pct, m, color=c, ms=4.5, ls=ls, lw=1.3, label=lab)
     ax[0].set_xlim(60, 200)
     ax[0].set_ylim(0, 1.5)
     ax[0].axvspan(60, 83, color=GRID, alpha=0.7, lw=0, zorder=0)
     ax[0].set_xlabel("time after the fault starts (ms)")
     ax[0].set_ylabel("terminal voltage in PSCAD (pu)")
     ax[1].axhline(0, color=BAD, lw=1, ls=DASH)
-    ax[1].text(2.5, 0.8, "stability limit", color=BAD, fontsize=8, ha="right", va="bottom")
+    ax[1].text(0.5, -0.8, "stability limit", color=BAD, fontsize=8, ha="left", va="top")
     ax[1].set_xlabel("network impedance (multiple of the study value)")
     ax[1].set_ylabel("damping of the fast mode (%)")
-    below(fig, ax[0], 2)
+    below(fig, ax[1], 3)
     tag(ax)
     save(fig, "fault_damping")
 
@@ -266,9 +270,9 @@ def integrated_security():
     ax[0].plot(x + 0.12, new_.n1_loading_pct, "o", color=C1, ms=6, label="final")
     ax[0].axhline(100, color=BAD, lw=1, ls=DASH)
     ax[0].axhline(95, color=MUTED, lw=1, ls=DOT)
-    ax[0].text(3.45, 100.15, "rating", color=BAD, fontsize=8, ha="right", va="bottom")
-    ax[0].text(3.45, 95.15, "target", fontsize=8, ha="right", va="bottom")
-    ax[0].set_ylim(92, 102.5)
+    ax[0].text(3.45, 100.4, "rating", color=BAD, fontsize=8, ha="right", va="bottom")
+    ax[0].text(3.45, 95.4, "target", fontsize=8, ha="right", va="bottom")
+    ax[0].set_ylim(90, 5 * np.ceil(old.n1_loading_pct.max() / 5) + 4)
     ax[0].set_ylabel("highest loading after\nan outage (% of rating)")
     ax[0].legend(loc="upper right", ncol=2, columnspacing=1, handletextpad=0.3, bbox_to_anchor=(1.03, 1.06))
     ax[1].vlines(x, new_.n1_vmin, new_.n1_vmax, color=C1, lw=5)

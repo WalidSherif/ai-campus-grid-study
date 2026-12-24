@@ -52,10 +52,23 @@ def test_schedule_covers_the_loss_of_every_plant_without_its_own_reserve(grid):
 def test_no_rule_and_an_empty_rule_give_the_original_dispatch(grid):
     p = optimize.Planner(grid)
     rv = rule(p)
-    rv.floor[:], rv.fixed[:], rv.plants, rv.no_load, rv.pmin = 0, 0, (), np.zeros(2), np.zeros(2)
+    rv.floor[:], rv.fixed[:], rv.plants, rv.no_load, rv.full_load, rv.pmin = 0, 0, (), np.zeros(2), np.zeros(3), np.zeros(2)
     a, b = p.solve(), p.solve(reserve=rv)
     assert a.reserve is None and b.dispatch == pytest.approx(a.dispatch, abs=1e-6)
     assert b.cost["fuel"] == pytest.approx(a.cost["fuel"])
+
+
+def test_a_running_unit_pays_its_whole_no_load_fuel(grid):
+    """The published cost is c0 + c1 P + c2 P^2. The energy price c1 + c2 Pmax holds no part of c0, so none may be credited."""
+    grid.gencost[0, 6] = 1200  # the plant without a governor has no commitment and pays its average cost at full output
+    p = optimize.Planner(grid)
+    rv = rule(p, margin=1.5)
+    s = p.solve(reserve=rv)
+    u, out, hours = s.reserve["commit"], s.dispatch, p.prof.weight.to_numpy()
+    by_hand = 300 * u.sum(0) @ hours + 1200 / 500 * out[0] @ hours
+    assert s.cost["no_load"] == pytest.approx(by_hand)
+    assert s.cost["fuel"] == pytest.approx(np.array([10, 20, 21]) @ out @ hours)
+    assert s.log[-1]["objective"] == pytest.approx(s.cost["fuel"] + s.cost["no_load"])  # the solver minimizes the same cost
 
 
 def test_reserve_that_cannot_be_met_is_reported_as_infeasible(grid):

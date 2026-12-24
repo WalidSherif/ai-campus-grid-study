@@ -74,7 +74,7 @@ footer { margin-top:48px; padding-top:14px; padding-bottom:40px; border-top:1px 
 <figure id="reserve"></figure>
 
 <h2>Severe fault beside the converters</h2>
-<p>A fault with 0.0001 pu reactance at the Abilene connection, cleared after 83 ms. With the original settings the plant still supports the voltage when it returns, and the voltage passes 1.20 pu. One setting passed the network simulation but oscillated in the circuit model, so it was rejected.</p>
+<p>A fault with 0.0001 pu reactance at the Abilene connection, cleared after 83 ms. With the original settings the plant still supports the voltage when it returns, and the voltage passes 1.20 pu. The selected control withdraws the support once, at that moment. The right chart shows a circuit of the plant and the wind plant next to it on a network with 1.5 times the impedance. With the first current loop the two plants disturb each other and oscillate, so the loop was retuned.</p>
 <div class="controls"><label>Quantity <select id="fq"></select></label><label>Circuit model in <select id="prog"><option value="pscad">PSCAD</option><option value="matlab">MATLAB</option><option value="python">Python</option></select></label><span id="fk" class="controls" style="margin:0"></span></div>
 <div class="grid"><figure id="fault"></figure><figure id="circuit"></figure></div>
 <p class="sub" id="fnote" style="margin-top:10px"></p>
@@ -189,14 +189,14 @@ $("block").onchange = $("case").onchange = drawFrequency;
 /* severe fault */
 const Q = { v: ["Voltage at the connection", "voltage (pu)", "pu", 3, [0, 1.5], [{ v: 1.2, name: "1.20 pu limit" }], 1], i: ["Plant current", "current (pu of 880 MVA)", "pu", 3, [0, 1.5], [{ v: 1.3, name: "1.30 pu limit" }], 1], p: ["Active power", "active power (MW)", "MW", 0, [-200, 900], [], 0], q: ["Reactive power", "reactive power (Mvar)", "Mvar", 0, [-900, 600], [], 0] };
 for (const k in Q) option($("fq"), k, Q[k][0].toLowerCase());
-const S = { improved: { color: B, dash: "9 4 2 4" }, quick_1ms: { color: C, dash: "4 3" }, once: { color: A } }, on = { improved: true, quick_1ms: false, once: true };
+const S = { improved: { color: B, dash: "9 4 2 4" }, once_1ms: { color: A } }, L = { selected_first_loop: { color: C, dash: "4 3" }, selected_weaker: { color: A } }, on = { improved: true, once_1ms: true };
 Object.keys(S).forEach(k => { const l = html("label", $("fk")), c = html("input", l); c.type = "checkbox"; c.checked = on[k]; l.append(D.fault.names[k]); c.onchange = () => { on[k] = c.checked; drawFault(); }; });
 function drawFault() {
   const [title, yl, unit, d, , lim, yd] = Q[$("fq").value], q = $("fq").value, keys = Object.keys(S).filter(k => on[k]), all = Object.keys(S).flatMap(k => D.fault.network[k][q]);
   const y = q === "v" || q === "i" ? [0, 1.5] : [Math.min(0, Math.floor(Math.min(...all) / 100) * 100), Math.ceil(Math.max(...all) / 100) * 100];
   lines("fault", { title: title + ", network model", t: D.fault.t, series: keys.map(k => ({ name: D.fault.names[k], y: D.fault.network[k][q], ...S[k] })), x: [-20, 200], y, yd, d, unit, xunit: "ms", xticks: [0, 50, 100, 150, 200], xlabel: "time after the fault starts (ms)", ylabel: yl, limits: lim, shade: [[0, 83]] });
   const prog = $("prog").value, c = D.fault.circuit[prog];
-  lines("circuit", { title: "Voltage at the plant terminal, circuit model in " + { pscad: "PSCAD", matlab: "MATLAB", python: "Python" }[prog], t: D.fault.tc, series: keys.map(k => ({ name: D.fault.names[k], y: c[k], ...S[k] })), x: [60, 200], y: [0, 1.5], yd: 1, d: 3, unit: "pu", xunit: "ms", xticks: [75, 100, 125, 150, 175, 200], xlabel: "time after the fault starts (ms)", ylabel: "voltage (pu)", shade: [[60, 83]] });
+  lines("circuit", { title: "Voltage at the plant terminal, weaker network, circuit model in " + { pscad: "PSCAD", matlab: "MATLAB", python: "Python" }[prog], t: D.fault.tc, series: Object.keys(L).map(k => ({ name: D.fault.loops[k], y: c[k], ...L[k] })), x: [60, 200], y: [0, 1.5], yd: 1, d: 3, unit: "pu", xunit: "ms", xticks: [75, 100, 125, 150, 175, 200], xlabel: "time after the fault starts (ms)", ylabel: "voltage (pu)", shade: [[60, 83]] });
 }
 $("fnote").textContent = D.fault.note;
 $("fq").onchange = $("prog").onchange = drawFault;
