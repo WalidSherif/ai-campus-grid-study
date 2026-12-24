@@ -1,0 +1,231 @@
+{
+  "proof": {
+    "poi_voltage_upper_bound": 0.008934574605257718,
+    "poi_voltage_from_machines": 0.006160005318535829,
+    "poi_voltage_needed": 0.009748877421099625,
+    "iq_re_pu": -0.7797542584282512,
+    "starts": 60,
+    "roots_found": 0,
+    "smallest_residual": 0.003104241835920488,
+    "andes_frozen": {
+      "v_poi": 0.00664486541624,
+      "v_re_terminal": -0.0031049721978603,
+      "max_g": 5.755396159656813e-13,
+      "predicted_v_re": -0.0031049228587826452
+    }
+  },
+  "regf1_modes": {
+    "before the fault": {
+      "terminal_pu": 1.0305571979757404,
+      "worst_real": 2.90094779113484e-15,
+      "modes": [
+        {
+          "real": 2.90094779113484e-15,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -3.801773081974988e-14,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -2.2053609750863528,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -4.2575783446219315,
+          "hz": 0.690480144155232,
+          "damping": 0.700426208960781
+        },
+        {
+          "real": -39.99999999885251,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -42.515633607159984,
+          "hz": 3.1170063562152492,
+          "damping": 0.9082669753120833
+        },
+        {
+          "real": -45.7573961709089,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -87.57298474042673,
+          "hz": 53.15347930843502,
+          "damping": 0.253640786759094
+        },
+        {
+          "real": -174.83682703985562,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -216.2667915411171,
+          "hz": 0.0,
+          "damping": 1.0
+        }
+      ]
+    },
+    "during the fault": {
+      "terminal_pu": 0.3582755142798016,
+      "worst_real": 3.1041094586033654e-13,
+      "modes": [
+        {
+          "real": 3.1041094586033654e-13,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": 1.3849461181814974e-15,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -0.16063608646941688,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -0.42434317476699923,
+          "hz": 0.1723634250746942,
+          "damping": 0.3648197778257923
+        },
+        {
+          "real": -40.00000013893295,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -40.488377165802,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -40.56579618575251,
+          "hz": 0.7489648887762671,
+          "damping": 0.9933384378193564
+        },
+        {
+          "real": -71.50197103456568,
+          "hz": 53.79004147371154,
+          "damping": 0.20697999578960685
+        },
+        {
+          "real": -192.7748312634815,
+          "hz": 0.0,
+          "damping": 1.0
+        },
+        {
+          "real": -199.35981902484008,
+          "hz": 0.0,
+          "damping": 1.0
+        }
+      ]
+    }
+  },
+  "early_solver": [
+    {
+      "case": "original",
+      "status": "no solution",
+      "message": "no network solution at t = 1.000000 s, residual 4.15e-03 pu at bus index 2000",
+      "t_end": 1.0
+    },
+    {
+      "case": "original_bases",
+      "status": "no solution",
+      "message": "no network solution at t = 1.000000 s, residual 4.15e-03 pu at bus index 2000",
+      "t_end": 1.0
+    },
+    {
+      "case": "original_project_105",
+      "status": "no solution",
+      "message": "no network solution at t = 1.000000 s, residual 1.28e-03 pu at bus index 315",
+      "t_end": 1.0
+    },
+    {
+      "case": "original_coordinated",
+      "status": "completed",
+      "message": "",
+      "t_end": 1.2
+    }
+  ],
+  "andes_first_step": [
+    {
+      "step_s": 0.0001,
+      "newton_tol": 1e-05,
+      "solver_ok": true,
+      "t": 1.0001,
+      "v_poi": 0.006650272181122876,
+      "v_re_terminal": -0.00309956310651502
+    },
+    {
+      "step_s": 1e-05,
+      "newton_tol": 1e-05,
+      "solver_ok": true,
+      "t": 1.00001,
+      "v_poi": 0.006645425218336287,
+      "v_re_terminal": -0.003104412154712609
+    },
+    {
+      "step_s": 1e-06,
+      "newton_tol": 1e-05,
+      "solver_ok": true,
+      "t": 1.000001,
+      "v_poi": 0.006644921586466676,
+      "v_re_terminal": -0.003104916003444765
+    },
+    {
+      "step_s": 0.0001,
+      "newton_tol": 1e-08,
+      "solver_ok": true,
+      "t": 1.0001,
+      "v_poi": 0.006650272181122876,
+      "v_re_terminal": -0.00309956310651502
+    }
+  ],
+  "initial": {
+    "poi_planned_pu": 1.0305571979757404,
+    "poi_in_model_pu": 1.041072845955231,
+    "q_planned_mvar": -262.94728414309054,
+    "q_in_model_mvar": -80.35813636754699,
+    "rate_at_rest": 6.661338147750939e-13
+  },
+  "boundary": {
+    "project plant": {
+      "least_target_that_solves": 1.04,
+      "largest_absorption_that_solves_mvar": -41.04257043512424
+    },
+    "bus 3092 plant": {
+      "least_target_that_solves": 1.05,
+      "largest_absorption_that_solves_mvar": -2.7649177952742288
+    }
+  },
+  "conditioning": {
+    "before_fault": 2475844.3128314056,
+    "at_original_fault": 10815203486136.273,
+    "worst": 10815203486136.273,
+    "worst_at_xf": 0.00028284271247461907,
+    "v_re_there": 0.008831452868257771,
+    "scaled_before": 162953.51074621806,
+    "scaled_first_fault": 155940.36747070935,
+    "scaled_at_original_fault": 147858.011297692,
+    "scaled_worst": 162953.51074621806,
+    "newton_iterations_max": 5,
+    "residual_max": 4.547473508864641e-12,
+    "xf_nearest_zero_terminal_voltage": 0.0001414213562373095,
+    "current_balance_before": 22580.797083466314,
+    "current_balance_at_fault": 57117.4784154296
+  },
+  "not_converted": [
+    "Kqv",
+    "Iqh1",
+    "Rrpwr",
+    "Lvpl1",
+    "Khv"
+  ]
+}
