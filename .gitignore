@@ -12,7 +12,7 @@ tmp/
 dist/
 docs/report/tex/report.pdf
 docs/report/tex/brief.pdf
-# Historical design notes predate the implemented model and refer to a private proposal.
+# Local design notes, older than the implemented model.
 docs/superpowers/
 docs/report/tex/*.aux
 docs/report/tex/*.log

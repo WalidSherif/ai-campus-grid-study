@@ -1,0 +1,12 @@
+# Keep every file byte for byte. Saved evidence is compared with recorded values.
+* -text
+
+# Repository language statistics and diffs
+results/**                                linguist-generated=true
+data/**                                   linguist-documentation=true
+docs/**                                   linguist-documentation=true
+gridstudy/crosscheck/pscad/*.pscx         linguist-detectable=false
+docs/report/latex/numbers.tex             linguist-generated=true
+docs/report/latex/tables/**               linguist-generated=true
+docs/report/tex/numbers.tex               linguist-generated=true
+docs/report/tables.md                     linguist-generated=true

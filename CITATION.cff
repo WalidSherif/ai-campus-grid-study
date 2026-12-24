@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this study, please cite it as below."
+title: "Interconnection Study of a 300 MW AI Data Center with 800 MW of Solar and Wind Generation on a 2,000-Bus Synthetic Texas Grid"
+type: software
+authors:
+  - given-names: "Walid Sherif"
+    family-names: "Saeed"
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/WalidSherif/ai-campus-grid-study"
+keywords:
+  - power systems
+  - transmission planning
+  - grid interconnection
+  - data centers
+  - grid-forming converters

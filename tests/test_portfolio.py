@@ -133,6 +133,12 @@ def test_generated_evidence_has_unique_cases_and_resolvable_paths(
 def test_reader_links_resolve():
     for doc in [
         ROOT / "README.md",
+        ROOT / "CHANGELOG.md",
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "THIRD_PARTY.md",
+        ROOT / "results/README.md",
+        ROOT / "results/peak_support/README.md",
+        ROOT / "data/control_benchmark/README.md",
         ROOT / "docs/review.md",
         ROOT / "docs/report/brief.md",
         ROOT / "docs/crosscheck/README.md",
