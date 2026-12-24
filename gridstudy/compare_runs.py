@@ -1,10 +1,11 @@
 """Compare the results of a fresh run with the saved ones, value by value.
 
-    python -m gridstudy.compare_runs <folder of the other copy> [--out results/reproduction]
+    python -m gridstudy.compare_runs <folder of the other copy> [--since <file>] [--out results/reproduction]
 
 Every CSV, JSON and NPZ file under results/ is compared. Text has to be equal. For a number the difference is divided by the
 larger of the two values and of one thousandth of the largest value in its column, so that noise around zero does not count.
-Run times and file dates are left out.
+Run times, file dates and the Python version are left out. A copy of the repository already holds the saved results. With --since, a file that is
+older than the given one was not written by the fresh run and counts as "not regenerated".
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ EXPORT = re.compile(r"_(pf|psse)(_\w+)?\.csv$|/(matlab|pscad)_|StudyCase\.csv$|/
 
 
 def timed(name):
-    return any(k in str(name).lower() for k in TIMES)
+    return name == "python" or any(k in str(name).lower() for k in TIMES)  # "python" holds the version of the interpreter
 
 
 def difference(a, b):
@@ -82,17 +83,21 @@ def compare(saved, fresh):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("other", type=Path)
+    ap.add_argument("--since", type=Path, help="any file written at the start of the fresh run")
     ap.add_argument("--out", type=Path, default=RESULTS / "reproduction")
     a = ap.parse_args(argv)
     other = a.other / "results"
     if not other.is_dir(): ap.error(f"{other} does not exist")
+    start = a.since.stat().st_mtime if a.since else 0.0
     rows = []
     for p in sorted(RESULTS.rglob("*")):
         name = p.relative_to(RESULTS).as_posix()
         if not p.is_file() or p.suffix not in (".csv", ".json", ".npz") or name.startswith(("reproduction/", "dash/")): continue
         q = other / name
         row = dict(file=name, kind="vendor export" if EXPORT.search(name) else "result")
-        rows.append(row | (compare(p, q) if q.exists() else dict(status="missing", worst=np.inf, field="", changed=0)))
+        if not q.exists(): rows.append(row | dict(status="missing", worst=np.inf, field="", changed=0))
+        elif q.stat().st_mtime < start: rows.append(row | dict(status="not regenerated", worst=np.nan, field="", changed=0))
+        else: rows.append(row | compare(p, q))
     t = pd.DataFrame(rows)
     a.out.mkdir(parents=True, exist_ok=True)
     t.to_csv(a.out / "comparison.csv", index=False, float_format="%.3g")

@@ -180,6 +180,19 @@ def test_stage_inventory_does_not_execute_jobs(capsys):
     assert "etap_model" not in {name for name, *_ in run_all.STAGES}
 
 
+def test_no_stage_reads_the_result_of_a_later_stage():
+    """The reserve check needs the intake of the revised campus. It used to run first and took the saved file of an older run."""
+    order = {name: i for i, (name, *_) in enumerate(run_all.STAGES)}
+    needs = {
+        "standby_options": ["campus", "standby"], "campus_revised": ["campus", "standby_options"], "rms_recovery": ["validate", "dynamics"],
+        "reserve_check": ["reserve", "campus_revised", "voltage_support", "peak_support"], "frequency_check": ["reserve_check"], "fault_study": ["dynamics_long", "rms_recovery"],
+        "integrated": ["reserve", "campus_revised"], "other_blocks": ["integrated"], "integrated_dynamics": ["integrated"], "integrated_fault": ["integrated", "fault_study"],
+        "fault_plant": ["integrated_fault"], "final_check": ["integrated"], "economics": ["integrated", "standby_options", "reserve"], "report": ["fault_benchmark", "rms_recovery", "vendor_compare", "economics"],
+    }
+    for stage, inputs in needs.items():
+        assert all(order[i] < order[stage] for i in inputs), stage
+
+
 def test_etap_pairs_by_bus_and_rejects_missing_rows(tmp_path, monkeypatch):
     expected = etap_check.arc_flash()
     for year in (2002, 2018):
