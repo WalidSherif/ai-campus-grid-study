@@ -28,10 +28,12 @@ def machine_buses(c, live=None):
     return b[k], fuel[k]
 
 
-def governors(c, live=None):
-    """Buses whose machines respond to frequency: all hydro and a fixed random GOV_SHARE of the other governed units."""
-    rng = np.random.default_rng(7)
-    return {int(b) for b, f in zip(*machine_buses(c, live)) if MACH[f]["R"] and (rng.random() < GOV_SHARE or f == "hydro")}
+def governors(c, live=None, share=GOV_SHARE, seed=7):
+    """Buses whose machines respond to frequency: all hydro and a fixed random GOV_SHARE of the other governed units.
+
+    The draw follows the list of plants in service. With units switched off, draw from the full case and pass the set to `build`."""
+    rng = np.random.default_rng(seed)
+    return {int(b) for b, f in zip(*machine_buses(c, live)) if MACH[f]["R"] and (rng.random() < share or f == "hydro")}
 
 
 def grid_forming(rating, base, droop=0.02):
@@ -47,8 +49,8 @@ def grid_forming(rating, base, droop=0.02):
                 Pmax=1 / 1.1, Pmin=-1 / 1.1, Qmax=1.0, Qmin=-1.0)
 
 
-def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(), pss_set=None):
-    """mode: none | gfl | gfm for the battery. project = dict(re_bus, re_mw, bess_mw_out, bess_rating). pss = buses whose machines get a stabilizer."""
+def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(), pss_set=None, gov=None):
+    """mode: none | gfl | gfm for the battery. project = dict(re_bus, re_mw, bess_mw_out, bess_rating). pss = buses whose machines get a stabilizer. gov = buses with a responding governor."""
     import andes
     logging.getLogger("andes").setLevel(logging.ERROR)
     ss = andes.System(default_config=True, no_output=True)
@@ -72,7 +74,7 @@ def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(),
     ref = int(np.flatnonzero(c.bus[:, BTYPE] == 3)[0])
     fuel = np.array(c.fuel)
     on = (c.gen[:, GSTAT] > 0) & live[c.gen[:, GBUS].astype(int)]
-    gov = governors(c, live)
+    gov = governors(c, live) if gov is None else gov
     info = dict(sync=[], ibr=[])
     for b in np.unique(c.gen[on, GBUS].astype(int)):
         ks = np.flatnonzero(on & (c.gen[:, GBUS] == b))
