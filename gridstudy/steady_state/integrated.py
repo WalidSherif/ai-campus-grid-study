@@ -6,7 +6,8 @@ Every branch outage is solved in AC for the four binding blocks, on the grid wit
 are absolute: 100 % of rating, 0.95 to 1.05 pu intact and 0.90 to 1.10 pu after an outage, on both grids.
 
 A line at 99.9 % passes that screen without any margin for a different load or model. Every branch that exceeds 95 % after
-an outage in either grid is therefore uprated on both, and all outages above 95 % are solved again with the new ratings.
+an outage in either grid is therefore uprated on both, and every outage is then solved again with the new ratings. Ratings
+are in MVA. The current in percent of rated current, which is higher at a voltage below 1 pu, is stored as well.
 """
 from __future__ import annotations
 
@@ -28,25 +29,24 @@ from ..core.security import branch_label, slack_excess, violations
 from ..planning.optimize import crf, uprate_capex
 from ..planning.stage_optimize import planner
 from ..stability import frequency as fq
-from ..stability.reserve_check import PLAN, secured_case
+from ..stability.reserve_check import PLAN, secured_case, support
 from . import peak_support as peak
 from . import voltage_support as light
 from .peak_margin import power_flow
 from .validate import blocks
+from ..planning.selection import chosen
 
 OUT = RESULTS / "integrated"
 MARGIN = 95.0  # %, highest loading accepted after an outage. A design choice of this study
+# One more existing capacitor bank opens after an outage: 4127 Alice stays on a single line with little load after the loss
+# of the line to Bishop, and the bank would lift it to 1.16 pu with high renewables
+SWITCH = {**light.SWITCH, 618: (496, 1.0)}
 
 
 def selected():
-    """The cheapest plan with free battery size under the reserve rule."""
-    t = pd.read_csv(PLAN / "alternatives.csv")
-    b = t[t.tag == "F"].sort_values("net_cost").iloc[0]
+    """The plan with free battery size under the reserve rule, at the sites that planning/selection.py keeps."""
+    b = chosen(pd.read_csv(PLAN / "alternatives.csv"), "F")
     return {"tag": "F", "l": int(b.load_poi), "r": int(b.re_poi), "bess_mw": float(b.bess_mw), "bess_mwh": float(b.bess_mwh), "uprates": sorted(map(int, json.loads(b.upgrades)))}
-
-
-def devices(name):
-    return light.DEVICES if name in light.STRESS else {**light.DEVICES, **peak.EXTRA}
 
 
 def wires():
@@ -54,18 +54,23 @@ def wires():
     return sorted(set(light.REINFORCE) | set(peak.WIRES))
 
 
-def margin_wires():
-    """Branches uprated on both grids to keep outage loading at or below MARGIN, as found by `main`."""
-    return sorted(map(int, pd.read_csv(OUT / "margin_uprates.csv").branch))
+def margin_ratings():
+    """Final MVA rating of the branches uprated on both grids to keep outage loading at or below MARGIN, as found by `main`.
+
+    One of them already has a shared uprate and gets a second step."""
+    return pd.read_csv(OUT / "margin_uprates.csv").set_index("branch").revised_mva
 
 
-def case(p, name, plan, reference=None, margin=True):
+def case(p, name, plan, reference=None, margin=True, statcom=None):
     s = selected()
     key = ("reference", None, None) if plan == "reference" else (s["tag"], s["l"], s["r"])
-    c, f, caps = secured_case(p, *key, blocks()[name], statcom=devices(name), bess=None if plan == "reference" or s["bess_mw"] < 1 else s["bess_mw"], reference=reference)
+    c, f, caps = secured_case(p, *key, blocks()[name], statcom=support() if statcom is None else statcom, bess=None if plan == "reference" or s["bess_mw"] < 1 else s["bess_mw"], reference=reference)
     rating = p.c.branch[:, RATEA]
-    k = [i for i in sorted(set(wires()) | set(margin_wires() if margin else ())) if c.branch[i, RATEA] == rating[i]]
+    k = [i for i in wires() if c.branch[i, RATEA] == rating[i]]
     c.branch[k, RATEA] *= 1 + A.ECON["uprate"]
+    if margin:
+        m = margin_ratings()
+        c.branch[m.index, RATEA] = m
     if not f.converged:
         raise RuntimeError(f"No AC solution for {plan} at {name}")
     return c, f, caps
@@ -74,14 +79,28 @@ def case(p, name, plan, reference=None, margin=True):
 def _batch(job):
     c, f, name, ks = job
     run = light.evaluate if name in light.STRESS else peak.evaluate
-    return [run(c, f, int(k)) for k in ks]
+    return [run(c, f, int(k), SWITCH) for k in ks]
 
 
 def _hot(job):
-    """Every branch above MARGIN after one outage, with the same corrective actions as the screen."""
+    """Loading of every branch after one outage, with the same corrective actions as the screen."""
     c, f, name, k = job
-    ld = power_flow(c, f, int(k), name not in light.STRESS).loading(c)
+    ld = power_flow(c, f, int(k), name not in light.STRESS, SWITCH).loading(c)
     return int(k), ld
+
+
+def currents(c, f):
+    """Branch current in percent of rated current: the larger end, MVA loading divided by the voltage there."""
+    a, b = c.branch[:, 0].astype(int), c.branch[:, 1].astype(int)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        i = np.maximum(np.abs(f.Sf) / f.vm[a], np.abs(f.St) / f.vm[b]) / c.branch[:, RATEA] * 100
+    return np.where((c.branch[:, BSTAT] > 0) & (c.branch[:, RATEA] > 0), np.nan_to_num(i), 0.0)
+
+
+def _current(job):
+    c, f, name, k = job
+    i = currents(c, power_flow(c, f, int(k), name not in light.STRESS, SWITCH))
+    return int(k), int(i.argmax()), float(i.max())
 
 
 COLS = ["outage", "status", "lost_gen_mw", "isolated_load_mw", "shunt_removed_mvar", "excess_mw", "excess_mvar", "min_voltage", "max_voltage", "max_loading_pct", "violations"]
@@ -132,22 +151,40 @@ def main(names=None):
         found.to_csv(OUT / "margin_uprates.csv", index=False)
         print(found.round(3).to_string(), flush=True)
         rows, events = [], []
-        for c, f, name, plan, hot in kept:  # a rating changes no flow, so only the outages with a hot branch are solved again
-            e = before[(before.block == name) & (before.case == plan)].copy()
+        for c, f, name, plan, _ in kept:
             c.branch[found.branch, RATEA] = found.revised_mva
-            new = pd.DataFrame([z for b in pool.map(_batch, [(c, f, name, [k]) for k in hot]) for z in b], columns=COLS).set_index("outage")
-            for k in hot:
-                for col in COLS[1:]:
-                    e.at[e.index[e.outage == k][0], col] = new.at[k, col]
-            rows.append(summary(p, c, f, name, plan, e))
-            events.append(e)
+            e = screen(pool, c, f, name)
+            # At 0.90 pu or more, only an outage above 85 % of the MVA rating can reach MARGIN in current
+            amps = pd.DataFrame(list(pool.map(_current, [(c, f, name, k) for k in e[e.max_loading_pct > 85].outage])), columns=["outage", "current_branch", "max_current_pct"])
+            e = e.merge(amps, on="outage", how="left").astype({"current_branch": "Int64"})
+            rows.append(summary(p, c, f, name, plan, e) | dict(n1_current_pct=e.max_current_pct.max(), above_margin_in_current=int((e.max_current_pct > MARGIN).sum()), max_lost_generation_mw=e.lost_gen_mw.max()))
+            print(rows[-1], flush=True)
+            events.append(e.assign(block=name, case=plan))
     return pd.DataFrame(rows), pd.concat(events, ignore_index=True)
+
+
+LOW_LOAD = (748, 63, 607, 618)  # the outages that break a voltage limit at low load unless all support is in service
+
+
+def low_load(p):
+    """Those outages with the peak devices off, as in the first design, with all devices on, and with the added bank switching."""
+    rows = []
+    for name in light.STRESS:
+        ref = {}
+        for plan in ("reference", "F"):
+            for step, sets, switch in (("peak devices off", light.DEVICES, light.SWITCH), ("all devices on", support(), light.SWITCH), ("all devices on, bank at Alice switched", support(), SWITCH)):
+                c, f, _ = case(p, name, plan, ref.get(step), statcom=sets)
+                ref.setdefault(step, c)
+                for k in LOW_LOAD:
+                    e = dict(zip(COLS, light.evaluate(c, f, k, switch)))
+                    rows.append(dict(block=name, case=plan, support=step, outage=k, label=branch_label(c, k), min_voltage=e["min_voltage"], max_voltage=e["max_voltage"], bank_opened_mvar=e["shunt_removed_mvar"], violations=len(e["violations"])))
+    return pd.DataFrame(rows)
 
 
 def uprates(p, kept):
     """One rating step for each branch above MARGIN, with its cost. A branch that already has the step gets a second one."""
     rows, step = {}, 1 + A.ECON["uprate"]
-    for c, _, name, plan, hot in kept:
+    for c, _, _, _, hot in kept:
         for k, ld in hot.items():
             for i in np.flatnonzero(ld > MARGIN):
                 r = rows.setdefault(int(i), dict(branch=int(i), label=branch_label(p.c, int(i)), original_mva=p.c.branch[i, RATEA], present_mva=0.0, highest_pct=0.0, outages=0))
@@ -164,4 +201,5 @@ if __name__ == "__main__":
     a, b = main()
     a.to_csv(OUT / "security.csv", index=False)
     b.to_csv(OUT / "outages.csv", index=False)
+    low_load(planner()).to_csv(OUT / "low_load_voltage.csv", index=False)
     print(a.T.to_string())

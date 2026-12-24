@@ -140,11 +140,11 @@ def build(p, t, plan, reference=None):
     return c, f, starts
 
 
-def evaluate(c, f, k):
+def evaluate(c, f, k, switch=SWITCH):
     g, r, lost = outage_flow(c, f.V, k, f.limits, main_island=True)
     switched = 0.0
-    if k in SWITCH and r.converged:
-        b, fraction = SWITCH[k]
+    if k in switch and r.converged:
+        b, fraction = switch[k]
         if r.vm[b] > A.VPOST[1] and g.bus[b, BS] > 0:
             switched = g.bus[b, BS] * fraction
             g.bus[b, BS] -= switched

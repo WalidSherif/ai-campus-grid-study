@@ -119,8 +119,8 @@ def _ibr(ss, g, bus, sn, tag, vref):
                           Kqp=0.0, Kqi=0.0, Kvp=0.0, Kvi=0.0, Tiq=0.02, dPmax=1.0, dPmin=-1.0, PMAX=1.0, PMIN=-1.0, Imax=1.3, Tpord=0.05))
 
 
-def run(ss, tf, h=1 / 120, hook=None):
-    """hook(t, ss) is called at every step, before the step is solved."""
+def run(ss, tf, h=1 / 120, hook=None, every=1):
+    """hook(t, ss) is called at every step, before the step is solved. every: store one step in this many, to save memory."""
     cwd = os.getcwd()
     os.chdir(tempfile.mkdtemp())
     try:
@@ -128,6 +128,7 @@ def run(ss, tf, h=1 / 120, hook=None):
         if not ok: return False
         ss.TDS.config.tf, ss.TDS.config.tstep, ss.TDS.config.fixt, ss.TDS.config.shrinkt = tf, h, 1, 1
         ss.TDS.config.no_tqdm = 1
+        ss.TDS.config.save_every = every
         ss.TDS.config.criteria = 0            # keep integrating; stability is judged from the result
         if hook:
             ss.TDS.init(); ss.TDS.callpert = hook

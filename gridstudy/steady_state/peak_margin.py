@@ -22,12 +22,12 @@ SCREEN = 95.0
 TRIGGER = 99.0
 
 
-def power_flow(c, f, k, peak_hour=True):
+def power_flow(c, f, k, peak_hour=True, switch=light.SWITCH):
     """Mirror the published support actions, retaining the full branch flows."""
     case = peak.controlled_case(c, k)[0] if peak_hour else c
     g, result, _ = light.outage_flow(case, f.V, k, f.limits, main_island=True)
-    if k in light.SWITCH and result.converged:
-        b, fraction = light.SWITCH[k]
+    if k in switch and result.converged:
+        b, fraction = switch[k]
         if result.vm[b] > light.A.VPOST[1] and g.bus[b, light.BS] > 0:
             g.bus[b, light.BS] *= 1 - fraction
             result = light.solve(g, result.V, limits=result.limits)

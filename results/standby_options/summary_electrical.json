@@ -213,6 +213,5 @@
   "t_feeder": 0.733
  },
  "raw_buses": 55,
- "psse_checked": true,
  "largest_load_flow_difference_pct": 0.092419
 }

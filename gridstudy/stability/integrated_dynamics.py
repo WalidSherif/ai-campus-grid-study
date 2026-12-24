@@ -20,7 +20,7 @@ from .stabilize import LIGHT, PEAK, pss_buses
 
 OUT = RESULTS / "integrated"
 FULL = "200 MVA and above"
-KINDS = {"fault at campus POI": 20.0, "fault at renewable POI": 20.0, "campus load rejection": 20.0, "renewable plant trip": 120.0}     # run time in s; the frequency after a plant trip falls slowly
+KINDS = {"fault at campus POI": 20.0, "fault at renewable POI": 20.0, "campus load rejection": 20.0, "renewable plant trip": 180.0}     # run time in s; the frequency after a plant trip falls slowly
 
 
 def run_job(j):

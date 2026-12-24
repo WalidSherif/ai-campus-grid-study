@@ -2,19 +2,19 @@
  "plan_f": {
   "load": "7095 WADSWORTH 0",
   "plants": "3088 ABILENE 1 0",
-  "battery_mw": -0.0,
-  "net_musd_yr": 1.277473819237396,
+  "battery_mw": 0.0,
+  "net_musd_yr": 4.732170521227727,
   "original_net_musd_yr": 1.3961913263107115,
-  "bound_gap_musd": 4.217947367204666
+  "bound_gap_musd": 4.504333246459961
  },
  "campus_only": {
-  "net_musd_yr": 44.46181436105552,
+  "net_musd_yr": 57.96367303369797,
   "original_net_musd_yr": 44.098191831658106
  },
  "full_battery": {
-  "net_musd_yr": 24.07101459057317,
+  "net_musd_yr": 27.6159292622986,
   "original_net_musd_yr": 28.81673667322508,
-  "added_musd_yr": 22.793540771335774
+  "added_musd_yr": 22.883758741070874
  },
  "plants": {
   "capital_musd": 880.0,
@@ -23,19 +23,27 @@
   "capital_eia_musd": 1353.4,
   "capital_eia_musd_yr": 120.21904834633429
  },
- "with_plants_musd_yr": 79.445615200037,
- "with_plants_and_om_musd_yr": 96.917615200037,
- "with_plants_eia_musd_yr": 138.9685221655717,
- "saving_by_plants_musd_yr": 43.18434054181812,
- "breakeven_usd_per_kw": 361.82994883062696,
- "frequency_security_musd_yr": 96.37130978034781,
+ "with_plants_musd_yr": 82.90031190202733,
+ "with_plants_and_om_musd_yr": 100.37231190202733,
+ "with_plants_eia_musd_yr": 142.423218867562,
+ "saving_by_plants_musd_yr": 53.23150251247024,
+ "breakeven_usd_per_kw": 503.2159146792662,
+ "frequency_security_musd_yr": 89.65485286243077,
+ "plant_loss_line_limits": {
+  "real_musd_yr": 26.91967605570234,
+  "penalty_musd_yr": 179.2124403383737
+ },
+ "baseline_uprates": {
+  "capital_musd": 875.3472853869469,
+  "annual_musd": 73.40676472164832
+ },
  "support": {
   "capital_musd": 546.86324895338,
   "annual_musd": 47.017911452751974
  },
  "rating_margin": {
-  "capital_musd": 242.26321916783218,
-  "annual_musd": 20.316232685066108
+  "capital_musd": 375.07664053846156,
+  "annual_musd": 31.453987650652383
  },
  "standby": {
   "layout": "4x10",
@@ -63,33 +71,41 @@
  "campus_losses": {
   "losses_mw": 1.87299,
   "losses_gwh": 16.4073924,
-  "losses_musd_yr": 0.27460517709477983
+  "losses_musd_yr": 0.3597990184548658
  },
- "campus_supply_usd_per_mwh": 16.736673957696034,
+ "campus_supply_usd_per_mwh": 21.929079873463973,
  "weather": {
   "plan_f_musd_yr": [
-   10.926938929297274,
-   12.342249818299582
+   16.72217701364411,
+   18.436568836495766
+  ],
+  "with_plants_and_om_musd_yr": [
+   112.36231839444372,
+   114.07671021729537
+  ],
+  "breakeven_usd_per_kw": [
+   310.3644808277551,
+   334.4897954613717
   ],
   "lead_over_second_site_musd_yr": [
-   10.972438101093266,
-   12.519638366705383
+   13.518708800532703,
+   15.369380601106517
   ]
  },
  "second_site": {
   "name": "2113 PARIS 1 0",
-  "above_musd_yr": 0.520274792657569
+  "above_musd_yr": 0.6292768343640498
  },
  "levels": {
   "campus": {
    "original_musd_yr": 172.152,
-   "revised_musd_yr": 151.16980517709476,
+   "revised_musd_yr": 151.25499901845487,
    "revised_capital_musd": 1189.1100000000001
   },
   "grid operation, Plan F": {
    "original_musd_yr": 1.3961913263107117,
-   "revised_musd_yr": 1.2774738192373962,
-   "revised_capital_musd": 12.541331923076925
+   "revised_musd_yr": 4.776388776440173,
+   "revised_capital_musd": -5.032621153846144
   },
   "plants": {
    "original_musd_yr": 78.1681413807996,
@@ -97,9 +113,9 @@
    "revised_capital_musd": 880.0
   },
   "shared grid measures": {
-   "original_musd_yr": 47.017911452751974,
-   "revised_musd_yr": 163.70545391816592,
-   "revised_capital_musd": 789.1264681212122
+   "original_musd_yr": 120.59982086327646,
+   "revised_musd_yr": 247.9372761209043,
+   "revised_capital_musd": 1850.6300587249423
   }
  },
  "excluded": [

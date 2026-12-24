@@ -46,12 +46,14 @@ RAW = ("Kqv", "Iqh1", "Rrpwr", "Lvpl1", "Khv")
 WN = 2 * np.pi * 10
 REGC = dict(kind="regc", rf=0.005, xf=0.15, te=0.001, imax=1.3, prio="Q", k=2.0, db=0.02, iqmax=1.05, vdip=0.85, vup=1.15,
             trv=0.02, tiq=0.02, kppll=2 * 0.7 * WN, kipll=WN ** 2, wmax=W0 * 0.1, vfrz=0.15, zerox=0.4, brkpt=0.9,
-            lvpl1=1.22, ramp=10.0, volim=1.2, khv=0.7, thv=0.002, quick=0.0, vrise=0.2, twin=0.010, vblock=0.0, zt=0.0)
+            lvpl1=1.22, ramp=10.0, volim=1.2, khv=0.7, thv=0.002, quick=0.0, vrise=0.3, twin=0.010, vblock=0.0, zt=0.0, wc=300.0, ff=400.0)
 # volim and khv lower the reactive current when the terminal voltage passes volim, with their own short filter thv.
 # quick = 1 withdraws the voltage-dependent current with that short filter for as long as the short filter is above the slow one.
 # quick = 2 withdraws it once per dip: when the short filter has risen vrise above its lowest value, or passes vdip, the slow
 # filter restarts at the reference voltage and follows with the time constant thv for the time twin. After that the original
-# slow voltage loop is back unchanged.
+# slow voltage loop is back unchanged. vrise must exceed the voltage that the converter's own reactive current adds behind its
+# transformer, at most iqmax times the reactance: 0.12 pu for the project plant and 0.26 pu for the plant at bus 3092.
+# wc and ff are the bandwidths in Hz of the current loop and of its voltage feed-forward. Only the averaged circuit has them.
 # Below vblock the converter gives no current. The voltage for this decision is the one behind the impedance zt.
 # Improved grid-forming model: example values of PNNL-35110 Table 1, except the 2 % droop, the 4.5 % Q droop and the Q
 # range, which keep the study's settings, and imax, which takes the lower end of the documented 1.5 to 3 pu.
@@ -454,14 +456,14 @@ KIND = dict(regca=Regca, regf1=Regf1, regc=Regc, regfm=Regfm)
 class Grid:
     """State of one simulation: devices, topology, and the network reduced to the device buses."""
 
-    def __init__(self, c, r, project, campus, conv, pss, pss_set, setpoints):
+    def __init__(self, c, r, project, campus, conv, pss, pss_set, setpoints, gov=None):
         self.conv = conv
         self.case, self.flow, dev, self.lines = extend(c, r, project, campus, conv["mode"] if project else "none", setpoints)
         e, base = self.case, self.case.baseMVA
         self.V0 = np.nan_to_num(self.flow.V)
         live = (c.bus[:, BTYPE] != 4) & np.isfinite(r.vm)
         sync = [d for d in dev if d["fuel"] in dy.MACH]
-        self.m = Machines(sync, self.V0, base, dy.governors(c, live), pss, pss_set)
+        self.m = Machines(sync, self.V0, base, dy.governors(c, live) if gov is None else gov, pss, pss_set)
         groups = {}
         for d in dev:
             if d["fuel"] in dy.MACH: continue
@@ -598,18 +600,19 @@ def timeline(events):
 
 
 def simulate(c: Case, r, project=None, campus=None, events=(), tend=15.0, h=1 / 480, pss=(), converters=None, pss_set=None,
-             setpoints=None, h_event=None, window=0.25, method="rk4", watch=(), out=1 / 120, verbose=False):
+             setpoints=None, h_event=None, window=0.25, method="rk4", watch=(), out=1 / 120, verbose=False, gov=None):
     """Simulate the full network. Arguments and event tuples as in dynamics.build and stage_dynamics.events.
 
     converters: original() (default), improved(), or a dictionary of the same form. project may give any battery rating.
     setpoints: {tag: pu} replaces the initial terminal voltage target of a unit, for example {"RE": 1.05, "315": 1.05}.
+    gov: buses with a responding governor, as in dynamics.build. A schedule with units off needs the set of the full case.
     h_event is used from each switching instant for `window` seconds. method: rk4 or trapezoid (implicit, iterated).
     Returns arrays in time and `meta`. Currents are complex-phasor magnitudes: converter currents in pu of the converter
     MVA base, transformer currents in pu of the transformer MVA base, i_pu * sn / (sqrt(3) * 34.5) in kA.
     """
     t0 = time.time()
     conv = converters or original("gfm" if project and project.get("bess_rating") else "none")
-    g = Grid(c, r, project, campus, conv, pss, pss_set, setpoints)
+    g = Grid(c, r, project, campus, conv, pss, pss_set, setpoints, gov)
     e, base = g.case, g.case.baseMVA
     n0 = len(c.bus)
     ehv = np.flatnonzero((e.bus[:n0, BKV] > 60) & (e.bus[:n0, BTYPE] != 4))

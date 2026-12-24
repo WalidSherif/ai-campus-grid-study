@@ -1,11 +1,13 @@
 level,item,original_musd_yr,revised_musd_yr,revised_capital_musd,status,basis
-"grid operation, Plan F",fuel and generator commitment against the grid without the project,0.8873880198640823,1.4007490629909636,0.0,calculated,results/reserve/alternatives.csv
-"grid operation, Plan F",line and transformer uprates against the grid without the project,0.5088033064466293,-0.1232752437535673,12.541331923076925,estimated unit costs,results/reserve/alternatives.csv
+"grid operation, Plan F",fuel and generator commitment against the grid without the project,0.8873880198640823,5.1984251991729735,0.0,calculated,results/reserve/alternatives.csv
+"grid operation, Plan F",line and transformer uprates against the grid without the project,0.5088033064466293,-0.4220364227328002,-5.032621153846144,estimated unit costs,difference of 48.3 and 53.3 million USD of capital in results/reserve/alternatives.csv
 "grid operation, Plan F",battery,0.0,0.0,0.0,calculated,size chosen by the planner
+shared grid measures,uprates the grid needs before any project,73.40676472164832,73.40676472164832,875.3472853869469,estimated unit costs,results/optimize/baseline_plan.json
+shared grid measures,"further uprates without the project, before the reserve rule",0.17514468887617538,6.403759433420856,76.36235512587413,estimated unit costs,results/reserve/alternatives.csv
 shared grid measures,"voltage support and common uprates, with or without the project",47.017911452751974,47.017911452751974,546.86324895338,estimated unit costs,results/peak_support/capital.json
-shared grid measures,"ratings that keep every branch below 95 % after an outage, with or without the project",0.0,20.316232685066108,242.26321916783218,estimated unit costs,results/integrated/margin_uprates.csv
-shared grid measures,"primary reserve for the largest plant loss, with or without the project",0.0,96.37130978034781,0.0,calculated,secured minus unsecured reference in results/reserve/alternatives.csv
+shared grid measures,"ratings that keep every branch below 95 % after an outage, with or without the project",0.0,31.453987650652383,375.07664053846156,estimated unit costs,results/integrated/margin_uprates.csv
+shared grid measures,"primary reserve for the largest single loss, with or without the project",0.0,89.65485286243077,-23.019471279720293,calculated,secured minus unsecured reference in results/reserve/alternatives.csv
 plants,capital of the solar and wind plants,78.1681413807996,78.1681413807996,880.0,estimated unit costs,assumptions.PLANT
-plants,fixed operation and maintenance,0.0,17.472,0.0,published average,"EIA, Annual Energy Outlook 2023"
+plants,fixed operation and maintenance,0.0,17.472,0.0,"published average, 2022 USD","EIA, Annual Energy Outlook 2023"
 campus,"standby sets, UPS, distribution: capital and upkeep",172.152,150.8952,1189.1100000000001,mostly assumed unit costs,results/standby_options/comparison.csv
-campus,losses inside the campus,0.0,0.27460517709477983,0.0,calculated,results/standby_options/revised_intake.csv
+campus,losses inside the campus,0.0,0.3597990184548658,0.0,calculated,results/standby_options/revised_intake.csv

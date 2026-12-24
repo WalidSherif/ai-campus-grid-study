@@ -5,6 +5,9 @@ Every block has four independent trains. Train 1 to 4 hang on the campus section
 campus_routes.py for this layout, puts them beside the saved baseline, and checks them with pandapower and PSS/E.
 
     python -m gridstudy.campus_design.campus_revised          (needs results of standby_options)
+    python -m gridstudy.campus_design.campus_revised psse     (also runs PSS/E 36.7 again and saves its answers)
+
+The normal run starts no commercial program. It reads the saved PSS/E answers in check_psse.csv.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import itertools
 import json
 import math
 import subprocess
+import sys
 from functools import lru_cache
 from types import MappingProxyType
 
@@ -237,7 +241,7 @@ def harmonic_table():
 
 
 def block_harmonics():
-    """Voltage distortion at one 13.8 kV bus, inductive path without damping. IEEE 519 limit at 13.8 kV: 5 %."""
+    """Total voltage distortion at one 13.8 kV bus, inductive path without damping. IEEE 519 limit at 13.8 kV: 5 %."""
     rows = []
     for layout, d, sets, normal, worst in (("present", campus.D, 11, 25.0, 50.0), ("revised", R, OPT.sets, 12.5, 25.0)):
         z = campus.impedances(SK_MIN, XR, d)
@@ -492,26 +496,29 @@ with open("psse_out.csv", "w", newline="") as f: csv.writer(f).writerows(rows)
 '''
 
 
-def check_psse(work):
-    """PSS/E 36.7 load flow of three detailed blocks and IEC 60909 faults of one train. Returns None without PSS/E."""
+LUMPED = 3  # PSS/E Xplore holds 50 buses and 20 two-winding transformers
+
+
+def run_psse(work):
+    """PSS/E 36.7 load flow of three detailed blocks and IEC 60909 faults of one train. Saves the answers to check_psse.csv."""
     work.mkdir(parents=True, exist_ok=True)
-    lumped = 3  # PSS/E Xplore holds 50 buses and 20 two-winding transformers
-    export_campus(OUT / "campus_revised_psse_v30.raw", lumped)
     export_fault(work / "fault_max.raw", SK_MAX, True)
     export_fault(work / "fault_min.raw", SK_MIN, False)
     export_fault(work / "fault_clo.raw", SK_MAX, True, OPT.sets)
     script = work / "run_psse_revised.py"
     script.write_text(PSSE, encoding="utf-8")
-    try:
-        done = subprocess.run(["py", "-3.14", str(script), str(OUT), str(work)], capture_output=True, text=True, timeout=240)
-    except (FileNotFoundError, subprocess.TimeoutExpired) as problem:
-        print("PSS/E check not run:", problem)
-        return None
+    done = subprocess.run(["py", "-3.14", str(script), str(OUT), str(work)], capture_output=True, text=True, timeout=240)
     if done.returncode:
-        print("PSS/E check failed:", done.stdout[-1500:], done.stderr[-1500:])
-        return None
+        raise RuntimeError("PSS/E check failed: " + done.stdout[-1500:] + done.stderr[-1500:])
     with open(work / "psse_out.csv", newline="") as f:
-        found = {(a, b): float(c) for a, b, c in csv.reader(f)}
+        rows = [(a, b, float(c)) for a, b, c in csv.reader(f)]
+    pd.DataFrame(rows, columns=["case", "quantity", "value"]).to_csv(OUT / "check_psse.csv", index=False, lineterminator="\n")
+
+
+def check_psse():
+    """Saved PSS/E answers next to the present Python results. `campus_revised psse` renews them on a computer with PSS/E."""
+    d = pd.read_csv(OUT / "check_psse.csv", dtype={"quantity": str})
+    found = {(a, b): c for a, b, c in d.itertuples(index=False)}
     want, first = expected_reduced(), path(EVEN)["volts"]
     ratio = want["volts"]["A1"] / R["section_v_pu"]
     rows = [("POI active power, MW", want["p"], found["load flow", "POI MW"]), ("POI reactive power, Mvar", want["q"], found["load flow", "POI MVAR"]),
@@ -674,7 +681,7 @@ def draw_sld():
 # --- run ---------------------------------------------------------------------------------------------
 
 
-def main(psse=True):
+def main(psse=False):
     import tempfile
     from pathlib import Path
 
@@ -694,11 +701,13 @@ def main(psse=True):
     compare = before_after(flows, table, faults, coord, ext, arc, harmonic)
     buses = export_campus(OUT / "campus_revised_v30.raw")
     flow_check, fault_check = check_pandapower()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
-        extra = check_psse(Path(work)) if psse else None
-    if extra:
-        flow_check = pd.concat([flow_check, extra[0]], ignore_index=True)
-        fault_check["psse_ka"] = [extra[1].get((c, b)) for c, b in zip(fault_check.case, fault_check.bus)]
+    export_campus(OUT / "campus_revised_psse_v30.raw", LUMPED)
+    if psse:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+            run_psse(Path(work))
+    flow, ka = check_psse()
+    flow_check = pd.concat([flow_check, flow], ignore_index=True)
+    fault_check["psse_ka"] = [ka.get((c, b)) for c, b in zip(fault_check.case, fault_check.bus)]
     for name, t in (("revised_outages", table), ("revised_intake", flows), ("revised_faults", faults), ("revised_coordination", coord), ("revised_arc_flash", arc),
                     ("revised_harmonics", harmonic), ("revised_block_harmonics", local), ("before_after", compare), ("check_load_flow", flow_check), ("check_faults", fault_check)):
         write(t, name)
@@ -708,7 +717,7 @@ def main(psse=True):
     write(worst, "revised_outage_summary")
     summary = dict(layout=OPT.key, design=dict(R), routing={f"block {b + 1}": list(f) for b, f in enumerate(FEEDS)}, sk_max=SK_MAX, sk_min=SK_MIN, xr=XR,
                    intake=flows.to_dict("records"), cable_charging_mvar_not_in_load_flow=charging, lv_transformer_losses=dict(before=electrical_losses(False), after=electrical_losses(True)),
-                   states=len(table), protection=ext, raw_buses=buses, psse_checked=bool(extra),
+                   states=len(table), protection=ext, raw_buses=buses,
                    largest_load_flow_difference_pct=float(flow_check.difference_pct.abs().max()))
     (OUT / "summary_electrical.json").write_text(json.dumps(so.tidy(summary), indent=1) + "\n", encoding="utf-8", newline="\n")
     draw_sld()
@@ -720,7 +729,7 @@ if __name__ == "__main__":
 
     begin = time.time()
     pd.set_option("display.width", 230, "display.max_columns", 40, "display.max_rows", 100)
-    for key, value in main().items():
+    for key, value in main("psse" in sys.argv).items():
         print("\n##", key)
         print(value.round(4).to_string() if hasattr(value, "to_string") else value)
     print(f"{time.time() - begin:.0f} s")

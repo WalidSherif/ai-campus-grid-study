@@ -59,6 +59,12 @@ def secured_case(p, tag, l, r, t, *, upgrades=None, statcom=None, bess=None, fol
         extra = campus_intake()[0] - A.PROJECT["load_mw"]
         c.bus[l, PD] += extra
     left = redispatch(c, extra - moved)
+    if left > 1:  # every running unit without a governor is at full output: start the smallest idle one that can deliver the rest
+        idle = [g for g in z["gens"] if c.gen[g, GSTAT] <= 0 and g not in units and c.gen[g, PMIN] <= left <= c.gen[g, PMAX]]
+        if idle:
+            g = min(idle, key=lambda g: c.gen[g, PMAX])
+            c.gen[g, [GSTAT, PG]] = 1, left
+            left = 0.0
     if abs(left) > 1:
         raise ValueError(f"{left:.0f} MW of losses cannot be balanced without using the reserve")
     if reference is not None:
@@ -93,7 +99,7 @@ def trip_job(j):
     ev = [("Toggle", dict(model="GENROU", dev=f"M{bus}", t=1.0))]
     ss, info = network(c, r, gov, project, bess, ev)
     t0 = time.time()
-    ok = dy.run(ss, tend, h=h)
+    ok = dy.run(ss, tend, h=h, every=4)  # 30 samples per second are enough for a frequency minimum
     ts = ss.dae.ts
     keep = np.array([b != bus for b, _, _ in info["sync"]])
     m = np.array([a * b for _, a, b in info["sync"]])
@@ -102,19 +108,22 @@ def trip_job(j):
     v = ts.y[:, ss.Bus.v.a[[i for i, b in enumerate(idx) if b < 90000]]]
     key = f"{name}__{block}__{c.label(bus)}".replace(" ", "_").replace(",", "")
     (OUT / "waves").mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(OUT / "waves" / f"{key}.npz", t=ts.t[::4], f=f[::4], vmin=v.min(1)[::4], vmax=v.max(1)[::4])
+    np.savez_compressed(OUT / "waves" / f"{key}.npz", t=ts.t, f=f, vmin=v.min(1), vmax=v.max(1))
     fast = fq.nadir(fq.fleet(c, r, gov), mw, bus, tend=tend - 1, bess=bess)
     return dict(case=name, block=block, lost=c.label(bus), lost_mw=mw, finished=bool(ok and ts.t[-1] > tend - 0.1), t_end=float(ts.t[-1]), nadir_hz=float(f.min()), t_nadir=float(ts.t[f.argmin()]),
                 end_hz=float(f[-1]), fast_nadir_hz=fast[0], fast_end_hz=fast[2], model_error_hz=fast[0] - float(f.min()), vmin=float(v[-1].min()), vmax=float(v.max()),
                 above_limit=bool(ok and f.min() >= rs.F_LIMIT), seconds=round(time.time() - t0))
 
 
-def support(p, t):
-    """Voltage support in service: the light-load package always, the peak devices only above 85 % of peak load."""
+def support():
+    """Voltage support in service at every hour: the light-load package and the peak devices, Mvar by bus.
+
+    The first design left the peak devices off at low load. The secured schedule commits other units there, and three
+    outages then broke a voltage limit on both grids. The same devices prevent that when they stay in service."""
     from ..steady_state.peak_support import EXTRA
     from ..steady_state.voltage_support import DEVICES
 
-    return {**DEVICES, **EXTRA} if p.prof.load.iloc[t] > 0.85 else dict(DEVICES)
+    return {**DEVICES, **EXTRA}
 
 
 def pair(p, t):
@@ -122,16 +131,16 @@ def pair(p, t):
     from ..steady_state.integrated import selected
 
     s = selected()
-    c0, r0, _ = secured_case(p, "reference", None, None, t, statcom=support(p, t))
-    c1, r1, _ = secured_case(p, "F", s["l"], s["r"], t, statcom=support(p, t), bess=s["bess_mw"] if s["bess_mw"] >= 1 else None, reference=c0)
+    c0, r0, _ = secured_case(p, "reference", None, None, t, statcom=support())
+    c1, r1, _ = secured_case(p, "F", s["l"], s["r"], t, statcom=support(), bess=s["bess_mw"] if s["bess_mw"] >= 1 else None, reference=c0)
     if s["bess_mw"] >= 1:
         raise NotImplementedError("The selected plan has a battery. Pass its set point and rating to trip_job.")
     return {"no project": (c0, r0), "Plan F": (c1, r1)}, s
 
 
-def block_job(j):
-    """Largest losses of one block and grid in ANDES. The project battery, if any, is grid forming."""
-    t, grid, n, tend = j
+def loss_job(j):
+    """One of the largest losses of a block and grid in ANDES, rank 0 for the largest."""
+    t, grid, rank, tend = j
     p = planner()
     both, s = pair(p, t)
     c, r = both[grid]
@@ -140,24 +149,24 @@ def block_job(j):
     gov = dy.governors(p.c)
     name = {v: k for k, v in blocks().items()}.get(t, f"block {t}")
     site = dict(load_poi=s["l"], re_poi=s["r"]) if grid == "Plan F" else None
-    out = [trip_job((grid, name, bus, mw, tend, c, r, gov, site, None, 1 / 120)) for bus, mw in losses(c, r, gov, n)]
-    return [dict(t=t, load_factor=float(p.prof.load.iloc[t]), **x) for x in out]
+    bus, mw = losses(c, r, gov, rank + 1)[rank]
+    return dict(t=t, load_factor=float(p.prof.load.iloc[t]), **trip_job((grid, name, bus, mw, tend, c, r, gov, site, None, 1 / 120)))
 
 
 def main(workers=5):
     """The two largest losses of all 24 blocks on both grids, for 60 s in the four named blocks and for 30 s in the others.
 
     Two losses, because the frequency model is too low for a plant whose loss also pulls down the voltage and with it the load
-    around it. The second plant can then give the lower frequency in the full simulation."""
+    around it. The second plant can then give the lower frequency in the full simulation. Every run has its own process,
+    because a second long run in the same process took three times as long."""
     OUT.mkdir(parents=True, exist_ok=True)
     named = set(blocks().values())
-    jobs = [(t, g, 2, 60.0 if t in named else 30.0) for t in range(24) for g in ("no project", "Plan F")]
+    jobs = [(t, g, k, 60.0 if t in named else 30.0) for t in range(24) for g in ("no project", "Plan F") for k in (0, 1)]
     rows = []
     with ProcessPoolExecutor(workers, max_tasks_per_child=1) as ex:
-        for got in ex.map(block_job, jobs):
-            rows += got
-            for x in got:
-                print({k: round(v, 3) if isinstance(v, float) else v for k, v in x.items()}, flush=True)
+        for x in ex.map(loss_job, jobs):
+            rows.append(x)
+            print({k: round(v, 3) if isinstance(v, float) else v for k, v in x.items()}, flush=True)
     save(rows)
 
 

@@ -140,7 +140,8 @@ class Reserve:
     units: np.ndarray  # positions in `Planner.disp` whose governor responds
     cap: np.ndarray  # MW each of these units can deliver through its droop at the frequency limit
     pmin: np.ndarray  # MW, minimum stable output
-    no_load: np.ndarray  # USD/h, charged for the committed but unused share of a unit
+    no_load: np.ndarray  # USD/h of a committed unit, the fixed term of its published cost, burned at any output
+    full_load: np.ndarray  # USD/MWh for every unit of `Planner.disp`: the same fuel spread over full output
     floor: np.ndarray  # MW per block: the largest loss whose output the plan cannot change (a nuclear unit)
     fixed: np.ndarray  # MW per block credited to hydro plants, whose schedule is fixed
     plants: tuple = ()  # positions in `Planner.disp` of each plant that can exceed the floor; its own reserve is lost with it
@@ -149,6 +150,7 @@ class Reserve:
     price: float = 0.0  # USD per MW and hour of reserve held, on top of the lost margin
     bess_share: float = 0.0  # share of its rating a grid-forming battery delivers at the frequency limit
     bess_hours: float = 1.0  # stored energy behind each credited battery megawatt
+    station: tuple = ()  # buses of a station whose whole loss is covered as well, only in a sensitivity
     # Flow limits after a plant loss: (line, lost bus, block, sign) -> (MW on the line per MW lost, positions in
     # `Planner.disp` of the lost units, MW lost that the plan does not decide). The replacement power is in the factor.
     after_loss: dict = field(default_factory=dict)
@@ -330,13 +332,13 @@ class Planner:
             if sized:
                 cost[oE] = storage
             if rv is not None:
-                # A committed unit burns its no-load fuel whether or not it is full. The energy price covers full load
-                # only, so charge the unused share: no_load * (u - p / pmax). It is zero for a unit at full output.
-                full = c.gen[self.disp[rv.units], PMAX]
+                # A committed unit burns its no-load fuel at any output: no_load * u. `mc` has no part of it. A unit without
+                # a commitment decision pays the average at full output, full_load * p.
+                cost[oP:oW] += (rv.full_load[:, None] * wt).ravel()
                 hour = rv.no_load[:, None] * wt
                 cost[oU:oR] = hour.ravel()
                 for i, g in enumerate(rv.units):
-                    cost[oP + g * nT : oP + (g + 1) * nT] -= hour[i] / full[i]
+                    cost[oP + g * nT : oP + (g + 1) * nT] -= rv.full_load[g] * wt
                 cost[oR:oB] = np.tile(wt * rv.price, nE)
                 cost[oB:oY] = wt * rv.price
                 hi[oU:oR] = 1
@@ -411,7 +413,7 @@ class Planner:
                     for t in T_:
                         q, u, s = oP + g * nT + t, oU + i * nT + t, oR + i * nT + t
                         row([q, u], [-1, rv.pmin[i]], -np.inf, 0)
-                        row([q, s, u], [1, 1, -full[i]], -np.inf, 0)
+                        row([q, s, u], [1, 1, -c.gen[self.disp[g], PMAX]], -np.inf, 0)
                         row([s, u], [1, -rv.cap[i]], -np.inf, 0)
                 own, k_ = oR + np.arange(nE) * nT, np.broadcast_to(rv.margin, nT)
                 for t in T_:
@@ -583,9 +585,8 @@ class Planner:
         held = None
         if rv is not None:
             u, r_ = x[oU:oR].reshape(nE, nT), x[oR:oB].reshape(nE, nT)
-            p_ = x[oP:oW].reshape(nG, nT)[rv.units]
-            full = c.gen[self.disp[rv.units], PMAX][:, None]
-            cost["no_load"] = float((rv.no_load[:, None] * (u - p_ / full) @ wt).sum())
+            rest = np.delete(np.arange(nG), rv.units)
+            cost["no_load"] = float((rv.no_load @ u + rv.full_load[rest] @ x[oP:oW].reshape(nG, nT)[rest]) @ wt)
             cost["reserve"] = float(((r_.sum(0) + x[oB:oY]) @ wt) * rv.price)
             held = {"commit": u, "unit_mw": r_, "bess_mw": x[oB:oY].copy(), "bess_mwh": float(x[oE]) if sized else 200.0 * mods}
         elif sized:

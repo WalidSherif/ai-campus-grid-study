@@ -45,10 +45,10 @@ def fleet(c, r=None, gov=None):
 
 
 def trip(f: Fleet, lost_mw, lost_bus=None, bess=None, tend=60.0, h=0.01, load_damping=0.0):
-    """Frequency after a loss of generation. bess = dict(mw, droop, p0): a battery with a frequency droop in pu.
+    """Frequency after a loss of generation at one bus or at several. bess = dict(mw, droop, p0): a battery with a droop in pu.
 
     Returns time, frequency in Hz and the response in MW of thermal plants, hydro plants and the battery."""
-    keep = np.ones(len(f.bus), bool) if lost_bus is None else f.bus != lost_bus
+    keep = np.ones(len(f.bus), bool) if lost_bus is None else ~np.isin(f.bus, lost_bus)
     H = f.inertia[keep].sum()
     g = keep & f.gov
     sn, p0 = f.sn[g], f.p[g]

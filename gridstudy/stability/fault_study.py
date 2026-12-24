@@ -446,8 +446,9 @@ def select():
     rows = pd.read_csv(OUT / "mitigations.csv").to_dict("records"); e = pd.read_csv(OUT / "emt_check.csv").set_index("case")
     ok = [r for r in candidates(rows) if e.circuit_ok[r["case"]]]
     best = min(ok, key=lambda r: (r["changes"], r["v_poi_peak"]))["case"] if ok else None
-    (OUT / "selection.json").write_text(json.dumps(dict(selected=best, label=plan()[best][0] if best else None, criteria=CRITERIA, ride_through_low=RIDE_LOW, ride_through_high=RIDE_HIGH,
-                                                        rule="passes every criterion, stays damped in the EMT circuit, then fewest changed settings, then lowest POI peak", reference_only={"k0": "withdraws voltage-dependent current"},
+    loop = pd.read_csv(OUT / "current_loop.csv").query("selected").iloc[0]
+    (OUT / "selection.json").write_text(json.dumps(dict(selected=best, current_loop=dict(wc=float(loop.current_loop_hz), ff=float(loop.feed_forward_hz)), label=plan()[best][0] if best else None, criteria=CRITERIA, ride_through_low=RIDE_LOW, ride_through_high=RIDE_HIGH,
+                                                        rule="passes every criterion, stays damped in the EMT circuit of both plants with the retuned current loop, then fewest changed settings, then lowest POI peak", reference_only={"k0": "withdraws voltage-dependent current"},
                                                         accepted=[r["case"] for r in rows if r["accepted"]], rejected_by_emt=[r["case"] for r in candidates(rows) if not e.circuit_ok[r["case"]]], circuit_criteria=STEADY,
                                                         failed={r["case"]: r["failed"] for r in rows if not r["accepted"]}), indent=2) + "\n")
     print("selected:", best)

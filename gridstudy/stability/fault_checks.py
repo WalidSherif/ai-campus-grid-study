@@ -77,14 +77,19 @@ def _emt(a):
 
 
 def emt():
-    """The same reduced circuit in phasor and in instantaneous form, for every accepted case and a few that failed."""
+    """The same reduced circuit in phasor and in instantaneous form, for every accepted case and a few that failed.
+
+    The circuit holds both plants at the faulted bus and leaves out the battery. Its current loop is tuned first, and
+    the original loop is kept for the unchanged and the single-withdrawal control as a comparison."""
     f, c, r, pr, campus, _ = fs.system(); own = lambda conv: {k: v for k, v in conv["re"].items() if k != "kind"}
     P = fs.plan(); eq = {None: fe.equivalent(c, r, pr, campus), "1.05": fe.equivalent(c, r, pr, campus, {"RE": fs.rr.VSET, str(fs.NEAR): fs.rr.VSET})}
     good = [q["case"] for q in fs.candidates(pd.read_csv(fs.OUT / "mitigations.csv").to_dict("records"))]
-    names = list(dict.fromkeys(["improved", "k0", "k1", "k3", "fast", "over", "block", "ramp_1", "coordinated", "k1_fast_over"] + good)); one = "once" if "once" in good else good[0] if good else "improved"
-    J = [(m, eq["1.05" if P[m][3] else None], own(P[m][2]), {}) for m in names]
+    names = list(dict.fromkeys(["improved", "k0", "k1", "k3", "fast", "over", "block", "ramp_1", "coordinated", "k1_fast_over", "quick", "once"] + good)); one = "once" if "once" in good else good[0] if good else "improved"
+    with ProcessPoolExecutor(fs.WORKERS) as ex: loop = fe.loops(ex, eq[None], fs.XF, fs.OUT / "current_loop.csv")
+    J = [(m, eq["1.05" if P[m][3] else None], {**own(P[m][2]), **loop}, {}) for m in names]
+    J += [(f"{m}, original current loop", eq["1.05" if P[m][3] else None], own(P[m][2]), {}) for m in dict.fromkeys(("improved", one))]
     for m in dict.fromkeys(("improved", one)):
-        e, s = eq["1.05" if P[m][3] else None], own(P[m][2])
+        e, s = eq["1.05" if P[m][3] else None], {**own(P[m][2]), **loop}
         J += [(f"{m}, fault at 90 degrees", e, s, dict(point=np.pi / 2)), (f"{m}, half EMT step", e, s, dict(dt=2.5e-6)), (f"{m}, te 10 ms in the phasor model", e, {**s, "te": 0.01}, {})]
     rows = []
     with ProcessPoolExecutor(fs.WORKERS) as ex:
@@ -93,10 +98,11 @@ def emt():
             if name == "improved" or name in good:
                 fs.WAVES.mkdir(parents=True, exist_ok=True); s = slice(None, None, 4)
                 np.savez_compressed(fs.WAVES / f"emt_{name}.npz", **{f"rms_{k}": np.asarray(v[s], np.float32) for k, v in a.items()}, **{f"emt_{k}": np.asarray(v, np.float32) for k, v in b.items() if isinstance(v, np.ndarray)})
-    d = pd.DataFrame(rows); d.to_csv(fs.OUT / "emt_check.csv", index=False)
+    d = pd.DataFrame(rows); d.insert(1, "current_loop_hz", [s.get("wc", rs.REGC["wc"]) for _, _, s, _ in J]); d.insert(2, "feed_forward_hz", [s.get("ff", rs.REGC["ff"]) for _, _, s, _ in J])
+    d.to_csv(fs.OUT / "emt_check.csv", index=False)
     k = lambda z: [z.real, z.imag]; q = eq[None]
     (fs.OUT / "emt_equivalent.json").write_text(json.dumps({"base_mva": 100, "poi_bus": 3088, **{w: dict(e_pu=k(q[w][0]), z_pu=k(q[w][1]), fault_mva=100 / abs(q[w][1]), x_over_r=q[w][1].imag / q[w][1].real) for w in ("before", "after")}}, indent=2) + "\n")
-    print(d.T.to_string())
+    print(d[["case", "current_loop_hz", "feed_forward_hz", "circuit_ok", "emt_ring_50ms_pu", "mode_hz", "mode_damping_pct", "mode_damping_weaker_pct", "emt_peak_current_pu", "v_poi_peak_emt_one_cycle"]].round(3).to_string())
 
 
 def report():
@@ -113,7 +119,7 @@ def report():
     root = json.loads((fs.OUT / "root_cause.json").read_text()); step, e = pd.read_csv(fs.OUT / "step_check.csv"), pd.read_csv(fs.OUT / "emt_check.csv")
     hard, sens = pd.read_csv(fs.OUT / "stress.csv"), pd.read_csv(fs.OUT / "sensitivity.csv")
     out = dict(benchmark=dict(bus=3088, xf_pu=fs.XF, start_s=fs.START, clear_s=fs.CLEAR, trip="L442", block=fs.rr.BLOCK), original_model_converges=bool((d.set_index("case").loc["original"].status == "completed")),
-               poi_voltage_upper_bound=root["proof"]["poi_voltage_upper_bound"], poi_voltage_needed=root["proof"]["poi_voltage_needed"], selected=fs.chosen(), selected_label=best["label"], selected_accepted=bool(best["accepted"]),
+               poi_voltage_upper_bound=root["proof"]["poi_voltage_upper_bound"], poi_voltage_needed=root["proof"]["poi_voltage_needed"], selected=fs.chosen(), selected_label=best["label"], selected_accepted=bool(best["accepted"]), current_loop=s["current_loop"],
                selected_results={k: (None if pd.isna(best[k]) else best[k].item() if hasattr(best[k], "item") else best[k]) for k in d.columns if k.startswith(("v_", "f_", "i_", "p_", "q_", "angle", "poi_", "saturated", "at_cap", "ok_"))},
                accepted=s["accepted"], failed=s["failed"], validation_largest_error=dict(frequency_hz=float(v.hz_largest_error.max()), poi_voltage_pu=float(v.v_poi_largest_error.max()), battery_voltage_pu=float(v.v_bess_largest_error.max()), angle_deg=float(v.angle_largest_error.max())),
                step_check_passed=bool(step.within_limits.all() and step.same_decision.all()), stress={f"{r['case']}, {r['change']}": "pass" if r["accepted"] else r["failed"] for _, r in hard.iterrows()},

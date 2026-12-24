@@ -35,8 +35,22 @@ def hydro_credit(p: Planner, gov, f_limit=F_LIMIT):
     return out
 
 
-def rule(p: Planner, *, margin=1.0, f_limit=F_LIMIT, bess_droop=BESS_DROOP, commit=None, price=0.0, gov=None):
-    """Build the `Reserve` rule for a planner. `gov` replaces the responsive plants for a sensitivity."""
+def nuclear_station(p: Planner):
+    """The two largest nuclear units on separate buses of one station: both units at Wadsworth, 2,587 MW."""
+    c = p.c
+    at = [int(c.gen[g, GBUS]) for g in np.flatnonzero((c.gen[:, GSTAT] > 0) & (np.array(c.fuel) == "nuclear"))]
+    name = lambda b: c.label(b).split(" ", 1)[1].rsplit(" ", 1)[0]
+    out = {b: c.gen[(c.gen[:, GBUS].astype(int) == b) & (c.gen[:, GSTAT] > 0), PG].sum() for b in at}
+    groups = {}
+    for b in at:
+        groups.setdefault(name(b), []).append(b)
+    return max((tuple(g) for g in groups.values()), key=lambda g: sum(out[b] for b in g))
+
+
+def rule(p: Planner, *, margin=1.0, f_limit=F_LIMIT, bess_droop=BESS_DROOP, commit=None, price=0.0, gov=None, station=False):
+    """Build the `Reserve` rule for a planner. The loss to cover is everything connected to one generator bus.
+
+    `gov` replaces the responsive plants and `station` covers both units of the largest nuclear station, for sensitivities."""
     c, fuel = p.c, np.array(p.c.fuel)
     gov = dy.governors(c) if gov is None else gov
     units = np.flatnonzero([b in gov for b in p.gb])
@@ -46,6 +60,9 @@ def rule(p: Planner, *, margin=1.0, f_limit=F_LIMIT, bess_droop=BESS_DROOP, comm
     fixed = on & (fuel == "nuclear")
     buses = c.gen[:, GBUS].astype(int)
     floor = max((c.gen[fixed & (buses == b), PG].sum() for b in set(buses[fixed])), default=0.0)
+    both = nuclear_station(p) if station else ()
+    if station:
+        floor = float(c.gen[fixed & np.isin(buses, both), PG].sum())
     plants = [np.flatnonzero(p.gb == b) for b in np.unique(p.gb)]
     plants = tuple(k for k in plants if c.gen[p.disp[k], PMAX].sum() > floor)
     n = len(p.prof)
@@ -54,6 +71,7 @@ def rule(p: Planner, *, margin=1.0, f_limit=F_LIMIT, bess_droop=BESS_DROOP, comm
         cap=np.minimum(cap, c.gen[g, PMAX] - c.gen[g, PMIN]),
         pmin=c.gen[g, PMIN].copy(),
         no_load=c.gencost[g, 6].copy(),
+        full_load=c.gencost[p.disp, 6] / c.gen[p.disp, PMAX],
         floor=np.full(n, floor),
         fixed=hydro_credit(p, gov, f_limit),
         plants=plants,
@@ -62,6 +80,7 @@ def rule(p: Planner, *, margin=1.0, f_limit=F_LIMIT, bess_droop=BESS_DROOP, comm
         price=price,
         bess_share=min(1.0, (60 - f_limit) / 60 / bess_droop) if bess_droop else 0.0,
         bess_hours=BESS_HOURS,
+        station=both,
     )
 
 
@@ -113,4 +132,7 @@ def worst_nadir(p: Planner, t, dispatch, commit, rv: Reserve, bess=None, tend=60
         mw = float(f.p[f.bus == b][0])
         if mw > 0:
             rows.append((*fq.nadir(f, mw, b, bess=bess, tend=tend), b, mw))
+    if rv.station:
+        mw = float(f.p[np.isin(f.bus, rv.station)].sum())
+        rows.append((*fq.nadir(f, mw, rv.station, bess=bess, tend=tend), rv.station[0], mw))
     return min(rows)

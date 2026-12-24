@@ -79,13 +79,14 @@ def trip_job(j):
     block, project, name, kind, buses, tend, f, c, r = j
     ev = events(kind, c, r, f, project)
     ss, info = system(c, r, f, project, buses, ev[0])
-    t0 = time.time(); ok = dy.run(ss, tend); t = ss.dae.ts.t
+    every = 4 if tend > 60 else 1                 # a long run fills the memory with 120 samples per second
+    t0 = time.time(); ok = dy.run(ss, tend, every=every); t = ss.dae.ts.t
     out = [e[1]["dev"] for e in ev[0] if e[1].get("model") == "GENROU"]
     keep = np.array([f"M{b}" not in out for b, _, _ in info["sync"]]); M = np.array([m * s for _, s, m in info["sync"]])
     fr = 60 * ss.dae.ts.x[:, ss.GENROU.omega.a][:, keep] @ M[keep] / M[keep].sum()
     v = ss.dae.ts.y[:, ss.Bus.v.a[list(ss.Bus.idx.v).index(f["load_poi"])]]
     key = f"{block}__{'project' if project else 'grid'}__{name}__{kind}".replace(" ", "_").replace(",", "")
-    np.savez_compressed(OUT / "waves" / f"{key}.npz", t=t[::4], f=fr[::4], v=v[::4])
+    np.savez_compressed(OUT / "waves" / f"{key}.npz", t=t[::4 // every], f=fr[::4 // every], v=v[::4 // every])
     late = (t > t[-1] - 5)
     return dict(block=block, project=project, measure=name, event=kind, detail=ev[1], finished=bool(ok and t[-1] > tend - 0.1), t_end=float(t[-1]), f_nadir=float(fr.min()), t_nadir=float(t[fr.argmin()]), f_end=float(fr[-1]),
                 v_swing_last_5s=float(np.ptp(v[late])), seconds=round(time.time() - t0))

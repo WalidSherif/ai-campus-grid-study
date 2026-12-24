@@ -1,6 +1,6 @@
 """Reserve-constrained planning: repeat the site, uprate and battery selection with frequency security as a constraint.
 
-    python -m gridstudy.planning.stage_reserve [calibrate|alternatives|sensitivity|weather]
+    python -m gridstudy.planning.stage_reserve [calibrate|calibrate_station|alternatives|sensitivity|weather]
 
 Every alternative, including the grid without the project, meets the same rule (see reserve.py). The margin per block
 comes from the frequency model, because the governors act too slowly for a settled-frequency rule to hold the dip.
@@ -20,7 +20,9 @@ from ..core.grid import MBASE, PMAX, RATEA, RESULTS
 from ..core import assumptions as A
 from ..core.security import branch_label
 from ..stability import dynamics as dy
+from ..stability import frequency as fq
 from . import reserve as rs
+from .selection import chosen
 from .stage_optimize import PLAN_GAP, planner
 
 OUT = RESULTS / "reserve"
@@ -44,6 +46,7 @@ def make_rule(p, spec):
         spec["gov"] = dy.governors(p.c, share=share)
     rv = rs.rule(p, **{"margin": margins() * more if secured else 1.0, **spec})
     rv.no_load *= burn
+    rv.full_load *= burn
     if not secured:
         rv.floor[:], rv.fixed[:], rv.plants, rv.bess_share = 0, 0, (), 0.0
     return rv
@@ -108,9 +111,9 @@ def battery(p, s, t, droop=rs.BESS_DROOP):
 
 def calibrate_job(j):
     """Lowest frequency per block for one grid when every block holds the given margin."""
-    name, load, re, k, whole = j
+    name, load, re, k, whole, station = j
     p = planner()
-    rv = rs.rule(p, margin=k)
+    rv = rs.rule(p, margin=k, station=station)
     if whole:
         s, _ = solve(p, load, re, "none", rv)
     else:
@@ -134,7 +137,7 @@ def calibrate():
     k, log, whole = np.full(len(p.prof), 1.5), [], False
     with ProcessPoolExecutor(4) as ex:
         for i in range(30):
-            got = list(ex.map(calibrate_job, [(*g, k, whole) for g in grids]))
+            got = list(ex.map(calibrate_job, [(*g, k, whole, False) for g in grids]))
             f = np.min([g[1] for g in got], axis=0)
             log += [dict(round=i, commitment="on/off" if whole else "relaxed", grid=n, lowest_hz=x.min(), blocks_below_target=int((x < TARGET).sum()), margin_min=k.min(), margin_max=k.max(), objective_usd=o) for n, x, o in got]
             print(i, "on/off" if whole else "relaxed", "lowest", f.min().round(4), "blocks below", int((f < TARGET).sum()), "margin", k.min().round(3), k.max().round(3), flush=True)
@@ -233,6 +236,11 @@ def job(j):
     row["bound_gap_usd"] = row["objective"] - bound
     row.update(lowest_hz=f[i], lowest_block=i, lowest_loss=c.label(low[i][3]), lowest_loss_mw=low[i][4], blocks_below_limit=int((f < rs.F_LIMIT).sum()), blocks_below_target=int((f < TARGET - 1e-3).sum()),
                reserve_twh=float(h["reserve_mw"] @ w / 1e6), bess_reserve_mw=float(s.reserve["bess_mw"] @ w / w.sum()), committed=float(rv.commit.sum(0).mean()))
+    both = rs.nuclear_station(p)  # not covered by the rule: both units of the largest nuclear station
+    fleets = [rs.schedule_fleet(p, t, s.dispatch, rv.commit, rv) for t in range(len(w))]
+    lost = [float(x.p[np.isin(x.bus, both)].sum()) for x in fleets]
+    two = [fq.nadir(x, mw, both, bess=battery(p, s, t, droop), tend=40)[0] for t, (x, mw) in enumerate(zip(fleets, lost))]
+    row.update(station_loss_mw=max(lost), station_lowest_hz=min(two), station_highest_hz=max(two))
     row["upgrades"] = json.dumps({str(k): [v, branch_label(c, k)] for k, v in s.upgrades.items()}, default=float)
     flows = [r for t in range(len(w)) for r in deliver(p, s, rv, t)] if not j["tag"].startswith(("S:", "W:")) else []
     if flows:
@@ -285,9 +293,35 @@ def alternatives():
     print(t[["tag", "load_name", "re_name", "bess_mw", "bess_mwh", "n_upgrades", "net_cost", "net_fuel", "net_no_load", "net_grid", "net_bess", "lowest_hz", "blocks_below_limit", "delivery_lines_over", "delivery_worst_pct", "bound_gap_usd"]].round(3).to_string())
 
 
+def calibrate_station():
+    """Can the units in service cover both nuclear units at Wadsworth as well? Raises the margin in steps of 10 % until the planning model has no schedule."""
+    p = planner()
+    grids, k, log = [("no project", None, None), ("campus only", json.loads((RESULTS / "siting" / "shortlist.json").read_text())["load"][0], None)], np.full(len(p.prof), 1.5), []
+    rv, spare = rs.rule(p, station=True), p.c.gen[p.disp, PMAX].sum() + p.fixed.sum(0)  # dispatchable capacity minus the net load of each block
+    for i in range(20):
+        for name, load, re in grids:
+            need = k * rv.floor - rv.fixed
+            row = dict(round=i, grid=name, margin_max=k.max(), feasible=True, tightest_block=int((spare - need).argmin()), reserve_needed_mw=need[(spare - need).argmin()],
+                       spare_capacity_mw=(spare - need).min() + need[(spare - need).argmin()] - (0 if load is None else A.PROJECT["load_mw"]))
+            try:
+                _, f, _ = calibrate_job((name, load, re, k, False, True))
+                row |= dict(lowest_hz=f.min(), highest_hz=f.max(), blocks_below_target=int((f < TARGET).sum()))
+            except RuntimeError as e:
+                if "nfeasible" not in str(e):
+                    raise
+                row["feasible"] = False
+            log.append(row)
+            print(row, flush=True)
+        done = all(r["feasible"] and r["blocks_below_target"] == 0 for r in log[-len(grids):])
+        if done or not all(r["feasible"] for r in log[-len(grids):]):
+            break
+        k = np.where(f < TARGET, k * 1.1, k)
+    pd.DataFrame(log).assign(loss_mw=rv.floor.max(), covered=done).to_csv(OUT / "station.csv", index=False)
+
+
 def sensitivity():
     t = pd.read_csv(OUT / "alternatives.csv")
-    best = t[t.tag == "F"].sort_values("net_cost").iloc[0]
+    best = chosen(t, "F")
     site = dict(load=int(best.load_poi), re=int(best.re_poi), bess="sized")
     cheap = lambda k: {"econ": {"bess_per_kwh": 230.0 * k, "bess_per_kw": 120.0 * k}}
     # (name, changes, True if the change also applies to the grid without the project)
@@ -327,7 +361,7 @@ def weather():
     from .weather import read_weather, weather_blocks
 
     t = pd.read_csv(OUT / "alternatives.csv")
-    load = int(t[t.tag == "F"].sort_values("net_cost").iloc[0].load_poi)
+    load = int(chosen(t, "F").load_poi)
     jobs = [dict(tag=f"W:{year}", load=load, re=site, plant_profiles={site: weather_blocks(d[d.index.year == year]).available_mw.to_numpy()})
             for site, d in read_weather() for year in sorted(set(d.index.year))]
     s = total(pd.concat([run(jobs, "weather"), t[t.tag == "reference"]], ignore_index=True))
@@ -338,5 +372,5 @@ def weather():
 
 
 if __name__ == "__main__":
-    for step in sys.argv[1:] or ("calibrate", "alternatives", "sensitivity", "weather"):
+    for step in sys.argv[1:] or ("calibrate", "calibrate_station", "alternatives", "sensitivity", "weather"):
         globals()[step]()

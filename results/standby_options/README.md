@@ -54,7 +54,7 @@ ranking, and the criteria were not changed for it.
 
 **Cheaper layouts exist.** Five trains of 7 cost 21 million USD less per block, and 19 million less with a fifth main
 transformer. They fail only the criterion that ties each train to its own one of the four main transformers in the grid
-connection of this project. If a fifth 500 kV bay were allowed, five trains should be studied again before four are built.
+connection of this project. Six trains of 5 cost less still, but overload a board and fail nine cases under the detailed rule. If a fifth 500 kV bay were allowed, five trains should be studied again before four are built.
 The transfer-bus layouts cost less than their peers but lose 6 to 9 cases when the one normally open path does not close,
 and they exceed the 40 kA breaker class. A battery that covers 20.3 MW for 24 h would cost about 343 million USD per block,
 so batteries bridge the pickup and do not replace sets.
@@ -69,7 +69,10 @@ is 41,680 gal per train, 1.0 million gal for the campus. Footprint counts and qu
 
 ## Limits beyond the criteria
 
-- One failed start in every train: 48.6 MW, six pairs fail (three under the detailed rule). 4 x 11 passes this case.
+- One failed start in either of two surviving trains that share the load equally: 48.6 MW, six pairs fail (three under the
+  detailed rule). 4 x 11 passes this case.
+- Cost: 4 x 10 is cheaper than 3 x 11 only below about 2,030 USD/kW per generator, other prices at their middle values.
+- The outage list has no static transfer switches and no UPS modules. Transformer core losses are not included.
 - Lowest derating with full supply: 0.833. Highest block load: 54 MW.
 - Longest isolation time: 260 s with a new battery and 200 s with 80 % of its energy.
 - Triple outages during a utility loss: 24,192 of 152,096 placements fail under the conservative rule, 792 under the detailed rule.
@@ -99,7 +102,8 @@ baseline method, which models one loaded LV board per path and now has 24 paths 
 transformer counted, the losses fall slightly. All 407 single and double outages of mains and trains stay within ratings.
 A lost main plus a lost train needs a coordinated transfer (72 states, 96.8 % on a main). Two lost mains send two blocks to
 their generators. The resonance and the distortion at 34.5 kV do not change, because cable length and main transformers do
-not change; only active front end drives with detuned banks pass.
+not change. Only the active front end with detuned banks meets the limits for voltage distortion and TDD, and even there
+orders 23, 25, 35 and 37 exceed the IEEE 519 limit for a single order.
 
 pandapower repeats the load flow within 0.001 % and the faults within 5 %. PSS/E 36.7 repeats the load flow of a file with
 three blocks lumped (limit of the Xplore edition) within 0.1 % and the faults within 5 %. The fault differences come
@@ -129,8 +133,9 @@ civil work are not included.
     python -m gridstudy.campus_design.campus_revised
     python -m pytest tests/test_standby_options.py
 
-The first command takes about 90 s on an idle computer, the second about 20 s. The PSS/E check needs PSS/E 36.7
-with Python 3.14 and is skipped with a message when that is missing.
+The first command takes about 90 s on an idle computer, the second about 20 s. Neither starts a
+commercial program: the saved PSS/E answers are in `check_psse.csv`. Add the word `psse` to the second command to run
+PSS/E 36.7 again (needs Python 3.14).
 
 ## References
 
