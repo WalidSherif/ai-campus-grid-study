@@ -1,0 +1,7 @@
+layout,method,p_mw,q_mvar,pf,losses_mw,poi_pu,main_pct,mid_pct,feeder_pct,min_pu,max_pu,tap
+before,"baseline method, one 480 V board per path at 80 %",301.418,135.438,0.912148,1.41807,1.00368,68.8435,44.4687,39.6969,1.00368,1.0372,1.04766
+before,"all LV transformers at actual load, no capacitors",301.97,139.851,0.90741,1.9703,1.0038,68.7282,44.4047,39.6396,1.0038,1.04818,1.0473
+before,"all LV transformers at actual load, four detuned banks",301.909,70.2706,0.973966,1.90886,1.0111,64.1907,44.4047,39.6396,1.0111,1.04818,1.02353
+after,"baseline method, one 480 V board per path at 80 %",301.589,136.811,0.910679,1.58864,1.00354,68.9936,44.552,39.7715,1.00354,1.03705,1.04813
+after,"all LV transformers at actual load, no capacitors",301.935,139.566,0.907717,1.93461,1.00377,68.7552,44.4198,39.6531,1.00377,1.04864,1.04738
+after,"all LV transformers at actual load, four detuned banks",301.873,69.9788,0.974167,1.87299,1.01108,64.2076,44.4198,39.6531,1.01108,1.04864,1.02362

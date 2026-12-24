@@ -200,6 +200,25 @@ SPECTRA = {  # percent of fundamental, ASSUMED sensitivity spectra
     "12-pulse rectifier": {5: 1.5, 7: 1.0, 11: 6.0, 13: 4.5, 17: 0.3, 19: 0.3, 23: 2.0, 25: 1.5, 35: 1.0, 37: 0.9}}
 
 
+# Largest single harmonic current at the connection point in percent of the demand current, above 161 kV: IEEE 519 Table 4,
+# odd orders, by the ratio of short-circuit to load current. Values of the 2014 edition. The project had no copy of the
+# 2022 text to confirm them.
+ORDER_LIMIT = ((25, (1.0, 0.5, 0.38, 0.15, 0.10)), (50, (2.0, 1.0, 0.75, 0.30, 0.15)), (np.inf, (3.0, 1.5, 1.15, 0.45, 0.22)))
+ORDER_FROM = (3, 11, 17, 23, 35)
+
+
+def order_limit(h, isc_over_il):
+    row = next(v for top, v in ORDER_LIMIT if isc_over_il < top)
+    return row[int(np.searchsorted(ORDER_FROM, h, "right")) - 1]
+
+
+def order_check(currents, isc_over_il):
+    """Every order against its own limit. currents: order -> percent of the demand current."""
+    use = {h: i / order_limit(h, isc_over_il) for h, i in currents.items()}
+    worst = max(use, key=use.get)
+    return dict(orders_over=" ".join(str(h) for h in sorted(use) if use[h] > 1), worst_order=worst, worst_order_pct=currents[worst], worst_order_limit=order_limit(worst, isc_over_il))
+
+
 def harmonics(sk_mva, xr, d=D, cap_mvar=0.0, detune=0.0, cable_km_total=14.4, skin_effect=True):
     """Network: source and four split main transformers seen from one 34.5 kV section, with cable C and capacitor bank."""
     base = 100.0
@@ -228,9 +247,12 @@ def harmonics(sk_mva, xr, d=D, cap_mvar=0.0, detune=0.0, cable_km_total=14.4, sk
         tdd = 100 * np.hypot.reduce(ihv) / i1
         lim = 1.5 if isc_il < 25 else 2.5 if isc_il < 50 else 3.75           # IEEE 519-2022, above 161 kV
         rows.append(dict(spectrum=name, cap_mvar=cap_mvar, detune=detune, thd_34kv_pct=100 * np.hypot.reduce(v34), limit_34kv=5.0, thd_hv_pct=100 * np.hypot.reduce(vhv), limit_hv=1.5,
-                         tdd_hv_pct=tdd, tdd_limit=lim, isc_over_il=isc_il, resonance_h=float(hs[20:][np.argmax(scan[20:])])))
+                         tdd_hv_pct=tdd, tdd_limit=lim, isc_over_il=isc_il, resonance_h=float(hs[20:][np.argmax(scan[20:])]),
+                         **order_check({h: 100 * i / i1 for h, i in zip(sp_, ihv)}, isc_il)))
     t = pd.DataFrame(rows)
-    t["status"] = np.where((t.thd_34kv_pct <= 5) & (t.thd_hv_pct <= 1.5) & (t.tdd_hv_pct <= t.tdd_limit), "pass", "FAIL")
+    totals = (t.thd_34kv_pct <= 5) & (t.thd_hv_pct <= 1.5) & (t.tdd_hv_pct <= t.tdd_limit)
+    t["totals"] = np.where(totals, "pass", "FAIL")                      # voltage distortion and total demand distortion only
+    t["status"] = np.where(totals & (t.orders_over == ""), "pass", "FAIL")
     return t, hs, scan
 
 

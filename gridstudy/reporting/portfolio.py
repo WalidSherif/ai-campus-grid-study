@@ -1,10 +1,11 @@
 """Build the technical report and the two-page brief from LaTeX: python -m gridstudy.reporting.portfolio
 
 docs/report/latex holds the report: report_numbers and report_figures write its numbers, tables and figures from results/.
-docs/report/tex holds the brief, whose numbers are written here. The PDFs go to docs/report.
-The engine is Tectonic (https://tectonic-typesetting.github.io): on the PATH, or its full path in the TECTONIC variable.
+docs/report/tex holds the brief, which uses the same numbers file. brief.py writes the web-readable version. The PDFs go to docs/report.
+The engine is Tectonic (on the PATH, or its full path in the TECTONIC variable) or latexmk with XeLaTeX from TeX Live or MiKTeX.
 """
-import json, math, os, re, shutil, subprocess, sys
+import json, math, os, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from ..core.grid import RESULTS, ROOT
@@ -300,61 +301,42 @@ def weather_cost():
     return {"WeatherPlanLow": f"{cost.min():.1f}", "WeatherPlanHigh": f"{cost.max():.1f}"}
 
 
-def numbers():
-    """LaTeX macros for the EMT results and the plant cost, so the text cannot drift from the files."""
-    c = pd.read_csv(RESULTS / "emt" / "matlab" / "comparison_min_scr.csv"); f = c[c.control == "GFL"]; cols = [k for k in c if k.startswith("min_stable")]
-    m = {"GFLmin": f"{f[cols].min().min():.1f}", "GFLmax": f"{f[cols].max().max():.1f}" if round(f[cols].max().max(), 1) >= f[cols].max().max() else f"{f[cols].max().max():.2f}"}
-    has = "min_stable_scr_pscad" in c
-    for k, h in zip("abcd", (5, 10, 20, 0)):
-        g = c[c.pll_hz == h].sort_values("xr"); m["PS" + k] = " / ".join(f"{v:.2f}" if h else f"{v:.1f}" for v in g.min_stable_scr_pscad) if has else "--"
-    d = RESULTS / "emt" / "pscad" / "comparison_dips.csv"
-    if d.exists():
-        d = pd.read_csv(d); s = pd.read_csv(RESULTS / "emt" / "pscad" / "scr_runs.csv"); m["PSCADruns"] = str(len(d) + len(s))
-        far = math.ceil((d.v_fault_pscad - d.v_fault_matlab).abs().max() * 1000) / 1000      # rounded up: "within" must hold
-        nm, np_ = int(d.rides_through_matlab.sum()), int(d.rides_through_pscad.sum())
-        both = f"Both programs show eventual recovery in all {nm} cases." if nm == np_ == len(d) else f"The plant recovers in {nm} cases in MATLAB and {np_} in PSCAD."
-        m["PSCADdips"] = (rf"The {len(d)} cases in each program cover a dip to 0.3 pu and a single-phase fault, with an averaged and a switching bridge, GFL from SCR 3 to 10 and GFM from SCR 2 to 20. "
-                          rf"{both}  The voltage during the fault agrees within {far:.3f} pu in every case.")
-        m["PSCADindep"] = (r"PSCAD solves the electrical network with its own method and library parts, but its control block uses the same control method as the MATLAB model. "
-                           r"The agreement therefore confirms the network solution and the time stepping, not the choice of control gains.")
-    else: m |= {"PSCADruns": "--", "PSCADdips": "", "PSCADindep": ""}
-    p = json.loads((RESULTS / "optimize" / "plant_cost.json").read_text())
-    m |= {"Saving": f"{p['saving_musd_yr']:.2f}", "SavingMWh": f"{p['saving_usd_per_mwh']:.0f}", "BreakEven": f"{round(p['breakeven_usd_per_kw'], -1):.0f}", "PlantKW": f"{p['plant_usd_per_kw']:,.0f}",
-          "PlantCapital": f"{p['plant_capital_musd']:.0f}", "PlantYear": f"{p['plant_musd_yr']:.2f}", "AllIn": f"{p['net_with_plants_musd_yr']:.2f}"}
-    before, after = matched_swings()
-    m |= {"SwingMatched": f"{before:.0f}", "SwingMatchedFix": f"{after:.0f}"}
-    m |= planning_numbers()
-    m |= dispatch_numbers()
-    m |= matched_site_numbers()
-    m |= corrective_numbers()
-    m |= measures()
-    from .brief import write_brief
-    write_brief(m)
-    (TEX / "numbers.tex").write_text("".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in m.items()), encoding="utf-8")
+def check_saved_evidence():
+    """Reconcile the first design's saved results before anything is published. Each call raises on a mismatch."""
+    for check in (measures, planning_numbers, dispatch_numbers, matched_site_numbers, corrective_numbers):
+        check()
 
 
 def engine():
+    """Tectonic if there is one, else latexmk with XeLaTeX from a TeX distribution. Returns the command without the source."""
     e = os.environ.get("TECTONIC") or shutil.which("tectonic")
-    if not e: raise SystemExit("LaTeX engine not found: install Tectonic, or set TECTONIC to the path of tectonic.exe")
-    return e
+    if e and Path(e).exists(): return [e, "-X", "compile"]
+    if shutil.which("latexmk") and shutil.which("xelatex"): return ["latexmk", "-xelatex", "-interaction=nonstopmode", "-halt-on-error"]
+    raise SystemExit("LaTeX engine not found: install TeX Live or MiKTeX, or set TECTONIC to the path of tectonic.exe")
 
 
 def compile_pdf(source, destination, folder=None):
-    folder = folder or TEX
-    r = subprocess.run([engine(), "-X", "compile", source], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace"); log = r.stdout + r.stderr
-    if r.returncode:
-        sys.exit(f"Tectonic could not build {source} (exit {r.returncode})\n{log[-4000:].strip()}")
-    for line in log.splitlines():
-        if line.startswith("warning") and "accessing absolute path" not in line:
-            print(line)
-    (folder / source).with_suffix(".pdf").replace(destination)
+    folder = folder or TEX; command = engine()
+    with tempfile.TemporaryDirectory() as out:                       # auxiliary files stay out of the repository
+        command += [f"--outdir={out}" if command[0].lower().endswith(("tectonic", "tectonic.exe")) else f"-outdir={out}", source]
+        r = subprocess.run(command, cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace"); log = r.stdout + r.stderr
+        if r.returncode:
+            sys.exit(f"LaTeX could not build {source} (exit {r.returncode})\n{log[-4000:].strip()}")
+        written = Path(out) / Path(source).with_suffix(".log").name
+        final = written.read_text(encoding="utf-8", errors="replace") if written.exists() else log
+        for line in final.splitlines():
+            if re.search(r"^(warning|Overfull|Missing character)|undefined|multiply defined", line) and "accessing absolute path" not in line:
+                print(line)
+        shutil.copyfile(Path(out) / Path(source).with_suffix(".pdf").name, destination)
     print("wrote", destination, destination.stat().st_size, "bytes")
 
 
 def main():
     from . import report_figures, report_numbers
     if report_numbers.main() or report_figures.main(): sys.exit("The report was not rebuilt: a number or figure is missing")
-    numbers()
+    check_saved_evidence()
+    from .brief import write_brief
+    write_brief(report_numbers.M)
     compile_pdf("report.tex", PDF, LATEX)
     compile_pdf("brief.tex", DOC / "Executive_Brief.pdf")
 

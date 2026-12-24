@@ -1,11 +1,11 @@
 check,largest_difference,unit
 "ETAP · voltage, 31 buses",7.038527144231921e-06,pp
 "PSS/E · voltage, 28-bus equivalent",1.32608144243207e-05,pp
+"ETAP · campus faults, IEC 60909",2.95148217199781e-05,%
+"ETAP · campus faults, ANSI",3.168616422577486e-05,%
 "PowerFactory · loading, 240 outage checks",0.0006071831931535,pp
 "PowerFactory · |Z1|, 2,000 buses",0.001961947514717,%
 "PowerFactory · voltage, 2,000 buses",0.0021893279765317075,pp
 "PowerFactory · TDD, constant resistance",0.007670194429698629,%
 "ETAP · arc energy, IEEE 1584-2002",0.0313239681002608,%
-"ETAP · campus faults, ANSI",0.0461433672874544,%
-"ETAP · campus faults, IEC 60909",0.0484252126083273,%
 "PowerFactory · ground faults, 1,551 buses",5.179626414908234,%

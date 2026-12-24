@@ -1,0 +1,96 @@
+\chapter{Reserve-Constrained Planning and Frequency Security}\label{ch:reserve}
+\section{Result}
+With a primary reserve rule in the planning model, the grid stays above \qty{59.3}{\hertz} after the loss of any single plant in all 24 blocks, with and without the project. The lowest frequency in the full network simulation is \qty{\RvLowProject}{\hertz} with Plan F and \qty{\RvLowGrid}{\hertz} without the project. The schedules that were chosen on cost alone reached \qty{\NewNadir}{\hertz} and \qty{\NewNadirGrid}{\hertz}. The rule costs \musd{\RvSecurityCost} per year, almost the same in every plan, because the existing grid needs it as much as the project does. Plan F needs \RvUps{} uprates and no battery, and costs \musd{\RvObjF} per year before plant capital. One severe event stays uncovered. If both nuclear units at Wadsworth are lost together, the frequency falls to about \qty{\RvStationLo}{\hertz}, and the reserve cannot be raised far enough to prevent it.
+
+\section{Cause of the low frequency}
+The first planning model had no reserve requirement. It loaded the cheapest units fully and left the free capacity on a few units. Three effects turn such a schedule into a low frequency:
+\begin{itemize}
+\item Many units with free capacity have no responsive governor, so their capacity does not count.
+\item A responsive unit delivers only what its droop allows. At \qty{59.3}{\hertz} and \qty{5}{\percent} droop that is \qty{23}{\percent} of its rating, however much capacity is free.
+\item Turbines need several seconds to follow their governors, and the frequency keeps falling in that time.
+\end{itemize}
+The third effect decides the size of the reserve. A trial rule that only balanced the settled frequency held the lost power in full and still gave minima between \qty{58.5}{\hertz} and \qty{59.1}{\hertz}.
+
+\section{Reserve rule}
+Let $\mathcal{R}$ be the units with a responsive governor and $\mathcal{P}$ the plants that can be lost. A plant is all units at one bus, since a fault there removes them together. The two nuclear units at Wadsworth have their own buses and transformers and count as two plants. Both transformers feed the \qty{500}{\kilo\volt} bus where the campus connects, so a loss of that whole bus is outside the rule (\cref{sec:station}). The new variables are the commitment $v_{g,t}\in\{0,1\}$, the reserve $q_{g,t}$ of each responsive unit and the reserve $q^{\mathrm{b}}_t$ of the battery. Energy and reserve share the capacity of a committed unit:
+\begin{equation}\label{eq:reserveunit}
+P^{\min}_g v_{g,t}\le p_{g,t},\qquad p_{g,t}+q_{g,t}\le\bar P_g\,v_{g,t},\qquad 0\le q_{g,t}\le\frac{\Delta f}{f_0\,\rho_g}\,S_g\,v_{g,t}.
+\end{equation}
+Here $\Delta f=\qty{0.7}{\hertz}$ is the deviation at the limit, $f_0=\qty{60}{\hertz}$, $\rho_g$ is the droop and $S_g$ the unit rating. For each plant $j\in\mathcal{P}$ and each block the other units must hold
+\begin{equation}\label{eq:reserverule}
+\sum_{g\in\mathcal{R}\setminus j}q_{g,t}+q^{\mathrm{h}}_t+q^{\mathrm{b}}_t\ \ge\ \mu_t\sum_{g\in j}p_{g,t},
+\end{equation}
+where $q^{\mathrm{h}}_t$ is the reserve of the hydro plants, whose schedule is fixed, and $\mu_t$ is the reserve held for each megawatt lost. The loss on the right follows the schedule, so the model can also lower the output of the largest plant. Nuclear output is fixed and enters as a constant. Only the units in $\mathcal{R}$ have an on/off decision with a minimum output and no-load fuel. The other units may run at any output and pay their no-load fuel in proportion to it.
+
+The battery counts only with grid-forming control, and only within its limits of power, droop and energy:
+\begin{equation}\label{eq:reservebattery}
+q^{\mathrm{b}}_t\le\beta\,50\,m,\qquad q^{\mathrm{b}}_t+b^{-}_t-b^{+}_t\le 50\,m,\qquad q^{\mathrm{b}}_t\,\tau\le\eta\,\min(e_t,e_{t+1}).
+\end{equation}
+At \qty{2}{\percent} droop it delivers the share $\beta=\num{0.583}$ of its rating at the limit, and $\tau$ is \qty{1}{\hour}. The same megawatt never counts as energy and as reserve.
+
+Reserve has two costs. Units that hold it produce less, and more expensive units replace them. A committed unit also burns its no-load fuel, however little it produces. The objective charges $c^{0}_g v_{g,t}$ per hour, with $c^{0}_g$ from the published cost data of the case. The first model left this fuel out. No market price for reserve was assumed.
+
+\section{Size of the reserve}
+The factor $\mu_t$ comes from a frequency model that keeps the inertia, droop, limits and turbine time constants of every plant and leaves out the network. In each block, \cref{eq:reserverule} was tightened until the frequency stayed at or above \qty{\RvTarget}{\hertz} after every tested loss in four grids: without the project, with the campus alone, and with generation at Abilene or Paris~1. The target leaves \qty{0.05}{\hertz} for the error of the simple model. The largest factor of the four grids then applies to all plans, so that no plan is compared under a weaker rule than another.
+
+The factors range from \num{\RvMarginLo} at high load to \num{\RvMarginHi} at low load, when fewer machines run and the frequency falls faster. \Cref{fig:reserveblocks} shows the result for all blocks.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{reserve_blocks}
+\caption[Reserve and lowest frequency in every block]{Plan F in all 24 blocks. (a) Reserve held and largest possible loss. (b) Lowest frequency after the loss in the simple model and in the full network simulation.}\label{fig:reserveblocks}
+\end{figure}
+
+\section{Check in the full simulation}
+The full ANDES model of the grid lost each of the two largest plants in all 24 blocks, with and without the project, \RvRuns{} runs in total. Network losses are supplied by units that hold no reserve, so each case has exactly the scheduled reserve. Two plants per block are needed, because the simple model does not always find the worse one. All \RvRunsPass{} finished above the limit (\cref{tab:reservecheck}). In \RvErrNear{} of the runs the simple model is at most \qty{\RvErrNearHi}{\hertz} higher than the full simulation, less than the \qty{0.05}{\hertz} left in the target. The \RvErrFar{} runs that lose the Brownsville plant end \num{\RvErrFarLo} to \qty{\RvErrFarHi}{\hertz} higher than the simple model, because the voltage in that area falls and takes load with it. The simple model is therefore on the safe side there. The voltage itself stays a local problem. The weakest bus ends these runs at \num{\RvFarVlo} to \qty{\RvFarVhi}{\pu}, below \qty{0.90}{\pu} in \RvFarLow{} of them, with and without the project. The rule secures the frequency after the loss of a plant and not every local voltage.
+
+\begin{table}[htb]\centering\small
+\caption[Frequency check of the secured schedules]{Lowest frequency after the loss of either of the two largest plants in the full network simulation, in Hz, at the four main operating points. The loss that gives the lowest value is shown.}\label{tab:reservecheck}
+\begin{tabular}{@{}lN{4.0}N{2.3}N{4.0}N{2.3}@{}}\toprule
+ & \multicolumn{2}{c}{Without the project} & \multicolumn{2}{c}{Plan F}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Operating point & {Loss (MW)} & {Lowest (Hz)} & {Loss (MW)} & {Lowest (Hz)}\\\midrule
+\tabin{reservecheck}\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{reserve_frequency}
+\caption[Frequency before and after the reserve rule]{Grid frequency at system peak after the plant loss that gives the lowest value, with the first and the secured schedules, (a) without the project and (b) with Plan F.}\label{fig:reservefrequency}
+\end{figure}
+
+\section{Plans under the reserve rule}
+Every plan was optimized again with the rule, including the grid without the project that serves as the reference. \Cref{tab:reserveplans} gives the cheapest pair of sites for each plan.
+
+\begin{table}[htb]\centering\small
+\caption[Annual cost of the plans with reserve]{Annual cost of the plans relative to the secured grid without the project, in million USD. Plant capital is not included. The penalty is the price that the model sets on overloads it cannot remove, and nobody pays it. The last column repeats the first study.}\label{tab:reserveplans}
+\begin{tabularx}{\linewidth}{@{}lYN{3.0}N{2.2}N{+2.2}N{+1.2}N{2.2}N{+1.2}N{2.2}N{2.2}@{}}\toprule
+ & Plan & {Battery} & {Fuel} & {No-load} & {Wires} & {Battery} & {Penalty} & {Total} & {Without}\\
+ & & {(MW)} & & {fuel} & & {cost} & & & {rule}\\\midrule
+\tabin{reserveplans}\bottomrule
+\end{tabularx}\end{table}
+
+Every plan except Plan~C costs more than in the first study. Thermal units that give way to solar and wind stay in service for the reserve and burn no-load fuel, which adds \musd{\RvNoLoadF} in Plan F. The secured grid without the project needs \RvUpsRef{} uprates and Plan F needs \RvUps{} at a lower price, so the wire cost is slightly negative. Plans B and F are the same design in practice, because the free choice of the battery in Plan F gives zero. The full battery saves fuel and no-load cost, because it can hold reserve in place of thermal units, but its own cost is far higher.
+
+\textbf{Accuracy.} The model first relaxes the on/off decisions, keeps those that come out as zero or one, and then decides the rest exactly. The relaxed cost is a lower bound, and the final costs lie USD~\RvGapLo{} to~\RvGap{}~million per year above it. Smaller differences between plans are an indication and not a proof. The campus alone and the full battery cost far more than this margin.
+
+\textbf{Sites.} The study keeps a site of the first design unless another one is cheaper by more than this margin. No other site is. A campus at \RvSiteLowestName{} would cost \musd{\RvSiteLead} less per year than at Wadsworth, and the solution for Plan F at Wadsworth is known to within \musd{\RvSiteGap}. The two sites are therefore equal in cost as far as this model can tell. For the plants, Abilene costs \musd{\RvSiteAbilene} against \musd{\RvSiteParisOne} at Paris~1, also within the margin. \Cref{ch:economics} adds the weather data that decide between them.
+
+\section{Sensitivity}
+\begin{table}[htb]\centering\small
+\caption[Sensitivity with the reserve rule]{Sensitivity of Plan F with the reserve rule. Each case is compared with a reference under the same assumption. The annual cost includes the penalty, the price that the model sets on overloads it cannot remove.}\label{tab:reservesensitivity}
+\begin{tabular}{@{}lN{3.0}N{3.0}N{2.0}N{+2.2}N{+2.2}@{}}\toprule
+Case & {Battery} & {Energy} & {Upgrades} & {Annual cost} & {Penalty}\\
+ & {(MW)} & {(MWh)} & & {(million USD)} & {(million USD)}\\\midrule
+\tabin{reservesensitivity}\bottomrule
+\end{tabular}\end{table}
+
+\Cref{tab:reservesensitivity} repeats the optimization under changed assumptions. The battery appears only when its cost falls by \qty{60}{\percent}, and then at full power with one hour of storage, a quarter of the energy of Plan~C. This model may choose power and energy separately. Faster delivery of its power does not change this. The energy yield of the plants and the size of the campus move the result most. Wire cost, discount rate, reserve factor and the share of responsive governors change it by at most \musd{\EcSmall}, because they act on the reference grid as well. Changes of this size are smaller than the accuracy of the solution.
+
+\section{Loss of both nuclear units}\label{sec:station}
+The two units at Wadsworth deliver \qty{\RvStation}{\mega\watt} together. The rule covers each of them, but not both at once. If both are lost, the lowest frequency lies between \qty{\RvStationLo}{\hertz} and \qty{\RvStationHi}{\hertz}, depending on the block, with and without the project. A real grid would shed load automatically before that point.
+
+The event is relevant, because the resource loss that the reliability organization proposed for the Texas interconnection is of this kind: two units with \qty{2750}{\mega\watt}, less \qty{1209}{\mega\watt} of load that responds~\cite{rlpc}. The present model has no responsive load, so generators alone would have to cover the loss. This is not possible. The reserve that the frequency model asks for at system peak with the campus is \qty{\RvStationNeed}{\mega\watt}, and the grid has \qty{\RvStationSpare}{\mega\watt} of free capacity. Load that disconnects at a set frequency, or batteries in several places, would be needed. The study reports this limit and does not solve it.
+
+\section{Limits of the rule}
+\begin{itemize}
+\item \textbf{One loss at a time.} The secured grid holds nothing for a second loss before the reserve is restored.
+\item \textbf{Delivery of the reserve.} After the loss of any single unit the governors overload no line in \num{\RvUnitCases} tested cases, with a highest loading of \qty{\RvUnitWorst}{\percent}. This is a constraint of the model. The loss of a whole plant is an extreme event in the planning standard, which asks for an evaluation and not for a limit~\cite{tpl001}. It can load a line to \qty{\RvDeliveryWorst}{\percent} of its rating, in the grid without the project as well. A trial with line limits for that event raised the cost by about \musd{\RvPlantLines} per year and still left overloads, which the model prices at a further \musd{\RvPlantLinesPenalty}. The event is therefore reported and not constrained.
+\item \textbf{Reserve factor.} The factor has no spare margin. With \qty{10}{\percent} less, the lowest frequency is \qty{\RvLooseHz}{\hertz} and misses the limit.
+\item \textbf{Data.} The governor shares, droop values and time constants are typical values and not measurements. Automatic load shedding and load response to frequency are left out, which makes the result conservative. In the full simulation the loads respond to voltage, which relieves the grid slightly.
+\end{itemize}

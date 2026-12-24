@@ -44,7 +44,7 @@ def sci(v, nd=1):
 
 def row(*c): return " & ".join(str(x) for x in c) + r" \\"
 def tick(ok): return "Pass" if ok else "Fail"
-WORDS = ("no", "one", "two", "three", "four", "five", "six")
+WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 def branch(label):
@@ -179,7 +179,7 @@ def security():
     put("ExLowEvening", one(x, tag="F", block=EVE).lowest_reference, 3)
     i = csv("validate/summary_idle_units_off.csv"); i = i[(i.tag == "F") & (i.iteration == 0)]
     put("IdleHigh", int(one(i, block=HIGH).n1_project)); put("IdleLight", int(one(i, block=LIGHT).n1_project)); put("IdleFail", int((i.status != "pass").sum())); put("IdlePeak", int(one(i, block=PEAK).n1_project)); put("IdleEve", int(one(i, block=EVE).n1_project))
-    put("IdleNewUnsolved", int(i.n1_unresolved_project.sum()))
+    put("IdleNewUnsolved", WORDS[int(i.n1_unresolved_project.sum())])
     c, d, k = csv("voltage_support/corrected.csv"), csv("voltage_support/outages.csv"), js("voltage_support/capital.json")
     c2, d2, k2 = csv("peak_support/corrected.csv"), csv("peak_support/outages.csv"), js("peak_support/capital.json")
     cols = ["block", "case", "starts", "reserve_mw", "n0", "n1", "unsolved", "status"]; c = pd.concat([c2[cols], c[cols]]); d = pd.concat([d2, d])
@@ -396,10 +396,15 @@ def campus():
         x, n = one(f, case="maximum", bus=b), one(f, case="minimum", bus=b); y = p[(p.bus == b) & (p.case == "maximum")]
         nm = re.sub(r"([\d.]+) (kV|V) ", lambda m: rf"\qty{{{m.group(1)}}}{{{chr(92) + 'kilo' if m.group(2) == 'kV' else ''}\volt}} ", b)
         out.append(row(nm, f"{n.ik3_ka:.1f}", f"{x.ik3_ka:.1f}", f"{y.pf_ik3_ka.iloc[0]:.1f}", f"{x.breaker_ka:.1f}", f"{100 * max(x.ik3_ka, y.pf_ik3_ka.iloc[0]) / x.breaker_ka:.0f}"))
-    T["campusfaults"] = out; put("DutyMax", max(p.pf_duty_pct.max(), f[f.case == "maximum"].duty_pct.max()), 0); put("PfLow", -p.diff_pct.min(), 1); put("PfHigh", p.diff_pct.max(), 1)
+    T["campusfaults"] = out; put("DutyMax", max(p.pf_duty_pct.max(), f[f.case == "maximum"].duty_pct.max()), 0); put("PfLow", p.diff_pct.min(), 1); put("PfHigh", p.diff_pct.max(), 1)
     lab = {"no capacitors": "None", "15 Mvar plain capacitor per section": "Plain", "15 Mvar detuned 7 % per section": r"Detuned, 7\,\%"}
-    T["harmonics"] = [row(lab[r.option], "Active front end" if "active" in r.spectrum else "12-pulse rectifier", f"{r.thd_34kv_pct:.1f}", f"{r.thd_hv_pct:.1f}", f"{r.tdd_hv_pct:.2f}", tick(r.status == "pass")) for _, r in h.iterrows()]
-    ok = h[h.status == "pass"]; put("HarmPass", len(ok)); put("HarmTDD", ok.tdd_hv_pct.iloc[0], 2); put("HarmRes", h[h.option.str.contains("plain")].resonance_h.iloc[0], 1); put("IscIl", h.isc_over_il.iloc[0], 0)
+    T["harmonics"] = [row(lab[r.option], "Active front end" if "active" in r.spectrum else "12-pulse rectifier", f"{r.thd_34kv_pct:.1f}", f"{r.thd_hv_pct:.1f}", f"{r.tdd_hv_pct:.2f}", tick(r.totals == "pass"), str(r.orders_over).replace(" ", ", ")) for _, r in h.iterrows()]
+    ok = h[h.totals == "pass"]
+    if len(ok) != 1 or (h.status == "pass").any(): raise ValueError("the harmonic verdicts changed: rewrite the section")
+    ok = ok.iloc[0]; put("HarmTDD", ok.tdd_hv_pct, 2); put("HarmOrders", str(ok.orders_over).replace(" ", ", ")); put("HarmWorst", ok.worst_order); put("HarmWorstPct", ok.worst_order_pct, 2); put("HarmWorstLimit", ok.worst_order_limit, 2); put("HarmRes", h[h.option.str.contains("plain")].resonance_h.iloc[0], 1); put("IscIl", h.isc_over_il.iloc[0], 0)
+    from ..campus_design.campus import order_limit
+    full = h.isc_over_il.iloc[0] * csv("siting/candidates_load.csv").fault_mva.iloc[0] / (0.7 * csv("siting/candidates_load.csv").fault_mva_n1.iloc[0]); put("HarmRatioFull", full, 0); put("HarmLimitFull", order_limit(int(ok.worst_order), full), 2)
+    if ok.worst_order_pct <= order_limit(int(ok.worst_order), full): raise ValueError("the worst order passes with the full fault level: rewrite the text")
     af = lambda b, w: a[(a.fault == "maximum") & (a.bus == b) & a.clearing.str.contains(w)].iloc[0]
     put("ArcSlow", af("480 V switchboard", "short-time").e_cal, 1); put("ArcFast", af("480 V switchboard", "relay").e_cal, 1); put("ArcMV", af("13.8 kV block bus", "main 51").e_cal, 1); put("ArcMVfast", af("13.8 kV block bus", "relay").e_cal, 1)
     s2, m2, u2 = (q[(q.topology == "2N") & (q.event == e)] for e in ("single failure", "failure during maintenance", "single failure during utility loss"))
@@ -441,7 +446,7 @@ def verify():
     put("PfBranches", len(k))
     z, s = f[f.quantity.str.contains("Z1")], f[f.quantity == "line-to-ground current"]; put("PfZ", z.max_pct.max(), 3); put("PfSlg", s.max_pct.max(), 1); put("PfSlgMed", s.median_pct.max(), 2); put("PfSlgN", int(s.buses.iloc[0]))
     put("PsseBuses", int(g.buses.iloc[0])); put("PsseOut", int(g.outages.sum())); put("PsseSolved", int(g.solved_psse.sum())); put("PsseDV", sci(g.max_dv_pu.max())); put("PsseCampus", c.psse_vs_pf_pct.abs().max(), 1)
-    e = csv("etap/comparison_loadflow.csv"); put("EtapDV", sci((e.etap_pct - e.python_pct).abs().max())); put("EtapIEC", csv("etap/comparison_SC_IEC_Max.csv").filter(regex="^diff_").abs().max().max(), 2)
+    e = csv("etap/comparison_loadflow.csv"); put("EtapDV", sci((e.etap_pct - e.python_pct).abs().max())); put("EtapIEC", sci(csv("etap/comparison_SC_IEC_Max.csv").filter(regex="^diff_").abs().max().max()))
     put("EtapArc", csv("etap/comparison_arc_flash.csv").diff_2002_pct.abs().max(), 2)
     h = csv("pf/harmonics/comparison.csv"); put("HarmDiff", (h.pf_tdd_hv - h.python_tdd_hv).abs().max(), 2)
     b = js("fault_benchmark/summary.json"); n = csv("psse/comparison_ninebus.csv").set_index("machine"); q = b["cct_duration_ms"]; rg = lambda k: f"{q[k][0]:.1f}--{q[k][1]:.1f}"
@@ -513,7 +518,8 @@ STAGES = (base, siting, planning, security, faults, voltage, dynamics, ai, repla
 
 def main(out=OUT):
     out = Path(out); (out / "tables").mkdir(parents=True, exist_ok=True); M.clear(); T.clear(); bad = 0
-    for f in STAGES:
+    from .report_final import STAGES as FINAL       # imported here because that module uses the helpers above
+    for f in STAGES + FINAL:
         try: f()
         except Exception as e: bad += 1; print(f"{f.__name__}: {type(e).__name__}: {e}")
     (out / "numbers.tex").write_text("% Written by gridstudy.reporting.report_numbers from results/. Do not edit.\n" + "".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in M.items()), encoding="utf-8")
@@ -523,4 +529,5 @@ def main(out=OUT):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from gridstudy.reporting.report_numbers import main as run     # the module that report_final fills, not this copy of it
+    sys.exit(run())

@@ -1,0 +1,15 @@
+\studypart{Improved Design and Final Results}
+\noindent The first design had weaknesses that its own tests exposed. Each was traced to its cause, corrected and tested again. No limit was relaxed and no disturbance was made milder. \Cref{tab:changes} compares the results.
+
+\begin{table}[H]\footnotesize\setlength{\tabcolsep}{4pt}
+\caption[Problems, causes, corrections and results]{Problems of the first design, their causes, the corrections and the results before and after.}\label{tab:changes}
+\begin{tabularx}{\linewidth}{@{}L{24mm}YYL{27mm}L{31mm}@{}}\toprule
+Problem & Cause & Correction & First result & Final result\\\midrule
+Low frequency after the loss of the largest plant & No reserve rule in the planning model & Reserve that responsive units deliver in time (\cref{ch:reserve}) & \qty{\NewNadir}{\hertz}, limit \qty{59.3}{\hertz} & At least \qty{\RvLowProject}{\hertz} in \RvRuns{} runs\\\addlinespace
+Severe fault has no solution & Converter current tied to the terminal angle, without a limit & Converter model with a current limit (\cref{ch:fault}) & No solution at any time step & Solves with the original fault and set points\\\addlinespace
+High voltage after this fault & Voltage support continues for \qty{20}{\milli\second} after the fault & Single withdrawal of the support, and a retuned current loop for the two plants at this connection & \qty{\SfPeakOld}{\pu}, limit \qty{1.20}{\pu} & \qty{\SfPeakMax}{\pu} at most\\\addlinespace
+\ExtraFail{} of \ExtraAll{} standby cases lose load & One of three trains cannot carry a block & Four trains of ten generators (\cref{ch:standby}) & Up to \qty{\SbShort}{\mega\watt} short & All cases pass, \qty{\SbMargin}{\mega\watt} spare\\\addlinespace
+No loading margin & The rule allows \qty{100}{\percent} & \InUprates{} uprates and a target of \qty{95}{\percent} (\cref{ch:integrated}) & \qty{99.994}{\percent}, and \qty{\InFirstMax}{\percent} with reserve & \qty{\InAllLoad}{\percent} in all blocks\\\addlinespace
+Parts tested separately & Studies used different versions of the design & One configuration for the final tests, with the limits named in \cref{ch:integrated} (\cref{ch:integrated,ch:commercial}) & Not known & The combined tests pass, with thin margins\\\addlinespace
+Cost of the plants incomplete & No maintenance, shared measures not listed & Costs by owner (\cref{ch:economics}) & \musd{\AllIn} per year & \musd{\EcAll} per year\\\bottomrule
+\end{tabularx}\end{table}

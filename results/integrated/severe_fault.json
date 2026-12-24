@@ -1,0 +1,31 @@
+{
+ "selected": "once_1ms",
+ "label": "Single withdrawal, 1 ms filter",
+ "settings": {
+  "quick": 2.0,
+  "thv": 0.001
+ },
+ "current_loop": {
+  "wc": 500.0,
+  "ff": 20.0
+ },
+ "accepted": [
+  "quick_1ms",
+  "once",
+  "once_1ms",
+  "once_over",
+  "quick_k1_1ms"
+ ],
+ "on_original_schedule": "once",
+ "circuit_criteria": {
+  "damping_pct": 5.0,
+  "weaker": 1.5,
+  "ring_pu": 0.02
+ },
+ "rule": "passes every criterion for the original, the bolted and the 160 ms fault and stays damped in the averaged circuit of both plants with the retuned current loop, then fewest changed functions, then lowest POI peak",
+ "failed_checks": {
+  "original converter model": "poi_overvoltage, terminal_overvoltage",
+  "rise 0.1 pu": "poi_overvoltage, terminal_overvoltage",
+  "selected control at the project only": "poi_overvoltage, terminal_overvoltage"
+ }
+}

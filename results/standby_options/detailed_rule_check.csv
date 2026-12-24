@@ -1,0 +1,233 @@
+option,example,detailed_mw,bound_mw,conservative_mw,placements
+3x11,utility feed F1 + utility feed F2,50,50,50,36
+3x11,utility feed F1 + 13.8 kV bus A1,50,50,50,9
+3x11,utility feed F1 + 13.8 kV bus B1,50,50,50,9
+3x11,utility feed F1 + 13.8 kV bus C1,50,50,50,9
+3x11,utility feed F1 + LV critical transformer A1,50,50,50,171
+3x11,utility feed F1 + LV critical transformer B1,50,50,50,171
+3x11,utility feed F1 + LV critical transformer C1,50,50,50,171
+3x11,utility feed F1 + generator A1,50,50,50,99
+3x11,utility feed F1 + generator B1,50,50,50,99
+3x11,utility feed F1 + generator C1,50,50,50,99
+3x11,utility feed F1 + generator switchgear section A1,50,50,50,20
+3x11,utility feed F1 + generator switchgear section B1,50,50,50,20
+3x11,utility feed F1 + generator switchgear section C1,50,50,50,20
+3x11,13.8 kV bus A1 + 13.8 kV bus B1,29.7,29.7,29.7,1
+3x11,13.8 kV bus A1 + 13.8 kV bus C1,29.7,29.7,29.7,1
+3x11,13.8 kV bus B1 + 13.8 kV bus C1,29.7,29.7,29.7,1
+3x11,13.8 kV bus A1 + LV critical transformer A1,50,50,50,19
+3x11,13.8 kV bus A1 + LV critical transformer B1,50,50,29.7,19
+3x11,13.8 kV bus A1 + LV critical transformer C1,50,50,29.7,19
+3x11,13.8 kV bus B1 + LV critical transformer A1,50,50,29.7,19
+3x11,13.8 kV bus B1 + LV critical transformer B1,50,50,50,19
+3x11,13.8 kV bus B1 + LV critical transformer C1,50,50,29.7,19
+3x11,13.8 kV bus C1 + LV critical transformer A1,50,50,29.7,19
+3x11,13.8 kV bus C1 + LV critical transformer B1,50,50,29.7,19
+3x11,13.8 kV bus C1 + LV critical transformer C1,50,50,50,19
+3x11,13.8 kV bus A1 + generator A1,50,50,50,11
+3x11,13.8 kV bus A1 + generator B1,50,50,50,11
+3x11,13.8 kV bus A1 + generator C1,50,50,50,11
+3x11,13.8 kV bus B1 + generator A1,50,50,50,11
+3x11,13.8 kV bus B1 + generator B1,50,50,50,11
+3x11,13.8 kV bus B1 + generator C1,50,50,50,11
+3x11,13.8 kV bus C1 + generator A1,50,50,50,11
+3x11,13.8 kV bus C1 + generator B1,50,50,50,11
+3x11,13.8 kV bus C1 + generator C1,50,50,50,11
+3x11,13.8 kV bus A1 + generator switchgear section A1,50,50,50,1
+3x11,13.8 kV bus A1 + generator switchgear section B1,29.7,29.7,29.7,1
+3x11,13.8 kV bus A1 + generator switchgear section C1,29.7,29.7,29.7,1
+3x11,13.8 kV bus B1 + generator switchgear section A1,29.7,29.7,29.7,1
+3x11,13.8 kV bus B1 + generator switchgear section B1,50,50,50,1
+3x11,13.8 kV bus B1 + generator switchgear section C1,29.7,29.7,29.7,1
+3x11,13.8 kV bus C1 + generator switchgear section A1,29.7,29.7,29.7,1
+3x11,13.8 kV bus C1 + generator switchgear section B1,29.7,29.7,29.7,1
+3x11,13.8 kV bus C1 + generator switchgear section C1,50,50,50,1
+3x11,LV critical transformer A1 + LV critical transformer A2,50,50,50,171
+3x11,LV critical transformer A1 + LV critical transformer B1,50,50,29.7,19
+3x11,LV critical transformer A1 + LV critical transformer B2,50,50,29.7,342
+3x11,LV critical transformer A1 + LV critical transformer C1,50,50,29.7,19
+3x11,LV critical transformer A1 + LV critical transformer C2,50,50,29.7,342
+3x11,LV critical transformer B1 + LV critical transformer B2,50,50,50,171
+3x11,LV critical transformer B1 + LV critical transformer C1,50,50,29.7,19
+3x11,LV critical transformer B1 + LV critical transformer C2,50,50,29.7,342
+3x11,LV critical transformer C1 + LV critical transformer C2,50,50,50,171
+3x11,LV critical transformer A1 + generator A1,50,50,50,209
+3x11,LV critical transformer A1 + generator B1,50,50,50,209
+3x11,LV critical transformer A1 + generator C1,50,50,50,209
+3x11,LV critical transformer B1 + generator A1,50,50,50,209
+3x11,LV critical transformer B1 + generator B1,50,50,50,209
+3x11,LV critical transformer B1 + generator C1,50,50,50,209
+3x11,LV critical transformer C1 + generator A1,50,50,50,209
+3x11,LV critical transformer C1 + generator B1,50,50,50,209
+3x11,LV critical transformer C1 + generator C1,50,50,50,209
+3x11,LV critical transformer A1 + generator switchgear section A1,50,50,50,19
+3x11,LV critical transformer A1 + generator switchgear section B1,50,50,29.7,19
+3x11,LV critical transformer A1 + generator switchgear section C1,50,50,29.7,19
+3x11,LV critical transformer B1 + generator switchgear section A1,50,50,29.7,19
+3x11,LV critical transformer B1 + generator switchgear section B1,50,50,50,19
+3x11,LV critical transformer B1 + generator switchgear section C1,50,50,29.7,19
+3x11,LV critical transformer C1 + generator switchgear section A1,50,50,29.7,19
+3x11,LV critical transformer C1 + generator switchgear section B1,50,50,29.7,19
+3x11,LV critical transformer C1 + generator switchgear section C1,50,50,50,19
+3x11,generator A1 + generator A2,50,50,50,55
+3x11,generator A1 + generator B1,50,50,50,121
+3x11,generator A1 + generator C1,50,50,50,121
+3x11,generator B1 + generator B2,50,50,50,55
+3x11,generator B1 + generator C1,50,50,50,121
+3x11,generator C1 + generator C2,50,50,50,55
+3x11,generator A1 + generator switchgear section B1,50,50,50,11
+3x11,generator A1 + generator switchgear section C1,50,50,50,11
+3x11,generator B1 + generator switchgear section A1,50,50,50,11
+3x11,generator B1 + generator switchgear section C1,50,50,50,11
+3x11,generator C1 + generator switchgear section A1,50,50,50,11
+3x11,generator C1 + generator switchgear section B1,50,50,50,11
+3x11,generator switchgear section A1 + generator switchgear section B1,29.7,29.7,29.7,1
+3x11,generator switchgear section A1 + generator switchgear section C1,29.7,29.7,29.7,1
+3x11,generator switchgear section B1 + generator switchgear section C1,29.7,29.7,29.7,1
+4x10,utility feed F1 + utility feed F2,50,50,50,45
+4x10,utility feed F1 + 13.8 kV bus A1,50,50,50,10
+4x10,utility feed F1 + 13.8 kV bus B1,50,50,50,10
+4x10,utility feed F1 + 13.8 kV bus C1,50,50,50,10
+4x10,utility feed F1 + 13.8 kV bus D1,50,50,50,10
+4x10,utility feed F1 + LV critical transformer A1,50,50,50,100
+4x10,utility feed F1 + LV critical transformer B1,50,50,50,100
+4x10,utility feed F1 + LV critical transformer C1,50,50,50,100
+4x10,utility feed F1 + LV critical transformer D1,50,50,50,100
+4x10,utility feed F1 + generator A1,50,50,50,100
+4x10,utility feed F1 + generator B1,50,50,50,100
+4x10,utility feed F1 + generator C1,50,50,50,100
+4x10,utility feed F1 + generator D1,50,50,50,100
+4x10,utility feed F1 + generator switchgear section A1,50,50,50,20
+4x10,utility feed F1 + generator switchgear section B1,50,50,50,20
+4x10,utility feed F1 + generator switchgear section C1,50,50,50,20
+4x10,utility feed F1 + generator switchgear section D1,50,50,50,20
+4x10,13.8 kV bus A1 + 13.8 kV bus B1,50,50,50,1
+4x10,13.8 kV bus A1 + 13.8 kV bus C1,50,50,50,1
+4x10,13.8 kV bus A1 + 13.8 kV bus D1,50,50,50,1
+4x10,13.8 kV bus B1 + 13.8 kV bus C1,50,50,50,1
+4x10,13.8 kV bus B1 + 13.8 kV bus D1,50,50,50,1
+4x10,13.8 kV bus C1 + 13.8 kV bus D1,50,50,50,1
+4x10,13.8 kV bus A1 + LV critical transformer A1,50,50,50,10
+4x10,13.8 kV bus A1 + LV critical transformer B1,50,50,50,10
+4x10,13.8 kV bus A1 + LV critical transformer C1,50,50,50,10
+4x10,13.8 kV bus A1 + LV critical transformer D1,50,50,50,10
+4x10,13.8 kV bus B1 + LV critical transformer A1,50,50,50,10
+4x10,13.8 kV bus B1 + LV critical transformer B1,50,50,50,10
+4x10,13.8 kV bus B1 + LV critical transformer C1,50,50,50,10
+4x10,13.8 kV bus B1 + LV critical transformer D1,50,50,50,10
+4x10,13.8 kV bus C1 + LV critical transformer A1,50,50,50,10
+4x10,13.8 kV bus C1 + LV critical transformer B1,50,50,50,10
+4x10,13.8 kV bus C1 + LV critical transformer C1,50,50,50,10
+4x10,13.8 kV bus C1 + LV critical transformer D1,50,50,50,10
+4x10,13.8 kV bus D1 + LV critical transformer A1,50,50,50,10
+4x10,13.8 kV bus D1 + LV critical transformer B1,50,50,50,10
+4x10,13.8 kV bus D1 + LV critical transformer C1,50,50,50,10
+4x10,13.8 kV bus D1 + LV critical transformer D1,50,50,50,10
+4x10,13.8 kV bus A1 + generator A1,50,50,50,10
+4x10,13.8 kV bus A1 + generator B1,50,50,50,10
+4x10,13.8 kV bus A1 + generator C1,50,50,50,10
+4x10,13.8 kV bus A1 + generator D1,50,50,50,10
+4x10,13.8 kV bus B1 + generator A1,50,50,50,10
+4x10,13.8 kV bus B1 + generator B1,50,50,50,10
+4x10,13.8 kV bus B1 + generator C1,50,50,50,10
+4x10,13.8 kV bus B1 + generator D1,50,50,50,10
+4x10,13.8 kV bus C1 + generator A1,50,50,50,10
+4x10,13.8 kV bus C1 + generator B1,50,50,50,10
+4x10,13.8 kV bus C1 + generator C1,50,50,50,10
+4x10,13.8 kV bus C1 + generator D1,50,50,50,10
+4x10,13.8 kV bus D1 + generator A1,50,50,50,10
+4x10,13.8 kV bus D1 + generator B1,50,50,50,10
+4x10,13.8 kV bus D1 + generator C1,50,50,50,10
+4x10,13.8 kV bus D1 + generator D1,50,50,50,10
+4x10,13.8 kV bus A1 + generator switchgear section A1,50,50,50,1
+4x10,13.8 kV bus A1 + generator switchgear section B1,50,50,50,1
+4x10,13.8 kV bus A1 + generator switchgear section C1,50,50,50,1
+4x10,13.8 kV bus A1 + generator switchgear section D1,50,50,50,1
+4x10,13.8 kV bus B1 + generator switchgear section A1,50,50,50,1
+4x10,13.8 kV bus B1 + generator switchgear section B1,50,50,50,1
+4x10,13.8 kV bus B1 + generator switchgear section C1,50,50,50,1
+4x10,13.8 kV bus B1 + generator switchgear section D1,50,50,50,1
+4x10,13.8 kV bus C1 + generator switchgear section A1,50,50,50,1
+4x10,13.8 kV bus C1 + generator switchgear section B1,50,50,50,1
+4x10,13.8 kV bus C1 + generator switchgear section C1,50,50,50,1
+4x10,13.8 kV bus C1 + generator switchgear section D1,50,50,50,1
+4x10,13.8 kV bus D1 + generator switchgear section A1,50,50,50,1
+4x10,13.8 kV bus D1 + generator switchgear section B1,50,50,50,1
+4x10,13.8 kV bus D1 + generator switchgear section C1,50,50,50,1
+4x10,13.8 kV bus D1 + generator switchgear section D1,50,50,50,1
+4x10,LV critical transformer A1 + LV critical transformer A2,50,50,50,45
+4x10,LV critical transformer A1 + LV critical transformer B1,50,50,50,10
+4x10,LV critical transformer A1 + LV critical transformer B2,50,50,50,90
+4x10,LV critical transformer A1 + LV critical transformer C1,50,50,50,10
+4x10,LV critical transformer A1 + LV critical transformer C2,50,50,50,90
+4x10,LV critical transformer A1 + LV critical transformer D1,50,50,50,10
+4x10,LV critical transformer A1 + LV critical transformer D2,50,50,50,90
+4x10,LV critical transformer B1 + LV critical transformer B2,50,50,50,45
+4x10,LV critical transformer B1 + LV critical transformer C1,50,50,50,10
+4x10,LV critical transformer B1 + LV critical transformer C2,50,50,50,90
+4x10,LV critical transformer B1 + LV critical transformer D1,50,50,50,10
+4x10,LV critical transformer B1 + LV critical transformer D2,50,50,50,90
+4x10,LV critical transformer C1 + LV critical transformer C2,50,50,50,45
+4x10,LV critical transformer C1 + LV critical transformer D1,50,50,50,10
+4x10,LV critical transformer C1 + LV critical transformer D2,50,50,50,90
+4x10,LV critical transformer D1 + LV critical transformer D2,50,50,50,45
+4x10,LV critical transformer A1 + generator A1,50,50,50,100
+4x10,LV critical transformer A1 + generator B1,50,50,50,100
+4x10,LV critical transformer A1 + generator C1,50,50,50,100
+4x10,LV critical transformer A1 + generator D1,50,50,50,100
+4x10,LV critical transformer B1 + generator A1,50,50,50,100
+4x10,LV critical transformer B1 + generator B1,50,50,50,100
+4x10,LV critical transformer B1 + generator C1,50,50,50,100
+4x10,LV critical transformer B1 + generator D1,50,50,50,100
+4x10,LV critical transformer C1 + generator A1,50,50,50,100
+4x10,LV critical transformer C1 + generator B1,50,50,50,100
+4x10,LV critical transformer C1 + generator C1,50,50,50,100
+4x10,LV critical transformer C1 + generator D1,50,50,50,100
+4x10,LV critical transformer D1 + generator A1,50,50,50,100
+4x10,LV critical transformer D1 + generator B1,50,50,50,100
+4x10,LV critical transformer D1 + generator C1,50,50,50,100
+4x10,LV critical transformer D1 + generator D1,50,50,50,100
+4x10,LV critical transformer A1 + generator switchgear section A1,50,50,50,10
+4x10,LV critical transformer A1 + generator switchgear section B1,50,50,50,10
+4x10,LV critical transformer A1 + generator switchgear section C1,50,50,50,10
+4x10,LV critical transformer A1 + generator switchgear section D1,50,50,50,10
+4x10,LV critical transformer B1 + generator switchgear section A1,50,50,50,10
+4x10,LV critical transformer B1 + generator switchgear section B1,50,50,50,10
+4x10,LV critical transformer B1 + generator switchgear section C1,50,50,50,10
+4x10,LV critical transformer B1 + generator switchgear section D1,50,50,50,10
+4x10,LV critical transformer C1 + generator switchgear section A1,50,50,50,10
+4x10,LV critical transformer C1 + generator switchgear section B1,50,50,50,10
+4x10,LV critical transformer C1 + generator switchgear section C1,50,50,50,10
+4x10,LV critical transformer C1 + generator switchgear section D1,50,50,50,10
+4x10,LV critical transformer D1 + generator switchgear section A1,50,50,50,10
+4x10,LV critical transformer D1 + generator switchgear section B1,50,50,50,10
+4x10,LV critical transformer D1 + generator switchgear section C1,50,50,50,10
+4x10,LV critical transformer D1 + generator switchgear section D1,50,50,50,10
+4x10,generator A1 + generator A2,50,50,50,45
+4x10,generator A1 + generator B1,50,50,50,100
+4x10,generator A1 + generator C1,50,50,50,100
+4x10,generator A1 + generator D1,50,50,50,100
+4x10,generator B1 + generator B2,50,50,50,45
+4x10,generator B1 + generator C1,50,50,50,100
+4x10,generator B1 + generator D1,50,50,50,100
+4x10,generator C1 + generator C2,50,50,50,45
+4x10,generator C1 + generator D1,50,50,50,100
+4x10,generator D1 + generator D2,50,50,50,45
+4x10,generator A1 + generator switchgear section B1,50,50,50,10
+4x10,generator A1 + generator switchgear section C1,50,50,50,10
+4x10,generator A1 + generator switchgear section D1,50,50,50,10
+4x10,generator B1 + generator switchgear section A1,50,50,50,10
+4x10,generator B1 + generator switchgear section C1,50,50,50,10
+4x10,generator B1 + generator switchgear section D1,50,50,50,10
+4x10,generator C1 + generator switchgear section A1,50,50,50,10
+4x10,generator C1 + generator switchgear section B1,50,50,50,10
+4x10,generator C1 + generator switchgear section D1,50,50,50,10
+4x10,generator D1 + generator switchgear section A1,50,50,50,10
+4x10,generator D1 + generator switchgear section B1,50,50,50,10
+4x10,generator D1 + generator switchgear section C1,50,50,50,10
+4x10,generator switchgear section A1 + generator switchgear section B1,50,50,50,1
+4x10,generator switchgear section A1 + generator switchgear section C1,50,50,50,1
+4x10,generator switchgear section A1 + generator switchgear section D1,50,50,50,1
+4x10,generator switchgear section B1 + generator switchgear section C1,50,50,50,1
+4x10,generator switchgear section B1 + generator switchgear section D1,50,50,50,1
+4x10,generator switchgear section C1 + generator switchgear section D1,50,50,50,1

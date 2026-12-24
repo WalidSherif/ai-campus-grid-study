@@ -80,7 +80,7 @@ def ride_job(j):
     for n, (a, d) in enumerate(dips):
         if n: ev.append(("Toggle", dict(model="Line", dev=k, t=1 + a)))         # recloses onto the fault
         ev += [("Fault", dict(bus=int(f["load_poi"]), tf=1 + a, tc=1 + a + d, xf=5e-3, rf=0.0)), ("Toggle", dict(model="Line", dev=k, t=1 + a + d))]
-    ss, info = dy.build(c2, r, project=dict(re_bus=f["re_poi"], re_mw=re_mw), campus=camp, events=ev)
+    ss, info = dy.build(c2, r, project=dict(re_bus=f["re_poi"], re_mw=re_mw), campus=camp, events=ev, gov=f.get("gov"), pss=f.get("pss", ()))
     loads, extra = near(c2, f["load_poi"], others) if others else ([], 0.0)
     put, site = scaler(ss, ["CAMPUS"] + [f"D{i}" for i in loads]), Site(behaviour)
     va = ss.Bus.v.a[list(ss.Bus.idx.v).index(f["load_poi"])]
@@ -132,7 +132,7 @@ def tie_power(ss, y, sign):
 
 def swing_system(f, c, r, pss):
     c2, re_mw, camp = split_project(c, r, f)
-    return dy.build(c2, r, project=dict(re_bus=f["re_poi"], re_mw=re_mw), campus=camp, pss=pss)
+    return dy.build(c2, r, project=dict(re_bus=f["re_poi"], re_mw=re_mw), campus=camp, pss=pss, gov=f.get("gov"))
 
 
 def freq_job(j):

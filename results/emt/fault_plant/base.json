@@ -1,0 +1,7 @@
+{
+ "base_mva": 880.0000000000001,
+ "base_kv": 34.5,
+ "rd": 0.15,
+ "block": "high renewables, low load",
+ "note": "per unit on the rating of each plant; angles from the terminal voltage of the project plant before the fault"
+}

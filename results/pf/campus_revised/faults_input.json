@@ -1,0 +1,19 @@
+{
+ "sk_max": 20834.301303066983,
+ "sk_min": 9547.55711488885,
+ "xr": 18.0,
+ "motor_mva": 29.94011976047904,
+ "sets_mva": 275.0,
+ "sections": {
+  "A1": 2,
+  "A2": 3,
+  "B1": 4,
+  "B2": 5
+ },
+ "buses": {
+  "34.5 kV campus bus": 2,
+  "34.5 kV block switchgear": 6,
+  "13.8 kV block bus": 7,
+  "480 V switchboard": 55
+ }
+}

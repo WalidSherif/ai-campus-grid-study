@@ -1,0 +1,7 @@
+block,project,measure,event,detail,finished,t_end,f_nadir,t_nadir,f_end,v_swing_last_5s,seconds
+system peak,True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.93020541040388,3.106016666666659,60.00982036761639,5.7814741162731664e-05,137
+system peak,True,final,fault at renewable POI,"5 cycles, then that circuit opens",True,20.0,60.00000000000002,0.0,60.009321743163056,4.796899120407261e-05,171
+system peak,True,final,campus load rejection,300 MW lost,True,20.0,60.00000000000002,0.0,60.02532377224928,0.00024351556000046237,105
+"high renewables, low load",True,final,fault at campus POI,"5 cycles, then that circuit opens",True,20.0,59.92532043724386,2.8126833333333265,60.01720282266478,4.287076596531936e-05,114
+"high renewables, low load",True,final,fault at renewable POI,"5 cycles, then that circuit opens",False,1.083,59.99999999999998,0.0,60.02262395605084,0.00664107737865538,34
+"high renewables, low load",True,final,campus load rejection,300 MW lost,True,20.0,59.99999999999998,0.0,60.042972495403355,0.0005628394018373228,86

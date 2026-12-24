@@ -1,0 +1,169 @@
+option,item,amount,basis,low,middle,high
+3x11,"generator, USD/kW",99000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",5.94e+07,6.435e+07,2.1186e+08
+3x11,"UPS and battery, USD/kW of module",162450,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,6.498e+07,9.747e+07,1.2996e+08
+3x11,"LV transformer and 480 V board, each",57,ASSUMED,1.995e+07,3.42e+07,5.7e+07
+3x11,"static transfer switch, fixed",19,ASSUMED,380000,570000,950000
+3x11,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+3x11,"34.5/13.8 kV transformer, USD/MVA",180,low: value used in the planning study; middle and high: ASSUMED,2.52e+06,5.4e+06,8.1e+06
+3x11,"13.8 kV breaker cubicle, each",99,ASSUMED,7.92e+06,1.485e+07,2.475e+07
+3x11,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+3x11,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+3x11,"34.5 kV breaker position, each",6,ASSUMED,900000,1.5e+06,2.4e+06
+3x11,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+3x11,"first fuel fill, USD/gal",163944,reopt default,614790,614790,614790
+3x19,"generator, USD/kW",171000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",1.026e+08,1.1115e+08,3.6594e+08
+3x19,"UPS and battery, USD/kW of module",162450,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,6.498e+07,9.747e+07,1.2996e+08
+3x19,"LV transformer and 480 V board, each",57,ASSUMED,1.995e+07,3.42e+07,5.7e+07
+3x19,"static transfer switch, fixed",19,ASSUMED,380000,570000,950000
+3x19,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+3x19,"34.5/13.8 kV transformer, USD/MVA",180,low: value used in the planning study; middle and high: ASSUMED,2.52e+06,5.4e+06,8.1e+06
+3x19,"13.8 kV breaker cubicle, each",123,ASSUMED,9.84e+06,1.845e+07,3.075e+07
+3x19,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+3x19,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+3x19,"34.5 kV breaker position, each",6,ASSUMED,900000,1.5e+06,2.4e+06
+3x19,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+3x19,"first fuel fill, USD/gal",249576,reopt default,935910,935910,935910
+3x20,"generator, USD/kW",180000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",1.08e+08,1.17e+08,3.852e+08
+3x20,"UPS and battery, USD/kW of module",162450,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,6.498e+07,9.747e+07,1.2996e+08
+3x20,"LV transformer and 480 V board, each",57,ASSUMED,1.995e+07,3.42e+07,5.7e+07
+3x20,"static transfer switch, fixed",19,ASSUMED,380000,570000,950000
+3x20,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+3x20,"34.5/13.8 kV transformer, USD/MVA",180,low: value used in the planning study; middle and high: ASSUMED,2.52e+06,5.4e+06,8.1e+06
+3x20,"13.8 kV breaker cubicle, each",126,ASSUMED,1.008e+07,1.89e+07,3.15e+07
+3x20,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+3x20,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+3x20,"34.5 kV breaker position, each",6,ASSUMED,900000,1.5e+06,2.4e+06
+3x20,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+3x20,"first fuel fill, USD/gal",250080,reopt default,937800,937800,937800
+3x15L,"generator, USD/kW",180000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",1.08e+08,1.17e+08,3.852e+08
+3x15L,"UPS and battery, USD/kW of module",162450,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,6.498e+07,9.747e+07,1.2996e+08
+3x15L,"LV transformer and 480 V board, each",57,ASSUMED,1.995e+07,3.42e+07,5.7e+07
+3x15L,"static transfer switch, fixed",19,ASSUMED,380000,570000,950000
+3x15L,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+3x15L,"34.5/13.8 kV transformer, USD/MVA",180,low: value used in the planning study; middle and high: ASSUMED,2.52e+06,5.4e+06,8.1e+06
+3x15L,"13.8 kV breaker cubicle, each",111,ASSUMED,8.88e+06,1.665e+07,2.775e+07
+3x15L,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+3x15L,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+3x15L,"34.5 kV breaker position, each",6,ASSUMED,900000,1.5e+06,2.4e+06
+3x15L,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+3x15L,"first fuel fill, USD/gal",250080,reopt default,937800,937800,937800
+3x11+R,"generator, USD/kW",103500,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",6.21e+07,6.7275e+07,2.2149e+08
+3x11+R,"UPS and battery, USD/kW of module",162450,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,6.498e+07,9.747e+07,1.2996e+08
+3x11+R,"LV transformer and 480 V board, each",57,ASSUMED,1.995e+07,3.42e+07,5.7e+07
+3x11+R,"static transfer switch, fixed",19,ASSUMED,380000,570000,950000
+3x11+R,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+3x11+R,"34.5/13.8 kV transformer, USD/MVA",180,low: value used in the planning study; middle and high: ASSUMED,2.52e+06,5.4e+06,8.1e+06
+3x11+R,"13.8 kV breaker cubicle, each",104.5,ASSUMED,8.36e+06,1.5675e+07,2.6125e+07
+3x11+R,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+3x11+R,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+3x11+R,"34.5 kV breaker position, each",6,ASSUMED,900000,1.5e+06,2.4e+06
+3x11+R,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+3x11+R,"first fuel fill, USD/gal",163944,reopt default,614790,614790,614790
+3x10+T,"generator, USD/kW",90000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",5.4e+07,5.85e+07,1.926e+08
+3x10+T,"UPS and battery, USD/kW of module",162450,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,6.498e+07,9.747e+07,1.2996e+08
+3x10+T,"LV transformer and 480 V board, each",57,ASSUMED,1.995e+07,3.42e+07,5.7e+07
+3x10+T,"static transfer switch, fixed",19,ASSUMED,380000,570000,950000
+3x10+T,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+3x10+T,"34.5/13.8 kV transformer, USD/MVA",180,low: value used in the planning study; middle and high: ASSUMED,2.52e+06,5.4e+06,8.1e+06
+3x10+T,"13.8 kV breaker cubicle, each",106,ASSUMED,8.48e+06,1.59e+07,2.65e+07
+3x10+T,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+3x10+T,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+3x10+T,"34.5 kV breaker position, each",6,ASSUMED,900000,1.5e+06,2.4e+06
+3x10+T,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+3x10+T,"first fuel fill, USD/gal",149040,reopt default,558900,558900,558900
+4x7+T,"generator, USD/kW",84000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",5.04e+07,5.46e+07,1.7976e+08
+4x7+T,"UPS and battery, USD/kW of module",114000,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,4.56e+07,6.84e+07,9.12e+07
+4x7+T,"LV transformer and 480 V board, each",40,ASSUMED,1.4e+07,2.4e+07,4e+07
+4x7+T,"static transfer switch, fixed",40,ASSUMED,800000,1.2e+06,2e+06
+4x7+T,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+4x7+T,"34.5/13.8 kV transformer, USD/MVA",120,low: value used in the planning study; middle and high: ASSUMED,1.68e+06,3.6e+06,5.4e+06
+4x7+T,"13.8 kV breaker cubicle, each",93,ASSUMED,7.44e+06,1.395e+07,2.325e+07
+4x7+T,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+4x7+T,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+4x7+T,"34.5 kV breaker position, each",8,ASSUMED,1.2e+06,2e+06,3.2e+06
+4x7+T,"34.5 kV cable, USD/km of run",4.8,ASSUMED,1.92e+06,3.36e+06,5.76e+06
+4x7+T,"first fuel fill, USD/gal",139104,reopt default,521640,521640,521640
+4x10-2,"generator, USD/kW",120000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",7.2e+07,7.8e+07,2.568e+08
+4x10-2,"UPS and battery, USD/kW of module",114000,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,4.56e+07,6.84e+07,9.12e+07
+4x10-2,"LV transformer and 480 V board, each",40,ASSUMED,1.4e+07,2.4e+07,4e+07
+4x10-2,"static transfer switch, fixed",0,ASSUMED,0,0,0
+4x10-2,"static transfer switch, USD/MW",0,ASSUMED,0,0,0
+4x10-2,"34.5/13.8 kV transformer, USD/MVA",120,low: value used in the planning study; middle and high: ASSUMED,1.68e+06,3.6e+06,5.4e+06
+4x10-2,"13.8 kV breaker cubicle, each",92,ASSUMED,7.36e+06,1.38e+07,2.3e+07
+4x10-2,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+4x10-2,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+4x10-2,"34.5 kV breaker position, each",8,ASSUMED,1.2e+06,2e+06,3.2e+06
+4x10-2,"34.5 kV cable, USD/km of run",4.8,ASSUMED,1.92e+06,3.36e+06,5.76e+06
+4x10-2,"first fuel fill, USD/gal",166720,reopt default,625200,625200,625200
+4x10,"generator, USD/kW",120000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",7.2e+07,7.8e+07,2.568e+08
+4x10,"UPS and battery, USD/kW of module",114000,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,4.56e+07,6.84e+07,9.12e+07
+4x10,"LV transformer and 480 V board, each",40,ASSUMED,1.4e+07,2.4e+07,4e+07
+4x10,"static transfer switch, fixed",40,ASSUMED,800000,1.2e+06,2e+06
+4x10,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+4x10,"34.5/13.8 kV transformer, USD/MVA",120,low: value used in the planning study; middle and high: ASSUMED,1.68e+06,3.6e+06,5.4e+06
+4x10,"13.8 kV breaker cubicle, each",92,ASSUMED,7.36e+06,1.38e+07,2.3e+07
+4x10,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+4x10,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+4x10,"34.5 kV breaker position, each",8,ASSUMED,1.2e+06,2e+06,3.2e+06
+4x10,"34.5 kV cable, USD/km of run",4.8,ASSUMED,1.92e+06,3.36e+06,5.76e+06
+4x10,"first fuel fill, USD/gal",166720,reopt default,625200,625200,625200
+4x11,"generator, USD/kW",132000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",7.92e+07,8.58e+07,2.8248e+08
+4x11,"UPS and battery, USD/kW of module",114000,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,4.56e+07,6.84e+07,9.12e+07
+4x11,"LV transformer and 480 V board, each",40,ASSUMED,1.4e+07,2.4e+07,4e+07
+4x11,"static transfer switch, fixed",40,ASSUMED,800000,1.2e+06,2e+06
+4x11,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+4x11,"34.5/13.8 kV transformer, USD/MVA",120,low: value used in the planning study; middle and high: ASSUMED,1.68e+06,3.6e+06,5.4e+06
+4x11,"13.8 kV breaker cubicle, each",96,ASSUMED,7.68e+06,1.44e+07,2.4e+07
+4x11,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+4x11,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+4x11,"34.5 kV breaker position, each",8,ASSUMED,1.2e+06,2e+06,3.2e+06
+4x11,"34.5 kV cable, USD/km of run",4.8,ASSUMED,1.92e+06,3.36e+06,5.76e+06
+4x11,"first fuel fill, USD/gal",167392,reopt default,627720,627720,627720
+4x8L,"generator, USD/kW",128000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",7.68e+07,8.32e+07,2.7392e+08
+4x8L,"UPS and battery, USD/kW of module",114000,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,4.56e+07,6.84e+07,9.12e+07
+4x8L,"LV transformer and 480 V board, each",40,ASSUMED,1.4e+07,2.4e+07,4e+07
+4x8L,"static transfer switch, fixed",40,ASSUMED,800000,1.2e+06,2e+06
+4x8L,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+4x8L,"34.5/13.8 kV transformer, USD/MVA",120,low: value used in the planning study; middle and high: ASSUMED,1.68e+06,3.6e+06,5.4e+06
+4x8L,"13.8 kV breaker cubicle, each",84,ASSUMED,6.72e+06,1.26e+07,2.1e+07
+4x8L,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+4x8L,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+4x8L,"34.5 kV breaker position, each",8,ASSUMED,1.2e+06,2e+06,3.2e+06
+4x8L,"34.5 kV cable, USD/km of run",4.8,ASSUMED,1.92e+06,3.36e+06,5.76e+06
+4x8L,"first fuel fill, USD/gal",167168,reopt default,626880,626880,626880
+5x7,"generator, USD/kW",105000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",6.3e+07,6.825e+07,2.247e+08
+5x7,"UPS and battery, USD/kW of module",99750,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,3.99e+07,5.985e+07,7.98e+07
+5x7,"LV transformer and 480 V board, each",35,ASSUMED,1.225e+07,2.1e+07,3.5e+07
+5x7,"static transfer switch, fixed",70,ASSUMED,1.4e+06,2.1e+06,3.5e+06
+5x7,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+5x7,"34.5/13.8 kV transformer, USD/MVA",100,low: value used in the planning study; middle and high: ASSUMED,1.4e+06,3e+06,4.5e+06
+5x7,"13.8 kV breaker cubicle, each",85,ASSUMED,6.8e+06,1.275e+07,2.125e+07
+5x7,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+5x7,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+5x7,"34.5 kV breaker position, each",10,ASSUMED,1.5e+06,2.5e+06,4e+06
+5x7,"34.5 kV cable, USD/km of run",6,ASSUMED,2.4e+06,4.2e+06,7.2e+06
+5x7,"first fuel fill, USD/gal",139213,reopt default,522050,522050,522050
+5x7+M,"generator, USD/kW",105000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",6.3e+07,6.825e+07,2.247e+08
+5x7+M,"UPS and battery, USD/kW of module",99750,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,3.99e+07,5.985e+07,7.98e+07
+5x7+M,"LV transformer and 480 V board, each",35,ASSUMED,1.225e+07,2.1e+07,3.5e+07
+5x7+M,"static transfer switch, fixed",70,ASSUMED,1.4e+06,2.1e+06,3.5e+06
+5x7+M,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+5x7+M,"34.5/13.8 kV transformer, USD/MVA",100,low: value used in the planning study; middle and high: ASSUMED,1.4e+06,3e+06,4.5e+06
+5x7+M,"13.8 kV breaker cubicle, each",85,ASSUMED,6.8e+06,1.275e+07,2.125e+07
+5x7+M,"campus main transformer, USD/MVA",20,low: value used in the planning study; middle and high: ASSUMED,280000,600000,900000
+5x7+M,"500 kV bay for an added main, each",0.166667,ASSUMED,500000,1e+06,1.66667e+06
+5x7+M,"34.5 kV breaker position, each",10,ASSUMED,1.5e+06,2.5e+06,4e+06
+5x7+M,"34.5 kV cable, USD/km of run",6,ASSUMED,2.4e+06,4.2e+06,7.2e+06
+5x7+M,"first fuel fill, USD/gal",139213,reopt default,522050,522050,522050
+6x5,"generator, USD/kW",90000,"low: bofa; middle: reopt default; high: one public bid with switchgear, irecruit",5.4e+07,5.85e+07,1.926e+08
+6x5,"UPS and battery, USD/kW of module",85500,high: bofa figure applied to module rating; low: the same figure taken as covering two modules per MW; middle: ASSUMED midpoint,3.42e+07,5.13e+07,6.84e+07
+6x5,"LV transformer and 480 V board, each",30,ASSUMED,1.05e+07,1.8e+07,3e+07
+6x5,"static transfer switch, fixed",100,ASSUMED,2e+06,3e+06,5e+06
+6x5,"static transfer switch, USD/MW",40,ASSUMED,2e+06,3.2e+06,5.2e+06
+6x5,"34.5/13.8 kV transformer, USD/MVA",90,low: value used in the planning study; middle and high: ASSUMED,1.26e+06,2.7e+06,4.05e+06
+6x5,"13.8 kV breaker cubicle, each",78,ASSUMED,6.24e+06,1.17e+07,1.95e+07
+6x5,"campus main transformer, USD/MVA",0,low: value used in the planning study; middle and high: ASSUMED,0,0,0
+6x5,"500 kV bay for an added main, each",0,ASSUMED,0,0,0
+6x5,"34.5 kV breaker position, each",12,ASSUMED,1.8e+06,3e+06,4.8e+06
+6x5,"34.5 kV cable, USD/km of run",7.2,ASSUMED,2.88e+06,5.04e+06,8.64e+06
+6x5,"first fuel fill, USD/gal",125040,reopt default,468900,468900,468900

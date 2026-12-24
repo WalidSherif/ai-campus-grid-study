@@ -1,61 +1,76 @@
-# Technical review and remaining limitations
+# Technical review
 
-**Decision.** If the campus must include 500 MW of solar and 300 MW of wind, advance Wadsworth–Abilene as a candidate for detailed study. If generation ownership is optional, the campus alone has the lower modeled annual cost. The comparison uses a synthetic grid, representative days and illustrative equipment models.
+**Decision.** If the campus must bring 500 MW of solar and 300 MW of wind, Wadsworth and Abilene are the candidates for detailed study. If the plants are optional, a campus supplied from the grid is cheaper. The final design passes its tests on one common configuration, some of them with thin margins. All results belong to a synthetic grid with typical equipment data.
 
-## How the corrections affect the decision
+The study was made in two rounds. The first design was selected on annual cost and then tested. This review lists what the tests found, what was changed and what remains open. The [report](report/Portfolio_Report.pdf) treats the first design in Part I and the final one in Part II.
 
-| Question | Evidence | Interpretation |
-|---|---|---|
-| Does the least-cost plan build storage? | The [31 schedules](../results/optimize/alternatives.csv) and [ten sensitivities](../results/optimize/sensitivity.csv) give Plan F zero storage, even at a 60% battery cost reduction. | This is a dispatch and congestion comparison. It omits separate revenue for frequency services and resilience. |
-| How much does the project add? | F adds USD 0.887M in fuel and USD 0.509M in wires annually. [Plant capital](../results/optimize/plant_cost.json) and Sonora support raise this to USD 79.60M. Campus-only A adds USD 44.10M, or USD 44.14M with optional support. | Shared reinforcement, start costs, plant maintenance, service revenue and incentives are outside the comparison. |
-| Which renewable site wins? | Abilene leads by USD 0.457M on assumed output. With [the same profiles](../results/optimize/site_equal_resource.csv), Paris 2 leads by USD 0.148M. Five [weather years](../results/weather/comparison.csv) favor Abilene by USD 10.86M to 12.37M annually. | The ranking depends on production. The 24 weighted blocks smooth hourly extremes. The joint hosting diagram uses a different bus, Paris 1. |
-| Is the transformer arrangement redundant? | [Paired feeds](../results/campus/transformer_outages.csv) reach 145.14% on the surviving main. Cross-feeding blocks 5 and 6 alone still gives 119.0%. A further 25 MW transfer limits the maximum to 94.42%. The [twelve feeder outages](../results/campus/path_outages.csv) reach 93.60%. | The transfer requires coordinated switching with ties open. Timing, tap dynamics and interlocks remain to be verified. |
-| Can the plant maintain standby service? | The [three-train alternative](../results/standby/summary.json) passes the original 42 cases. Adding utility loss to the maintenance pairs defeats six of 28 combinations. A [capacity sensitivity](../results/standby/capacity_bound.csv) passes with 57 sets per block. | Eleven 3 MW sets in each of three independent trains cover the original cases. The larger option leaves just 1.3 MW in the hardest case. Both require ride-through of auxiliaries and independent transfer paths. |
+## Problems found and corrected
 
-## Economics and AC reconciliation
+| Problem | Cause | Correction | Before | After | Checked by |
+|---|---|---|---|---|---|
+| Frequency after the loss of the largest plant | The planning model had no reserve rule. Free capacity was mistaken for reserve | Reserve that governors deliver in time, for the loss of any single plant, in every block | 58.11 Hz | 59.32 Hz | [Full simulation](../results/reserve_check/README.md), MATLAB for the frequency model |
+| Severe fault does not solve | The generic converter model has no network solution at the instant of the fault on the first schedule. On the final one it solves with 1.295 pu, above the limit, and stops when all its settings are converted to the plant rating | Converter model with a current limit. Fault, duration and set points unchanged | no solution | solves | [Closed form and two solvers](../results/fault_study/README.md) |
+| Voltage after the severe fault | The plant still supports the voltage after it has returned | One withdrawal of the support when the voltage returns | 1.403 pu | 1.186 pu | [Network simulation](../results/integrated/README.md), PSCAD and MATLAB for the circuit |
+| Fast oscillation after the severe fault | The project plant and the existing wind plant share one connection, and their current loops disturb each other | Current loop of 500 Hz with a slower voltage feed-forward, at both plants | damping -4.5 % on a weaker network | 15.8 % | [Circuit model](../results/integrated/fault_circuit.csv), PSCAD and MATLAB |
+| Six of 28 maintenance pairs lose load | One train of eleven generators is left | Four trains of ten generators | 6 of 28 | 0 of 28 | [All 9,702 placements](../results/standby_options/README.md) |
+| Almost no loading margin | Ratings were chosen to meet 100 % | 50 uprates for a target of 95 % | 99.994 % | 95.0 % | [153,888 outage cases](../results/integrated/README.md), PowerFactory for 320 |
+| Voltage at low load with the new dispatch | Support for the peak hours was switched off | The devices stay in service all year, and one existing capacitor bank opens after an outage | 0.887 to 1.104 pu | 0.900 to 1.093 pu | [Outages before and after](../results/integrated/low_load_voltage.csv) |
+| Measures were tested one by one | Separate studies | One configuration for all tests | not tested | tested | [integrated](../results/integrated/README.md) |
+| Costs mixed different owners | No common account | Grid, plant, campus and shared costs kept apart | USD 1.40M for Plan F | USD 4.73M, or 100.4M with the plants | [economics](../results/economics/README.md) |
 
-The [common plan](../results/optimize/baseline_plan.json) includes 160 rating increases costing USD 875.35M. Freezing those branches prevents a second charge for the same work. The no-project reference separately uprates Seguin from 149 to 223.5 MVA. Each AC model carries its own costed ratings. The 0.5% baseline solver gap target is separate from the 0.0001% target used to compare project schedules.
+**Nine corrections had to be corrected.** A later review of the improved design found errors that changed its numbers. All affected studies were repeated.
 
-The optimizer retains the full flow sensitivities. It prices the worst intact or connected-outage excess on each branch once in each weighted block. After outage 319, Boerne–Fredericksburg reaches 95.331 MW against a 95 MW planning limit on a 100 MVA line. Plan F and the reference both incur about USD 178,937 per year in penalties. The incremental penalty is zero. An [independent flow calculation](../results/optimize/flow_audit.csv) reproduces the charges across all 31 schedules within USD 0.16 per year.
+- **Fuel cost.** The rule for the reserve credited the no-load fuel of a unit but never charged it. With the full fuel cost Plan F costs USD 4.73M per year, not 1.28M.
+- **Two plants in the circuit.** The circuit model first held the project plant alone and accepted the original current loop. With the neighboring wind plant every control lost its damping on a weaker network. The loop was retuned, and the choice was repeated with a written rule. Five of eleven settings pass, and the single withdrawal with a filter of 1 ms is selected. Its lead over the permanent fast path is only 0.0002 pu, but it keeps more damping on a weak network. All settings are in the [results](../results/integrated/fault_candidates.csv).
+- **New static compensators.** They used a converter model without a current limit. They now use the same model and control as the plants.
+- **One rating in the export.** The line from Sinton to Skidmore needs two rating steps, and the files for PowerFactory had only the first. The outage study itself was right. The files were corrected and PowerFactory repeated all outages.
+- **A false power flow solution.** In one of the 24 blocks the solver kept about 100 units at their absorbing limit, with voltages down to 0.80 pu, and reported a solution. It stopped releasing units after seven rounds. The rule was corrected, and a flow whose limits do not settle now counts as not converged. The four main operating points were not affected.
+- **Capacitor switching.** Opening every bank near a high voltage left buses below 0.95 pu in ten blocks that had no outage study. Banks now close again where the voltage is low.
+- **Outages in the other 20 blocks.** The final design was first tested at four operating points. In the other blocks 143 of 128,240 outage cases ended outside the voltage limits, at 0.83 to 1.13 pu, and one line reached 99.6 % of its rating. Existing capacitor banks now switch after such an outage, and six more branches are uprated. All 153,888 cases of the 24 blocks pass.
+- **Converter settings in ANDES.** The program leaves five settings of the generic converter model on 100 MVA, so an 880 MVA plant supported the voltage during a fault with a gain of 0.23 instead of 2.0. The 18 runs of the final design in which this matters most were repeated with converted settings. 17 finish and miss no limit, and the lowest frequency stays at 59.32 Hz. The other one is the severe fault, which the generic model cannot solve. The remaining ANDES runs were not repeated ([comparison](../results/integrated/converter_base.csv)).
+- **MATLAB valve limit.** The MATLAB copy of the frequency model let a turbine valve pass its limit within one time step. The difference was below 0.0001 Hz. It is now cut at the limit, and the two programs agree within 1.7e-6 Hz.
 
-The [base grid](../results/base/n1_violations.csv) has nine violations under seven different branch outages. Opening transformer 2448 isolates the original reference generator. The solver selects a balancing generator on the main load island, checks its active and reactive limits and evaluates the remaining 1,999 buses.
+## Cases that fail
 
-The [three-plan comparison](../results/validate/outages.csv) covers 38,472 outage records. Plan F has one new intact evening violation, no material project outage violations, [2,740 marginal crossings](../results/validate/marginal.csv) and three non-convergences shared with the reference. Of the marginal crossings, 2,739 occur at Miles. The study uses 0.005 pu or 30 MVA as its materiality threshold.
+| Case | Result | Limit | Reason |
+|---|---|---|---|
+| Selected control at the project plant only | 1.234 pu | 1.20 pu | The wind plant beside the connection needs the same change |
+| Withdrawal after a rise of 0.1 pu instead of 0.3 pu | 1.226 pu | 1.20 pu | The current of the plant raises its own terminal by about 0.14 pu during the fault |
+| Loss of both nuclear units at Wadsworth | 58.0 Hz | 59.3 Hz | The rule covers one plant. The spare capacity of the grid is 292 MW too small to cover the station |
+| Single harmonic orders at the campus | orders 23, 25, 35 and 37 | IEEE 519 | No tested combination of converters and capacitors meets every limit |
+| Loss of a whole plant, line loading | up to 178 % | 100 % | An extreme event in NERC TPL-001-5.1, reported and not secured. It occurs with and without the project |
 
-- At [Sonora](../results/campus_voltage/plan_F/summary.json), 5 Mvar raises 0.949978 to 0.958074 pu. The device reaches its limit and costs USD 39,972 per year. Repeating all evening outages gives zero new material or marginal crossings. Two unresolved cases also fail without the project. [Plan C](../results/campus_voltage/plan_C/summary.json) has the same result.
-- The [Mabank](../results/campus_voltage/summary.json) low voltage in A already occurs without the campus. Optional support raises it to 0.960467 pu.
-- [Disconnecting idle units](../results/validate/summary_idle_units_off.csv) reveals 12 material peak violations under outages 814 and 815, 213 at high renewable output and three at lightest load. The original economic screen relaxes thermal minima and permits idle machines to regulate voltage and supply small balancing injections.
+The [evidence matrix](report/traceability.csv) records these next to the checks that pass, and keeps the failed checks of the first design.
 
-## Shared corrective design
+## How far the evidence reaches
 
-The [light-load cases](../results/voltage_support/corrected.csv) restore online minima, start nine or ten units and include 1,840 Mvar at 16 buses, six uprates and switched capacitor sections. The [peak cases](../results/peak_support/README.md) add 750 Mvar at 18 sites and nine uprates. Corrective controls include a 0.98 pu Uvalde target after outage 296 and removal of 62.5 Mvar at Fort Worth after outage 891.
+**Site and plan.** Plan F is the cheapest plan with solar and wind, but Plan B, which has no optional parts, is only USD 0.01M per year above it. Abilene leads the second site by USD 0.63M per year in the design year. The solver leaves up to USD 6.3M per year unproven, so this lead alone does not decide. The lead of USD 13.5M to 15.4M in five weather years does. For the campus, La Grange is USD 0.4M cheaper than Wadsworth, also within the accuracy of the solver. Wadsworth was kept because all further tests belong to it. With equal output at both sites Paris was slightly cheaper in the [first study](../results/optimize/site_equal_resource.csv).
 
-Both grids meet main-island limits across 25,648 corrected outages. Of 3,600 islanding events, 40 isolate demand, up to 43.3 MW. A pass on the energized grid does not guarantee supply to disconnected loads.
+**Cost.** The grid cost is small because the fuel that the plants save almost pays for the campus. Without line limits it would be USD 6.0M per year. Unit costs are estimates and no quotation was obtained. Standby supply has the widest range, USD 883M to 2,599M of capital.
 
-| Equipment scenario | Capital, USD millions | Annual capital recovery, USD millions | Maximum loading |
-|---|---:|---:|---:|
-| [Shared package](../results/peak_support/capital.json) including Sonora once | 546.86 | 47.02 | 99.994% |
-| Shared package plus [one light-load](../results/voltage_support/rating_sensitivity.json) and [five peak](../results/peak_support/rating_sensitivity.json) rating increases | 637.07 | 54.58 | At most 98.84% |
+**Frequency.** The lowest value of 96 runs is 59.317 Hz without the project and 59.321 Hz with it, so the margin is 0.017 Hz. The simple model of the planner stays within 0.038 Hz of the full simulation, and the design target leaves 0.05 Hz for this error. After the loss of Brownsville the simple model is 0.19 to 0.31 Hz too low, which is on the safe side: the voltage falls there, and the load falls with it. The weakest bus ends below 0.90 pu in eight of these 14 runs, with and without the project.
 
-The limiting branch is Lufkin–Willis in the no-project evening case after outage 1379. The optional ratings were checked against all 117 cases over 95%. They assume unchanged impedances. The shared package applies to both grids and has no assigned campus share. A joint commitment, switching and reserve study would be needed to price operating changes.
+**Outage voltage.** The lowest voltage after an outage is 0.9001 pu and the highest 1.0993 pu, against limits of 0.90 and 1.10. The screen stops switching as soon as the limit is met, so these cases have no margin. A real grid needs an automatic bank control or an operating procedure.
 
+**Severe fault.** The margin is 0.014 pu with assumed converter data. In 29 of 30 runs that change one model constant on the first schedule, the voltage stays at 1.18 pu or less. A withdrawal filter of 8 ms fails with 1.220 pu. The damping falls below 5 % when the network impedance rises to about 2.4 times the study value. Other converter plants keep the generic model, with short voltage peaks of up to 1.33 pu near them.
 
-## Operating limits
+**Equipment duty.** The limiter holds the plant at 1.30 pu and the optional battery at 1.50 pu of converter rating. The circuit models show 1.40 pu of current and 1.26 pu of terminal voltage for a moment. A supplier has to confirm both.
 
-**Frequency.** In the [revised 60-second trip](../results/dispatch_check/trips.csv), the minimum is 58.55 Hz without the project. With it, the minimum is 58.11 Hz and the endpoint is 58.12 Hz. A [static governor calculation](../results/dispatch_check/balance.csv) accounts for about 98% of the lost 1,506 MW at the final frequency. Redistributing reserve gives a minimum of 58.22 Hz and an endpoint of 58.23 Hz. The downward trend during the last ten seconds leaves the eventual frequency uncertain. The study omits load shedding. [Increasing responsive thermal headroom](../results/dispatch_check/raised.csv) from 836 to 3,924 MW gives [59.69 Hz](../results/dispatch_check/trip_raised.csv) at an additional USD 8,930 in fuel for that hour. Governor response and total online headroom are different quantities. This dynamic run uses the economic dispatch before the shared AC measures. The two remedies have yet to be tested together.
+**Stability.** Stabilizers on all units of 200 MVA and above are required. Without them the lowest damping is 0.02 %.
 
-**Oscillations.** With the same capacitor settings, the [full eigenvalue method](../results/stability/eigenvalues.csv) and [selected-mode calculation](../results/dispatch_check/damping.csv) agree on minimum damping of 1.08% at peak. The model with 173 stabilizers gives 7.96%. The peak tie response is 8.8 MW per MW at 0.578 Hz. In the square-wave test, half the peak-to-peak flow change over two cycles before 40 seconds is 508 MW before and 57 MW after controls on matching [30 Hz samples](../results/dispatch_check/waves/). The [full integration records](../results/dispatch_check/swing_time.csv) give 518 and 58 MW. Individual line limits require separate checks.
+**Standby supply.** The original 42 cases and the 28 maintenance pairs are covered in every placement. Triple outages are outside the criterion: 24,192 of 152,096 placements lose load. With two trains out that share the load equally, one failed start in either remaining train is enough for six of the pairs to lose load, because 48.6 MW are left for 50 MW.
 
-**Voltage margin.** The [P–V curve](../results/stability/voltage_margin.csv) ends at numerical non-convergence or the search ceiling. After the Point Comfort–Wadsworth outage, voltage reaches about 0.881 pu at an additional 3,250 MW. The last converged point around 4,227 MW cannot serve as a connection rating.
+## Findings of the first design that still apply
 
-**Converter response.** The [weakest adjacent outage](../results/emt/site_matched.csv) gives a 4,524 MVA fault level at Abilene and X/R of 9.78. For a 150 ms dip to 0.3 pu, the averaged model recovered under either current priority at 800 MW. On the 1,000 MW base, only reactive priority recovered. Integration steps of 50 and 25 microseconds gave the same results. The [fault-current comparison](../results/pf/plan_F/poi_project_share.csv) holds Plan F loads, topology and shunt settings fixed while varying converter contributions.
+- The published grid has nine violations after seven different outages. The common plan removes them with 160 rating increases, which are charged to both grids.
+- Idle units must be switched off in the outage study. Leaving them connected hides low voltages, because they regulate voltage without being committed.
+- Light load needs voltage support: 1,840 Mvar at 16 buses, and 750 Mvar at 18 further sites for the peak hours.
+- Reactive current priority is needed at Abilene after the weakest single outage. With active priority the converter does not recover on the 1,000 MW rating.
+- In the nine-bus test, PowerFactory and PSS/E give different stability limits because their machine models differ. ANDES reproduces both after [matching the equations](../results/fault_benchmark/README.md).
+- The network of the first campus design needs a cross-feed and one shifted half block to survive the loss of a main transformer. In the final design each main transformer section feeds one of the four trains, and a transfer is still needed in 72 of the 96 cases that combine a lost main with a lost train.
 
-**Faults.** The [fixed control benchmark](../data/control_benchmark/README.md) preserves the 36-event comparison. All 36 finish in step, four of them with a larger fault reactance or a smaller time step. The [refined retry](../results/rms_recovery/README.md) gives a 1.47 pu battery-terminal peak. At the original fault severity, changing two inverter targets yields 1.44 pu and at least 5.46 pu current on the 200 MVA transformer base. The original settings remain unverified. The [nine-bus comparison](../results/fault_benchmark/summary.json) reproduces each vendor’s stability bracket after matching its respective machine representation.
+## Verification
 
-**Campus.** The nominal 300 MW excludes local network losses. Intake reaches 301.42 MW in normal operation and 302.03 MW after a coordinated main transfer. Each block includes 40 MW of IT demand, 1.67 MW of UPS losses, 8 MW of electrical cooling load and 0.33 MW of auxiliaries. The power-flow, standby and fault screens omit several physical failure mechanisms and require manufacturer and utility data for design.
+Five commercial programs were run on the final design. The [comparison guide](crosscheck/README.md) lists every run, its largest difference and what it does not cover. Agreement confirms the calculation. It does not confirm the input data, which all programs share. Whole-grid stability, damping and load swings exist in Python only.
 
-## Verification scope
-
-The rerun covered the common expansion, site screening, all primary economic schedules, cost sensitivities, equal production and weather comparisons, AC and corrective screens, campus transfers, voltage margin, eigenanalysis and key dynamic cases. The [commercial comparison guide](crosscheck/README.md) identifies the archived exports. The revised dispatch and campus changes have Python checks. The original vendor studies and fixed-dispatch control matrix remain separately identified benchmarks.
-
-The [evidence matrix](report/traceability.csv) preserves failures, incomplete simulations and unassessed requirements. A passing regression test means the model or reporting check behaved as expected. It does not convert a failed engineering scenario into a pass.
+A passing regression test means that the stored result and the statement about it agree. It does not turn a failed engineering case into a pass.

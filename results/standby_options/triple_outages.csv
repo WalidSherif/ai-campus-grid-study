@@ -1,0 +1,333 @@
+out,placements,conservative_failed,detailed_failed,option
+utility feed + utility feed + main transformer,4,0,0,3x11
+utility feed + utility feed + 34.5 kV path,3,0,0,3x11
+utility feed + utility feed + 13.8 kV bus,3,0,0,3x11
+utility feed + utility feed + LV critical transformer,57,0,0,3x11
+utility feed + utility feed + generator,33,0,0,3x11
+utility feed + utility feed + generator switchgear section,3,0,0,3x11
+utility feed + main transformer + main transformer,12,0,0,3x11
+utility feed + main transformer + 34.5 kV path,24,0,0,3x11
+utility feed + main transformer + 13.8 kV bus,24,0,0,3x11
+utility feed + main transformer + LV critical transformer,456,0,0,3x11
+utility feed + main transformer + generator,264,0,0,3x11
+utility feed + main transformer + generator switchgear section,24,0,0,3x11
+utility feed + 34.5 kV path + 34.5 kV path,6,0,0,3x11
+utility feed + 34.5 kV path + 13.8 kV bus,18,0,0,3x11
+utility feed + 34.5 kV path + LV critical transformer,342,0,0,3x11
+utility feed + 34.5 kV path + generator,198,0,0,3x11
+utility feed + 34.5 kV path + generator switchgear section,18,0,0,3x11
+utility feed + 13.8 kV bus + 13.8 kV bus,6,6,6,3x11
+utility feed + 13.8 kV bus + LV critical transformer,342,228,0,3x11
+utility feed + 13.8 kV bus + generator,198,0,0,3x11
+utility feed + 13.8 kV bus + generator switchgear section,18,12,12,3x11
+utility feed + LV critical transformer + LV critical transformer,3192,2166,0,3x11
+utility feed + LV critical transformer + generator,3762,0,0,3x11
+utility feed + LV critical transformer + generator switchgear section,342,228,0,3x11
+utility feed + generator + generator,1056,0,0,3x11
+utility feed + generator + generator switchgear section,198,0,0,3x11
+utility feed + generator switchgear section + generator switchgear section,6,6,6,3x11
+main transformer + main transformer + main transformer,4,0,0,3x11
+main transformer + main transformer + 34.5 kV path,18,0,0,3x11
+main transformer + main transformer + 13.8 kV bus,18,0,0,3x11
+main transformer + main transformer + LV critical transformer,342,0,0,3x11
+main transformer + main transformer + generator,198,0,0,3x11
+main transformer + main transformer + generator switchgear section,18,0,0,3x11
+main transformer + 34.5 kV path + 34.5 kV path,12,0,0,3x11
+main transformer + 34.5 kV path + 13.8 kV bus,36,0,0,3x11
+main transformer + 34.5 kV path + LV critical transformer,684,0,0,3x11
+main transformer + 34.5 kV path + generator,396,0,0,3x11
+main transformer + 34.5 kV path + generator switchgear section,36,0,0,3x11
+main transformer + 13.8 kV bus + 13.8 kV bus,12,12,12,3x11
+main transformer + 13.8 kV bus + LV critical transformer,684,456,0,3x11
+main transformer + 13.8 kV bus + generator,396,0,0,3x11
+main transformer + 13.8 kV bus + generator switchgear section,36,24,24,3x11
+main transformer + LV critical transformer + LV critical transformer,6384,4332,0,3x11
+main transformer + LV critical transformer + generator,7524,0,0,3x11
+main transformer + LV critical transformer + generator switchgear section,684,456,0,3x11
+main transformer + generator + generator,2112,0,0,3x11
+main transformer + generator + generator switchgear section,396,0,0,3x11
+main transformer + generator switchgear section + generator switchgear section,12,12,12,3x11
+34.5 kV path + 34.5 kV path + 34.5 kV path,1,0,0,3x11
+34.5 kV path + 34.5 kV path + 13.8 kV bus,9,0,0,3x11
+34.5 kV path + 34.5 kV path + LV critical transformer,171,0,0,3x11
+34.5 kV path + 34.5 kV path + generator,99,0,0,3x11
+34.5 kV path + 34.5 kV path + generator switchgear section,9,0,0,3x11
+34.5 kV path + 13.8 kV bus + 13.8 kV bus,9,9,9,3x11
+34.5 kV path + 13.8 kV bus + LV critical transformer,513,342,0,3x11
+34.5 kV path + 13.8 kV bus + generator,297,0,0,3x11
+34.5 kV path + 13.8 kV bus + generator switchgear section,27,18,18,3x11
+34.5 kV path + LV critical transformer + LV critical transformer,4788,3249,0,3x11
+34.5 kV path + LV critical transformer + generator,5643,0,0,3x11
+34.5 kV path + LV critical transformer + generator switchgear section,513,342,0,3x11
+34.5 kV path + generator + generator,1584,0,0,3x11
+34.5 kV path + generator + generator switchgear section,297,0,0,3x11
+34.5 kV path + generator switchgear section + generator switchgear section,9,9,9,3x11
+13.8 kV bus + 13.8 kV bus + 13.8 kV bus,1,1,1,3x11
+13.8 kV bus + 13.8 kV bus + LV critical transformer,171,171,171,3x11
+13.8 kV bus + 13.8 kV bus + generator,99,99,99,3x11
+13.8 kV bus + 13.8 kV bus + generator switchgear section,9,9,9,3x11
+13.8 kV bus + LV critical transformer + LV critical transformer,4788,4275,57,3x11
+13.8 kV bus + LV critical transformer + generator,5643,3762,0,3x11
+13.8 kV bus + LV critical transformer + generator switchgear section,513,456,342,3x11
+13.8 kV bus + generator + generator,1584,330,0,3x11
+13.8 kV bus + generator + generator switchgear section,297,198,198,3x11
+13.8 kV bus + generator switchgear section + generator switchgear section,9,9,9,3x11
+LV critical transformer + LV critical transformer + LV critical transformer,29260,26353,19,3x11
+LV critical transformer + LV critical transformer + generator,52668,35739,0,3x11
+LV critical transformer + LV critical transformer + generator switchgear section,4788,4275,57,3x11
+LV critical transformer + generator + generator,30096,6270,0,3x11
+LV critical transformer + generator + generator switchgear section,5643,3762,0,3x11
+LV critical transformer + generator switchgear section + generator switchgear section,171,171,171,3x11
+generator + generator + generator,5456,0,0,3x11
+generator + generator + generator switchgear section,1584,330,0,3x11
+generator + generator switchgear section + generator switchgear section,99,99,99,3x11
+generator switchgear section + generator switchgear section + generator switchgear section,1,1,1,3x11
+utility feed + utility feed + main transformer,4,0,0,3x19
+utility feed + utility feed + 34.5 kV path,3,0,0,3x19
+utility feed + utility feed + 13.8 kV bus,3,0,0,3x19
+utility feed + utility feed + LV critical transformer,57,0,0,3x19
+utility feed + utility feed + generator,57,0,0,3x19
+utility feed + utility feed + generator switchgear section,3,0,0,3x19
+utility feed + main transformer + main transformer,12,0,0,3x19
+utility feed + main transformer + 34.5 kV path,24,0,0,3x19
+utility feed + main transformer + 13.8 kV bus,24,0,0,3x19
+utility feed + main transformer + LV critical transformer,456,0,0,3x19
+utility feed + main transformer + generator,456,0,0,3x19
+utility feed + main transformer + generator switchgear section,24,0,0,3x19
+utility feed + 34.5 kV path + 34.5 kV path,6,0,0,3x19
+utility feed + 34.5 kV path + 13.8 kV bus,18,0,0,3x19
+utility feed + 34.5 kV path + LV critical transformer,342,0,0,3x19
+utility feed + 34.5 kV path + generator,342,0,0,3x19
+utility feed + 34.5 kV path + generator switchgear section,18,0,0,3x19
+utility feed + 13.8 kV bus + 13.8 kV bus,6,0,0,3x19
+utility feed + 13.8 kV bus + LV critical transformer,342,0,0,3x19
+utility feed + 13.8 kV bus + generator,342,0,0,3x19
+utility feed + 13.8 kV bus + generator switchgear section,18,0,0,3x19
+utility feed + LV critical transformer + LV critical transformer,3192,0,0,3x19
+utility feed + LV critical transformer + generator,6498,0,0,3x19
+utility feed + LV critical transformer + generator switchgear section,342,0,0,3x19
+utility feed + generator + generator,3192,0,0,3x19
+utility feed + generator + generator switchgear section,342,0,0,3x19
+utility feed + generator switchgear section + generator switchgear section,6,0,0,3x19
+main transformer + main transformer + main transformer,4,0,0,3x19
+main transformer + main transformer + 34.5 kV path,18,0,0,3x19
+main transformer + main transformer + 13.8 kV bus,18,0,0,3x19
+main transformer + main transformer + LV critical transformer,342,0,0,3x19
+main transformer + main transformer + generator,342,0,0,3x19
+main transformer + main transformer + generator switchgear section,18,0,0,3x19
+main transformer + 34.5 kV path + 34.5 kV path,12,0,0,3x19
+main transformer + 34.5 kV path + 13.8 kV bus,36,0,0,3x19
+main transformer + 34.5 kV path + LV critical transformer,684,0,0,3x19
+main transformer + 34.5 kV path + generator,684,0,0,3x19
+main transformer + 34.5 kV path + generator switchgear section,36,0,0,3x19
+main transformer + 13.8 kV bus + 13.8 kV bus,12,0,0,3x19
+main transformer + 13.8 kV bus + LV critical transformer,684,0,0,3x19
+main transformer + 13.8 kV bus + generator,684,0,0,3x19
+main transformer + 13.8 kV bus + generator switchgear section,36,0,0,3x19
+main transformer + LV critical transformer + LV critical transformer,6384,0,0,3x19
+main transformer + LV critical transformer + generator,12996,0,0,3x19
+main transformer + LV critical transformer + generator switchgear section,684,0,0,3x19
+main transformer + generator + generator,6384,0,0,3x19
+main transformer + generator + generator switchgear section,684,0,0,3x19
+main transformer + generator switchgear section + generator switchgear section,12,0,0,3x19
+34.5 kV path + 34.5 kV path + 34.5 kV path,1,0,0,3x19
+34.5 kV path + 34.5 kV path + 13.8 kV bus,9,0,0,3x19
+34.5 kV path + 34.5 kV path + LV critical transformer,171,0,0,3x19
+34.5 kV path + 34.5 kV path + generator,171,0,0,3x19
+34.5 kV path + 34.5 kV path + generator switchgear section,9,0,0,3x19
+34.5 kV path + 13.8 kV bus + 13.8 kV bus,9,0,0,3x19
+34.5 kV path + 13.8 kV bus + LV critical transformer,513,0,0,3x19
+34.5 kV path + 13.8 kV bus + generator,513,0,0,3x19
+34.5 kV path + 13.8 kV bus + generator switchgear section,27,0,0,3x19
+34.5 kV path + LV critical transformer + LV critical transformer,4788,0,0,3x19
+34.5 kV path + LV critical transformer + generator,9747,0,0,3x19
+34.5 kV path + LV critical transformer + generator switchgear section,513,0,0,3x19
+34.5 kV path + generator + generator,4788,0,0,3x19
+34.5 kV path + generator + generator switchgear section,513,0,0,3x19
+34.5 kV path + generator switchgear section + generator switchgear section,9,0,0,3x19
+13.8 kV bus + 13.8 kV bus + 13.8 kV bus,1,1,1,3x19
+13.8 kV bus + 13.8 kV bus + LV critical transformer,171,57,57,3x19
+13.8 kV bus + 13.8 kV bus + generator,171,57,57,3x19
+13.8 kV bus + 13.8 kV bus + generator switchgear section,9,3,3,3x19
+13.8 kV bus + LV critical transformer + LV critical transformer,4788,1083,57,3x19
+13.8 kV bus + LV critical transformer + generator,9747,2166,0,3x19
+13.8 kV bus + LV critical transformer + generator switchgear section,513,114,114,3x19
+13.8 kV bus + generator + generator,4788,0,0,3x19
+13.8 kV bus + generator + generator switchgear section,513,114,114,3x19
+13.8 kV bus + generator switchgear section + generator switchgear section,9,3,3,3x19
+LV critical transformer + LV critical transformer + LV critical transformer,29260,6859,19,3x19
+LV critical transformer + LV critical transformer + generator,90972,20577,0,3x19
+LV critical transformer + LV critical transformer + generator switchgear section,4788,1083,57,3x19
+LV critical transformer + generator + generator,90972,0,0,3x19
+LV critical transformer + generator + generator switchgear section,9747,2166,0,3x19
+LV critical transformer + generator switchgear section + generator switchgear section,171,57,57,3x19
+generator + generator + generator,29260,0,0,3x19
+generator + generator + generator switchgear section,4788,0,0,3x19
+generator + generator switchgear section + generator switchgear section,171,57,57,3x19
+generator switchgear section + generator switchgear section + generator switchgear section,1,1,1,3x19
+utility feed + utility feed + main transformer,4,0,0,4x10
+utility feed + utility feed + 34.5 kV path,4,0,0,4x10
+utility feed + utility feed + 13.8 kV bus,4,0,0,4x10
+utility feed + utility feed + LV critical transformer,40,0,0,4x10
+utility feed + utility feed + generator,40,0,0,4x10
+utility feed + utility feed + generator switchgear section,4,0,0,4x10
+utility feed + main transformer + main transformer,12,0,0,4x10
+utility feed + main transformer + 34.5 kV path,32,0,0,4x10
+utility feed + main transformer + 13.8 kV bus,32,0,0,4x10
+utility feed + main transformer + LV critical transformer,320,0,0,4x10
+utility feed + main transformer + generator,320,0,0,4x10
+utility feed + main transformer + generator switchgear section,32,0,0,4x10
+utility feed + 34.5 kV path + 34.5 kV path,12,0,0,4x10
+utility feed + 34.5 kV path + 13.8 kV bus,32,0,0,4x10
+utility feed + 34.5 kV path + LV critical transformer,320,0,0,4x10
+utility feed + 34.5 kV path + generator,320,0,0,4x10
+utility feed + 34.5 kV path + generator switchgear section,32,0,0,4x10
+utility feed + 13.8 kV bus + 13.8 kV bus,12,0,0,4x10
+utility feed + 13.8 kV bus + LV critical transformer,320,0,0,4x10
+utility feed + 13.8 kV bus + generator,320,0,0,4x10
+utility feed + 13.8 kV bus + generator switchgear section,32,0,0,4x10
+utility feed + LV critical transformer + LV critical transformer,1560,0,0,4x10
+utility feed + LV critical transformer + generator,3200,0,0,4x10
+utility feed + LV critical transformer + generator switchgear section,320,0,0,4x10
+utility feed + generator + generator,1560,0,0,4x10
+utility feed + generator + generator switchgear section,320,0,0,4x10
+utility feed + generator switchgear section + generator switchgear section,12,0,0,4x10
+main transformer + main transformer + main transformer,4,0,0,4x10
+main transformer + main transformer + 34.5 kV path,24,0,0,4x10
+main transformer + main transformer + 13.8 kV bus,24,0,0,4x10
+main transformer + main transformer + LV critical transformer,240,0,0,4x10
+main transformer + main transformer + generator,240,0,0,4x10
+main transformer + main transformer + generator switchgear section,24,0,0,4x10
+main transformer + 34.5 kV path + 34.5 kV path,24,0,0,4x10
+main transformer + 34.5 kV path + 13.8 kV bus,64,0,0,4x10
+main transformer + 34.5 kV path + LV critical transformer,640,0,0,4x10
+main transformer + 34.5 kV path + generator,640,0,0,4x10
+main transformer + 34.5 kV path + generator switchgear section,64,0,0,4x10
+main transformer + 13.8 kV bus + 13.8 kV bus,24,0,0,4x10
+main transformer + 13.8 kV bus + LV critical transformer,640,0,0,4x10
+main transformer + 13.8 kV bus + generator,640,0,0,4x10
+main transformer + 13.8 kV bus + generator switchgear section,64,0,0,4x10
+main transformer + LV critical transformer + LV critical transformer,3120,0,0,4x10
+main transformer + LV critical transformer + generator,6400,0,0,4x10
+main transformer + LV critical transformer + generator switchgear section,640,0,0,4x10
+main transformer + generator + generator,3120,0,0,4x10
+main transformer + generator + generator switchgear section,640,0,0,4x10
+main transformer + generator switchgear section + generator switchgear section,24,0,0,4x10
+34.5 kV path + 34.5 kV path + 34.5 kV path,4,0,0,4x10
+34.5 kV path + 34.5 kV path + 13.8 kV bus,24,0,0,4x10
+34.5 kV path + 34.5 kV path + LV critical transformer,240,0,0,4x10
+34.5 kV path + 34.5 kV path + generator,240,0,0,4x10
+34.5 kV path + 34.5 kV path + generator switchgear section,24,0,0,4x10
+34.5 kV path + 13.8 kV bus + 13.8 kV bus,24,0,0,4x10
+34.5 kV path + 13.8 kV bus + LV critical transformer,640,0,0,4x10
+34.5 kV path + 13.8 kV bus + generator,640,0,0,4x10
+34.5 kV path + 13.8 kV bus + generator switchgear section,64,0,0,4x10
+34.5 kV path + LV critical transformer + LV critical transformer,3120,0,0,4x10
+34.5 kV path + LV critical transformer + generator,6400,0,0,4x10
+34.5 kV path + LV critical transformer + generator switchgear section,640,0,0,4x10
+34.5 kV path + generator + generator,3120,0,0,4x10
+34.5 kV path + generator + generator switchgear section,640,0,0,4x10
+34.5 kV path + generator switchgear section + generator switchgear section,24,0,0,4x10
+13.8 kV bus + 13.8 kV bus + 13.8 kV bus,4,4,4,4x10
+13.8 kV bus + 13.8 kV bus + LV critical transformer,240,120,120,4x10
+13.8 kV bus + 13.8 kV bus + generator,240,120,0,4x10
+13.8 kV bus + 13.8 kV bus + generator switchgear section,24,12,12,4x10
+13.8 kV bus + LV critical transformer + LV critical transformer,3120,1200,120,4x10
+13.8 kV bus + LV critical transformer + generator,6400,2400,0,4x10
+13.8 kV bus + LV critical transformer + generator switchgear section,640,240,240,4x10
+13.8 kV bus + generator + generator,3120,0,0,4x10
+13.8 kV bus + generator + generator switchgear section,640,240,0,4x10
+13.8 kV bus + generator switchgear section + generator switchgear section,24,12,12,4x10
+LV critical transformer + LV critical transformer + LV critical transformer,9880,4000,40,4x10
+LV critical transformer + LV critical transformer + generator,31200,12000,0,4x10
+LV critical transformer + LV critical transformer + generator switchgear section,3120,1200,120,4x10
+LV critical transformer + generator + generator,31200,0,0,4x10
+LV critical transformer + generator + generator switchgear section,6400,2400,0,4x10
+LV critical transformer + generator switchgear section + generator switchgear section,240,120,120,4x10
+generator + generator + generator,9880,0,0,4x10
+generator + generator + generator switchgear section,3120,0,0,4x10
+generator + generator switchgear section + generator switchgear section,240,120,0,4x10
+generator switchgear section + generator switchgear section + generator switchgear section,4,4,4,4x10
+utility feed + utility feed + main transformer,4,0,0,4x11
+utility feed + utility feed + 34.5 kV path,4,0,0,4x11
+utility feed + utility feed + 13.8 kV bus,4,0,0,4x11
+utility feed + utility feed + LV critical transformer,40,0,0,4x11
+utility feed + utility feed + generator,44,0,0,4x11
+utility feed + utility feed + generator switchgear section,4,0,0,4x11
+utility feed + main transformer + main transformer,12,0,0,4x11
+utility feed + main transformer + 34.5 kV path,32,0,0,4x11
+utility feed + main transformer + 13.8 kV bus,32,0,0,4x11
+utility feed + main transformer + LV critical transformer,320,0,0,4x11
+utility feed + main transformer + generator,352,0,0,4x11
+utility feed + main transformer + generator switchgear section,32,0,0,4x11
+utility feed + 34.5 kV path + 34.5 kV path,12,0,0,4x11
+utility feed + 34.5 kV path + 13.8 kV bus,32,0,0,4x11
+utility feed + 34.5 kV path + LV critical transformer,320,0,0,4x11
+utility feed + 34.5 kV path + generator,352,0,0,4x11
+utility feed + 34.5 kV path + generator switchgear section,32,0,0,4x11
+utility feed + 13.8 kV bus + 13.8 kV bus,12,0,0,4x11
+utility feed + 13.8 kV bus + LV critical transformer,320,0,0,4x11
+utility feed + 13.8 kV bus + generator,352,0,0,4x11
+utility feed + 13.8 kV bus + generator switchgear section,32,0,0,4x11
+utility feed + LV critical transformer + LV critical transformer,1560,0,0,4x11
+utility feed + LV critical transformer + generator,3520,0,0,4x11
+utility feed + LV critical transformer + generator switchgear section,320,0,0,4x11
+utility feed + generator + generator,1892,0,0,4x11
+utility feed + generator + generator switchgear section,352,0,0,4x11
+utility feed + generator switchgear section + generator switchgear section,12,0,0,4x11
+main transformer + main transformer + main transformer,4,0,0,4x11
+main transformer + main transformer + 34.5 kV path,24,0,0,4x11
+main transformer + main transformer + 13.8 kV bus,24,0,0,4x11
+main transformer + main transformer + LV critical transformer,240,0,0,4x11
+main transformer + main transformer + generator,264,0,0,4x11
+main transformer + main transformer + generator switchgear section,24,0,0,4x11
+main transformer + 34.5 kV path + 34.5 kV path,24,0,0,4x11
+main transformer + 34.5 kV path + 13.8 kV bus,64,0,0,4x11
+main transformer + 34.5 kV path + LV critical transformer,640,0,0,4x11
+main transformer + 34.5 kV path + generator,704,0,0,4x11
+main transformer + 34.5 kV path + generator switchgear section,64,0,0,4x11
+main transformer + 13.8 kV bus + 13.8 kV bus,24,0,0,4x11
+main transformer + 13.8 kV bus + LV critical transformer,640,0,0,4x11
+main transformer + 13.8 kV bus + generator,704,0,0,4x11
+main transformer + 13.8 kV bus + generator switchgear section,64,0,0,4x11
+main transformer + LV critical transformer + LV critical transformer,3120,0,0,4x11
+main transformer + LV critical transformer + generator,7040,0,0,4x11
+main transformer + LV critical transformer + generator switchgear section,640,0,0,4x11
+main transformer + generator + generator,3784,0,0,4x11
+main transformer + generator + generator switchgear section,704,0,0,4x11
+main transformer + generator switchgear section + generator switchgear section,24,0,0,4x11
+34.5 kV path + 34.5 kV path + 34.5 kV path,4,0,0,4x11
+34.5 kV path + 34.5 kV path + 13.8 kV bus,24,0,0,4x11
+34.5 kV path + 34.5 kV path + LV critical transformer,240,0,0,4x11
+34.5 kV path + 34.5 kV path + generator,264,0,0,4x11
+34.5 kV path + 34.5 kV path + generator switchgear section,24,0,0,4x11
+34.5 kV path + 13.8 kV bus + 13.8 kV bus,24,0,0,4x11
+34.5 kV path + 13.8 kV bus + LV critical transformer,640,0,0,4x11
+34.5 kV path + 13.8 kV bus + generator,704,0,0,4x11
+34.5 kV path + 13.8 kV bus + generator switchgear section,64,0,0,4x11
+34.5 kV path + LV critical transformer + LV critical transformer,3120,0,0,4x11
+34.5 kV path + LV critical transformer + generator,7040,0,0,4x11
+34.5 kV path + LV critical transformer + generator switchgear section,640,0,0,4x11
+34.5 kV path + generator + generator,3784,0,0,4x11
+34.5 kV path + generator + generator switchgear section,704,0,0,4x11
+34.5 kV path + generator switchgear section + generator switchgear section,24,0,0,4x11
+13.8 kV bus + 13.8 kV bus + 13.8 kV bus,4,4,4,4x11
+13.8 kV bus + 13.8 kV bus + LV critical transformer,240,120,120,4x11
+13.8 kV bus + 13.8 kV bus + generator,264,0,0,4x11
+13.8 kV bus + 13.8 kV bus + generator switchgear section,24,12,12,4x11
+13.8 kV bus + LV critical transformer + LV critical transformer,3120,1200,120,4x11
+13.8 kV bus + LV critical transformer + generator,7040,0,0,4x11
+13.8 kV bus + LV critical transformer + generator switchgear section,640,240,240,4x11
+13.8 kV bus + generator + generator,3784,0,0,4x11
+13.8 kV bus + generator + generator switchgear section,704,0,0,4x11
+13.8 kV bus + generator switchgear section + generator switchgear section,24,12,12,4x11
+LV critical transformer + LV critical transformer + LV critical transformer,9880,4000,40,4x11
+LV critical transformer + LV critical transformer + generator,34320,0,0,4x11
+LV critical transformer + LV critical transformer + generator switchgear section,3120,1200,120,4x11
+LV critical transformer + generator + generator,37840,0,0,4x11
+LV critical transformer + generator + generator switchgear section,7040,0,0,4x11
+LV critical transformer + generator switchgear section + generator switchgear section,240,120,120,4x11
+generator + generator + generator,13244,0,0,4x11
+generator + generator + generator switchgear section,3784,0,0,4x11
+generator + generator switchgear section + generator switchgear section,264,0,0,4x11
+generator switchgear section + generator switchgear section + generator switchgear section,4,4,4,4x11

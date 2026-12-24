@@ -1,0 +1,7 @@
+out,kind,placements,surviving_mw,detailed_mw
+13.8 kV bus + 13.8 kV bus,physical shortage,3,29.7,29.7
+13.8 kV bus + LV critical transformer,rule of the screen,114,29.7,50
+13.8 kV bus + generator switchgear section,physical shortage,6,29.7,29.7
+LV critical transformer + LV critical transformer,rule of the screen,1083,29.7,50
+LV critical transformer + generator switchgear section,rule of the screen,114,29.7,50
+generator switchgear section + generator switchgear section,physical shortage,3,29.7,29.7

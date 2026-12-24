@@ -1,0 +1,13 @@
+t_s,event,step_mw,load_mw,cooling_mw,ups_mw,loading_pct,battery_mw,battery_used_mwh,layout,outage
+0,"utility lost, UPS on battery",0,0,0,0,0,41.6667,0,3x11,one train lost
+10,"failed parts isolated, sets at rated voltage and paralleled by train",0,0,0,0,0,41.6667,0.115741,3x11,one train lost
+20,load step,14.85,14.85,8.33333,6.51667,25,35.15,0.231481,3x11,one train lost
+30,load step,14.85,29.7,8.33333,21.3667,50,20.3,0.32912,3x11,one train lost
+40,load step,14.85,44.55,8.33333,36.2167,75,5.45,0.385509,3x11,one train lost
+50,load step,5.45,50,8.33333,41.6667,84.1751,0,0.400648,3x11,one train lost
+0,"utility lost, UPS on battery",0,0,0,0,0,41.6667,0,4x10,two trains lost
+10,"failed parts isolated, sets at rated voltage and paralleled by train",0,0,0,0,0,41.6667,0.115741,4x10,two trains lost
+20,load step,13.5,13.5,8.33333,5.16667,25,36.5,0.231481,4x10,two trains lost
+30,load step,13.5,27,8.33333,18.6667,50,23,0.33287,4x10,two trains lost
+40,load step,13.5,40.5,8.33333,32.1667,75,9.5,0.396759,4x10,two trains lost
+50,load step,9.5,50,8.33333,41.6667,92.5926,0,0.423148,4x10,two trains lost

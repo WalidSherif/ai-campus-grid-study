@@ -38,12 +38,12 @@ Arrangement & {Main, all in} & {Main, one out} & {Block, one out} & {Voltage (pu
 \tabin{mains}\bottomrule
 \end{tabular}\end{table}
 
-The result has a condition. The transfer of the healthy block must happen before the overloaded transformer trips, and the controls that do it were not modeled. The commercial programs were run on the original arrangement and were not repeated on the revised one.
+The result has a condition. The transfer of the healthy block must happen before the overloaded transformer trips, and the controls that do it were not modeled. The commercial programs were run on the original arrangement. \Cref{ch:standby} gives the final campus and \cref{ch:commercial} the runs made on it.
 
 \section{Voltage, faults and protection}
 With automatic tap changers on the main transformers, every campus bus stays between \qty{\CampusVmin}{\pu} and \qty{\CampusVmax}{\pu}, also with one transformer out. With all taps fixed at nominal, ETAP finds \qty{\EtapVmin}{\percent} at the \qty{480}{\volt} switchboard, which is the edge of the permitted band. Tap changers are therefore needed.
 
-All switchgear can interrupt the calculated fault currents (\cref{tab:campusfaults}). The highest duty is \qty{\DutyMax}{\percent}, at the \qty{480}{\volt} switchboard. PowerFactory gives between \qty{\PfLow}{\percent} less and \qty{\PfHigh}{\percent} more than the design calculation, mainly because it includes the contribution of the motors to faults at \qty{34.5}{\kilo\volt}.
+All switchgear can interrupt the calculated fault currents (\cref{tab:campusfaults}). The highest duty is \qty{\DutyMax}{\percent}, at the \qty{480}{\volt} switchboard. PowerFactory gives \num{\PfLow} to \qty{\PfHigh}{\percent} more than the design calculation, mainly because it includes the contribution of the motors to faults at \qty{34.5}{\kilo\volt}. The duties cover three-phase faults fed by the utility and the motors. Ground faults at \qty{480}{\volt} and generators in parallel with the utility at that level were not calculated.
 
 \begin{table}[htb]\centering\small
 \caption[Campus fault currents]{Three-phase fault currents in the campus. The duty uses the higher of the two maximum values.}\label{tab:campusfaults}
@@ -53,7 +53,7 @@ Bus & \multicolumn{2}{c}{Design (kA)} & {PowerFactory} & {Breaker} & {Duty}\\\cm
 \tabin{campusfaults}\bottomrule
 \end{tabular}\end{table}
 
-Arc-flash energy depends mostly on the clearing time. At the \qty{480}{\volt} switchboard and maximum fault current, a trip after \qty{0.30}{\second} gives \qty{\ArcSlow}{\calorie\per\square\centi\meter}, and arc-flash relays that clear in \qty{0.08}{\second} reduce it to \qty{\ArcFast}{\calorie\per\square\centi\meter}. Such relays are recommended. \Cref{tab:arc} compares the two editions of the guide at the fault currents that ETAP calculates. Relay grading keeps \qty{0.30}{\second} between stages at the fault currents that were checked. A full time-current study was not made, and no category of protective equipment was assigned, because that is the decision of the responsible engineer.
+Arc-flash energy depends mostly on the clearing time. At the \qty{480}{\volt} switchboard and maximum fault current, a trip after \qty{0.30}{\second} gives \qty{\ArcSlow}{\calorie\per\square\centi\meter}, and arc-flash relays that clear in \qty{0.08}{\second} reduce it to \qty{\ArcFast}{\calorie\per\square\centi\meter}. Such relays are recommended. The clearing times belong to the bolted fault current. An arc draws less current, so a relay with an inverse curve can take longer and release more energy. Supply from the generators was not studied. \Cref{tab:arc} compares the two editions of the guide at the fault currents that ETAP calculates. Relay grading keeps \qty{0.30}{\second} between stages at the fault currents that were checked. A full time-current study was not made, and no category of protective equipment was assigned, because that is the decision of the responsible engineer.
 
 \begin{table}[htb]\centering\small
 \caption[Arc-flash energy in both editions of IEEE 1584]{Arc-flash energy at the fault currents calculated by ETAP, in cal/cm\textsuperscript{2}.}\label{tab:arc}
@@ -64,17 +64,19 @@ Bus & {Clearing} & {Fault} & \multicolumn{2}{c}{IEEE 1584-2002} & {IEEE 1584-201
 \end{tabular}\end{table}
 
 \section{Harmonics}
-Only one of six combinations of capacitors and cooling drives meets the limit for current distortion at the connection point (\cref{tab:harmonics,fig:campus}). It uses drives with an active front end and capacitors detuned by \qty{7}{\percent}, and its TDD of \qty{\HarmTDD}{\percent} is close to the limit of \qty{2.5}{\percent}. Plain capacitors resonate with the grid near harmonic order \num{\HarmRes} and make the distortion worse. The harmonic spectra are assumed. The margin is small enough that measured spectra are needed before the design can claim compliance.
+None of the six combinations of capacitors and load spectrum meets every harmonic limit at the connection point (\cref{tab:harmonics,fig:campus}). The best one uses converters with an active front end and capacitors detuned by \qty{7}{\percent}. Its voltage distortion passes, and its TDD of \qty{\HarmTDD}{\percent} is just below the limit of \qty{2.5}{\percent}. But IEEE 519 also limits each harmonic order, and orders \HarmOrders{} exceed their own limits. The largest excess is at order \HarmWorst, with \qty{\HarmWorstPct}{\percent} against \qty{\HarmWorstLimit}{\percent}. The design therefore needs a filter for the high orders, or converters with lower distortion there, before it can claim compliance. The limits assume a fault level of \num{\IscIl} times the demand (\cref{app:data}). At the full fault level, \num{\HarmRatioFull} times the demand, the limit for order~\HarmWorst{} is \qty{\HarmLimitFull}{\percent}, still below the value found.
+
+Plain capacitors resonate with the grid near order \num{\HarmRes}. They raise the distortion of the active front end and lower that of the 12-pulse rectifier, whose main orders lie above the resonance. The spectra are assumed, and each case applies one spectrum to the whole load of a section, computing load included. The limits per order come from the 2014 edition of the standard. The 2022 text was not available to confirm them.
 
 \begin{table}[htb]\centering\small
-\caption[Harmonic distortion]{Harmonic distortion with six combinations of capacitors and cooling drives.}\label{tab:harmonics}
-\begin{tabular}{@{}llN{2.1}N{1.1}N{2.2}l@{}}\toprule
-Capacitors & Cooling drives & \multicolumn{2}{c}{Voltage distortion (\%)} & {TDD (\%)} & Verdict\\\cmidrule(lr){3-4}
- & & {\qty{34.5}{\kilo\volt}} & {\qty{500}{\kilo\volt}} & {\qty{500}{\kilo\volt}} & \\\midrule
+\caption[Harmonic distortion]{Harmonic distortion with six combinations of capacitors and load spectrum. The verdict covers voltage distortion and TDD. The last column lists the orders whose current exceeds the limit for a single order.}\label{tab:harmonics}
+\begin{tabular}{@{}llN{2.1}N{1.1}N{2.2}ll@{}}\toprule
+Capacitors & Load spectrum & \multicolumn{2}{c}{Voltage distortion (\%)} & {TDD (\%)} & Totals & Orders above\\\cmidrule(lr){3-4}
+ & & {\qty{34.5}{\kilo\volt}} & {\qty{500}{\kilo\volt}} & {\qty{500}{\kilo\volt}} & & their limit\\\midrule
 \tabin{harmonics}\bottomrule
 \end{tabular}\end{table}
 
-\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{campus}
+\begin{figure}[H]\centering\includegraphics[width=.8\linewidth]{campus}
 \caption[Fault currents and harmonic distortion]{(a) Largest three-phase fault current from the utility at each level of the campus against the breaker rating. (b) Current distortion at \qty{500}{\kilo\volt} for the combinations of~\cref{tab:harmonics}, in two programs.}\label{fig:campus}
 \end{figure}
 
@@ -94,7 +96,7 @@ Three independent trains cover all \RedCases{} cases. Each train has a \qty{60}{
 \subsection*{Transfer during a utility outage}
 With two trains available, the generators can supply \qty{\ThreeMin}{\mega\watt} against a block load of \qty{50}{\mega\watt}. The longest modeled transfer takes \qty{\PickupThree}{\second}. That leaves \qty{\UpsMargin}{\second} of the assumed \qty{\UpsTime}{\second} of battery autonomy. This result assumes that all available generators start and that cooling and auxiliary loads tolerate the transfer delay.
 
-\subsection*{When only one train remains}
+\subsection*{When only one train remains}\label{sec:onetrain}
 If maintenance, a failure and a utility outage coincide, \ExtraFail{} of \ExtraAll{} additional cases still lose load. A single train with eleven generators cannot carry the block. Increasing the total to \SetsBound{} generators per block covers those cases in the capacity model, with just \qty{\BoundMargin}{\mega\watt} to spare.
 
-Before selecting a layout, the designer would need to verify independent cable routes, fuel supplies and controls, test the transfer sequence and check the space and cost of the additional equipment.
+\Cref{ch:standby} replaces this layout with one that covers all cases. Before selecting a layout, the designer would need to verify independent cable routes, fuel supplies and controls, test the transfer sequence and check the space and cost of the additional equipment.

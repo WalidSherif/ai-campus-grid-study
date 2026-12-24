@@ -130,6 +130,33 @@ def uprate_capex(c: Case, k):
 
 
 @dataclass
+class Reserve:
+    """Primary reserve rule for `Planner.solve`. Arrays over units follow `Planner.disp`, arrays over time the 24 blocks.
+
+    A unit is credited only while committed (between its minimum and maximum output), only up to its free capacity, and
+    only up to what its droop delivers at the frequency limit. One megawatt is never sold as energy and reserve at once.
+    """
+
+    units: np.ndarray  # positions in `Planner.disp` whose governor responds
+    cap: np.ndarray  # MW each of these units can deliver through its droop at the frequency limit
+    pmin: np.ndarray  # MW, minimum stable output
+    no_load: np.ndarray  # USD/h of a committed unit, the fixed term of its published cost, burned at any output
+    full_load: np.ndarray  # USD/MWh for every unit of `Planner.disp`: the same fuel spread over full output
+    floor: np.ndarray  # MW per block: the largest loss whose output the plan cannot change (a nuclear unit)
+    fixed: np.ndarray  # MW per block credited to hydro plants, whose schedule is fixed
+    plants: tuple = ()  # positions in `Planner.disp` of each plant that can exceed the floor; its own reserve is lost with it
+    margin: np.ndarray | float = 1.0  # reserve held per megawatt lost, per block, set from the frequency simulation
+    commit: np.ndarray | None = None  # units x blocks: 0, 1 or nan where the solver decides; None leaves all of it relaxed
+    price: float = 0.0  # USD per MW and hour of reserve held, on top of the lost margin
+    bess_share: float = 0.0  # share of its rating a grid-forming battery delivers at the frequency limit
+    bess_hours: float = 1.0  # stored energy behind each credited battery megawatt
+    station: tuple = ()  # buses of a station whose whole loss is covered as well, only in a sensitivity
+    # Flow limits after a plant loss: (line, lost bus, block, sign) -> (MW on the line per MW lost, positions in
+    # `Planner.disp` of the lost units, MW lost that the plan does not decide). The replacement power is in the factor.
+    after_loss: dict = field(default_factory=dict)
+
+
+@dataclass
 class Plan:
     status: str
     load_poi: int | None
@@ -142,6 +169,8 @@ class Plan:
     log: list
     overload_mwh: float
     gens: np.ndarray = field(default=None)
+    reserve: dict = field(default=None)
+    cuts: tuple = field(default=None)  # uprate candidates and flow cuts, to start a repeated solve
 
 
 class Planner:
@@ -189,10 +218,17 @@ class Planner:
         verbose=False,
         force_up=(),
         plant_profiles=None,
+        reserve=None,
+        relax=False,
+        warm=None,
     ):
-        """bess: 'none' | 'fixed' | 'free' (50 MW / 200 MWh modules)."""
-        if bess not in ("none", "fixed", "free"):
-            raise ValueError("bess must be 'none', 'fixed' or 'free'")
+        """bess: 'none' | 'fixed' | 'free' (50 MW / 200 MWh modules) | 'sized' (50 MW modules with 1 to 4 hours of storage).
+
+        reserve: a `Reserve` rule, or None for the original formulation without a reserve requirement.
+        relax: stop at the cut-complete linear relaxation, whose objective is a lower bound for the integer plan.
+        warm: `Plan.cuts` of an earlier solve of the same case. It saves rounds and removes no limit."""
+        if bess not in ("none", "fixed", "free", "sized"):
+            raise ValueError("bess must be 'none', 'fixed', 'free' or 'sized'")
         if max_rounds < 1:
             raise ValueError("max_rounds must be positive")
         if self.frozen.intersection(force_up):
@@ -243,13 +279,32 @@ class Planner:
         oZL = oS + nR * nT
         oZR = oZL + nL
         oM = oZR + nR
-        oY = oM + 1
+        # Optional block: storage energy, then commitment, unit reserve and battery reserve.
+        sized, rv = bess == "sized", reserve
+        nE = 0 if rv is None else len(rv.units)
+        oE = oM + 1
+        oU = oE + sized
+        oR = oU + nE * nT
+        oB = oR + nE * nT
+        oY = oB + (nT if rv is not None else 0)
         ann = crf(ec["life_bess"], ec["rate"]) + ec["bess_om_frac"]
-        module = (50e3 * ec["bess_per_kw"] + 200e3 * ec["bess_per_kwh"]) * ann
+        if rv is not None and rv.bess_share > 0:
+            ann *= 1 + ec["gfm_adder"]  # only a grid-forming battery answers a frequency change
+        module = (50e3 * ec["bess_per_kw"] + (0 if sized else 200e3 * ec["bess_per_kwh"])) * ann
+        storage = 1e3 * ec["bess_per_kwh"] * ann
         ups, cons, log = list(force_up), {}, []  # cons: (line, outage, t) -> sign set
         # One slack per line and block prices the worst overload once, independent
         # of how many distinct contingency cuts were generated during the solve.
         slack = {}
+        more, old = warm or ((), {})
+        for key, signs in old.items():
+            cons[key] = set(signs)
+            slack.setdefault((key[0], key[2]), len(slack))
+        losses = {} if rv is None else rv.after_loss
+        for l, _, t, _ in losses:
+            slack.setdefault((l, t), len(slack))
+        if upgrades:
+            ups += [k for k in dict.fromkeys([*more, *(key[0] for key in losses)]) if k not in ups and k not in self.frozen]
         t0 = time.time()
 
         def build(integer):
@@ -274,6 +329,25 @@ class Planner:
             lo[oM] = 4 if bess == "fixed" and nR else 0
             cost[oM] = module
             integ[oM] = integer
+            if sized:
+                cost[oE] = storage
+            if rv is not None:
+                # A committed unit burns its no-load fuel at any output: no_load * u. `mc` has no part of it. A unit without
+                # a commitment decision pays the average at full output, full_load * p.
+                cost[oP:oW] += (rv.full_load[:, None] * wt).ravel()
+                hour = rv.no_load[:, None] * wt
+                cost[oU:oR] = hour.ravel()
+                for i, g in enumerate(rv.units):
+                    cost[oP + g * nT : oP + (g + 1) * nT] -= rv.full_load[g] * wt
+                cost[oR:oB] = np.tile(wt * rv.price, nE)
+                cost[oB:oY] = wt * rv.price
+                hi[oU:oR] = 1
+                hi[oR:oB] = np.repeat(rv.cap, nT)
+                hi[oB:oY] = np.inf if nR and rv.bess_share > 0 else 0
+                if rv.commit is not None:
+                    fix, open_ = rv.commit.ravel(), np.isnan(rv.commit.ravel())
+                    lo[oU:oR], hi[oU:oR] = np.where(open_, 0, fix), np.where(open_, 1, fix)
+                    integ[oU:oR] = open_ * integer
             for i, k in enumerate(ups):
                 cost[oY + i] = (
                     uprate_capex(c, k)
@@ -326,24 +400,51 @@ class Planner:
                     row([w, oZR + j], [1, -avail[j, t]], -np.inf, 0)
                     row([ch, di, oZR + j], [1, 1, -200], -np.inf, 0)
                     row([ch, di, oM], [1, 1, -50], -np.inf, 0)
-                    row([so, oM], [1, -200], -np.inf, 0)
+                    row([so, oE if sized else oM], [1, -1 if sized else -200], -np.inf, 0)
                     nxt = (
                         oS + j * nT + (t // 8) * 8 + (t + 1) % 8
                     )  # cyclic within each day
                     row([nxt, so, ch, di], [1, -1, -3 * eff, 3 / eff], 0, 0)
+            if sized:
+                row([oE, oM], [1, -200], -np.inf, 0)
+                row([oE, oM], [-1, 50], -np.inf, 0)
+            if rv is not None:
+                for i, g in enumerate(rv.units):
+                    for t in T_:
+                        q, u, s = oP + g * nT + t, oU + i * nT + t, oR + i * nT + t
+                        row([q, u], [-1, rv.pmin[i]], -np.inf, 0)
+                        row([q, s, u], [1, 1, -c.gen[self.disp[g], PMAX]], -np.inf, 0)
+                        row([s, u], [1, -rv.cap[i]], -np.inf, 0)
+                own, k_ = oR + np.arange(nE) * nT, np.broadcast_to(rv.margin, nT)
+                for t in T_:
+                    row(np.r_[own + t, oB + t], np.ones(nE + 1), k_[t] * rv.floor[t] - rv.fixed[t], np.inf)
+                    for lost in rv.plants:  # the loss follows the plant's own output in the block
+                        keep = np.flatnonzero(~np.isin(rv.units, lost))
+                        row(
+                            np.r_[own[keep] + t, oB + t, oP + np.asarray(lost) * nT + t],
+                            np.r_[np.ones(len(keep) + 1), np.full(len(lost), -k_[t])],
+                            -rv.fixed[t],
+                            np.inf,
+                        )
+                    if nR and rv.bess_share > 0:
+                        b, sites = oB + t, np.arange(nR) * nT
+                        row([b, oM], [1, -50 * rv.bess_share], -np.inf, 0)
+                        row(np.r_[b, oD + sites + t, oC + sites + t, oM], np.r_[1, np.ones(nR), -np.ones(nR), -50], -np.inf, 0)
+                        for s in (t, (t // 8) * 8 + (t + 1) % 8):  # energy at both ends of the block
+                            row(np.r_[b, oS + sites + s], np.r_[rv.bess_hours / eff, -np.ones(nR)], -np.inf, 0)
 
             def combined(matrix, line, outage):
                 return matrix[line] + (
                     self.D[line, outage] * matrix[outage] if outage >= 0 else 0
                 )
 
-            for l, k, t in keys:
+            limits = [(l, t, combined(Hg, l, k), combined(hL, l, k), combined(f_fix, l, k)[t], cons[l, k, t]) for l, k, t in keys]
+            for (l, _, t, sign), (shift, lost, rest) in losses.items():
+                hg = Hg[l].copy()
+                hg[lost] += shift  # the lost output leaves its bus and returns where the governors add it
+                limits.append((l, t, hg, hL[l], f_fix[l, t] + shift * rest, (sign,)))
+            for l, t, hg, hh, ff, signs in limits:
                 q = slack[l, t]
-                hg, hh, ff = (
-                    combined(Hg, l, k),
-                    combined(hL, l, k),
-                    combined(f_fix, l, k)[t],
-                )
                 # Small shift factors can sum to material MW across generators.
                 keep = hg != 0
                 hr = np.array([hh[pos[b]] for b in rp])
@@ -358,7 +459,7 @@ class Planner:
                 va = np.r_[hg[keep], hr, hr, -hr, -load_mw * hl]
                 up = ec["uprate"] * cap[l]
                 yi = [oY + ups.index(l)] if l in ups else []
-                for sgn in cons[(l, k, t)]:
+                for sgn in signs:
                     row(
                         np.r_[ci, yi, oV + q].astype(int),
                         np.r_[sgn * va, [-up] * len(yi), -1],
@@ -441,7 +542,7 @@ class Planner:
             if verbose:
                 print(log[-1], flush=True)
             if added == 0:
-                if integer:
+                if integer or relax:
                     break
                 integer = 1
         else:
@@ -452,8 +553,8 @@ class Planner:
             )
         x = s.x
         log[-1]["mip_gap"] = float(s.mip_gap or 0)
-        log[-1]["mip_dual_bound"] = float(s.mip_dual_bound)
-        up = {k: uprate_capex(c, k) for i, k in enumerate(ups) if x[oY + i] > 0.5}
+        log[-1]["mip_dual_bound"] = float(s.fun if relax else s.mip_dual_bound)
+        up = {k: uprate_capex(c, k) for i, k in enumerate(ups) if x[oY + i] > (1e-6 if relax else 0.5)}
         j = int(np.argmax(x[oZR:oM])) if nR else None
         plant = P.copy()
         if nR:
@@ -472,7 +573,7 @@ class Planner:
             "grid": sum(up.values())
             * crf(ec["life_grid"], ec["rate"])
             * ec.get("grid_cost_mult", 1),
-            "bess": mods * module,
+            "bess": mods * module + (float(x[oE]) * storage if sized else 0.0),
             "fuel": fuel_cost,
             "wear": float(x[oD:oS] @ np.tile(wt, nR) * ec["bess_wear"]) if nR else 0.0,
             "curtail": float((avail[j] - plant.re_mw) @ wt * ec["curtail_penalty"])
@@ -481,6 +582,15 @@ class Planner:
             "overload": float(overload * OVERLOAD_PRICE),
             "capex_grid": sum(up.values()),
         }
+        held = None
+        if rv is not None:
+            u, r_ = x[oU:oR].reshape(nE, nT), x[oR:oB].reshape(nE, nT)
+            rest = np.delete(np.arange(nG), rv.units)
+            cost["no_load"] = float((rv.no_load @ u + rv.full_load[rest] @ x[oP:oW].reshape(nG, nT)[rest]) @ wt)
+            cost["reserve"] = float(((r_.sum(0) + x[oB:oY]) @ wt) * rv.price)
+            held = {"commit": u, "unit_mw": r_, "bess_mw": x[oB:oY].copy(), "bess_mwh": float(x[oE]) if sized else 200.0 * mods}
+        elif sized:
+            held = {"bess_mwh": float(x[oE])}
         return Plan(
             "optimal (gap %.2g)" % (s.mip_gap or 0),
             lp[int(np.argmax(x[oZL:oZR]))] if nL else None,
@@ -493,4 +603,6 @@ class Planner:
             log,
             overload,
             self.disp,
+            held,
+            (tuple(ups), {k: tuple(v) for k, v in cons.items()}),
         )

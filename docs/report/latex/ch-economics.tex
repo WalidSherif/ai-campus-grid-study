@@ -1,0 +1,60 @@
+\chapter{Economics of the Final Configuration}\label{ch:economics}
+\section{Result}
+With generation, the project costs about \musd{\EcAll} per year above the secured grid. This is \musd{\EcNet} for grid operation and wires, proven by the solver to within USD~\EcNetLo{} to~\EcNetHi{}~million, \musd{\EcPlantYear} for the capital of the solar and wind plants and \musd{\EcPlantOm} for their maintenance. The campus alone would cost \musd{\EcCampusOnly}. The plants save \musd{\EcSaving} per year of fuel and commitment cost and cost \musd{\EcPlantAll}, so they remain the more expensive way to supply the campus unless they can be built below about \usd{\EcBreakEven} per kilowatt.
+
+These figures use the energy yield that the study assumed at the start. Weather data of five years give a lower yield at the same site. With them the project costs USD~\EcAllWeatherLo{} to~\EcAllWeatherHi{}~million per year, and the plants break even only at USD~\EcBreakEvenLo{} to~\EcBreakEvenHi{} per kilowatt. A decision should rest on the second set of figures.
+
+The costs belong to different owners and are not added into one figure. \Cref{tab:costlevels} keeps them apart.
+
+\begin{table}[htb]\centering\small
+\caption[Annual cost by level]{Annual cost of the first study and of the final configuration, in million USD per year, with the capital behind it in million USD. The shared grid measures serve the grid with or without the project. A dash marks an item that the first study did not count. The uprates of Plan F are the difference from the secured grid without the project, in annual cost and in capital.}\label{tab:costlevels}
+\begin{tabularx}{\linewidth}{@{}YN{3.2}N{3.2}N{4.0}l@{}}\toprule
+Item & {First} & {Final} & {Capital} & Basis\\
+ & {study} & {design} & & \\\midrule
+\tabin{costlevels}\bottomrule
+\end{tabularx}\end{table}
+
+\section{Cost levels}
+\textbf{Grid operation.} These are differences between two optimized grids with the same reserve rule, so the cost of security that both share cancels. The capital recovery factor in \cref{eq:crf} turns capital into annual cost. The total of \musd{\EcNet} also contains the small change of the overload penalty in \cref{tab:reserveplans}, which is not listed in \cref{tab:costlevels}.
+
+\textbf{Shared grid measures.} The published grid does not meet the outage rule even before any change, and \EcBaseCount{} uprates for \musd{\EcBaseCapital} are needed to repair it. The voltage support, the reserve and the rating margin correct further weaknesses. The grid needs all of these without the project, and charging them to the project would be wrong. They add up to about \musd{\EcSharedAll} per year and are listed because a real operator would have to pay for them.
+
+\textbf{Plants.} The first study left out maintenance. The final one adds the published averages of the U.S. Energy Information Administration, \qty{17.16}{USD\per\kilo\watt} per year for solar with tracking and \qty{29.64}{USD\per\kilo\watt} per year for wind~\cite{eia}. These are in USD of 2022 and were not adjusted for inflation. The same source gives higher capital costs than the \usd{\PlantKW} per kilowatt assumed here. With them the project would cost \musd{\EcAllEia} per year. The assumed value comes from a source that states the price of solar plants per kilowatt of panel capacity~\cite{solar}. A plant has more panel capacity than grid capacity, so the cost for each kilowatt at the grid is higher, and the assumed value is on the low side.
+
+\textbf{Campus.} The standby supply is the largest item in this study. Its middle estimate is \musd{\EcStandbyCapital} for six blocks, within a range of USD~\num{\EcStandbyLow} to~\num{\EcStandbyHigh}~million. Losses inside the campus add \qty{\SbLosses}{\mega\watt}, worth \musd{\EcLosses} per year at the average fuel cost of the campus supply.
+
+\section{Changes from the first study}
+The first study gave \musd{\ObjF} for Plan F before plant capital, \musd{\AllIn} with it and \musd{\ObjA} for the campus alone. \Cref{tab:costlevels} and \cref{fig:costs} show what changed:
+\begin{itemize}
+\item The grid cost of Plan F rises to \musd{\EcNet}, because thermal units stay in service for the reserve and their no-load fuel is now counted.
+\item Maintenance adds \musd{\EcPlantOm} per year. It was missing before.
+\item The new standby layout costs \musd{\EcStandbyCapital} instead of \musd{\EcStandbyBefore}. It has more generators, but four small trains need less spare equipment than three large ones.
+\item Primary reserve, \musd{\EcSecurity} per year, and the rating margin, \musd{\EcMargin} per year, are new entries for the grid as a whole.
+\end{itemize}
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{cost_comparison}
+\caption[Cost before and after the revision]{(a) Annual cost of the plans relative to the reference grid, before plant capital, in the first study and with the reserve rule. (b) Annual cost of supplying the campus with and without the plants, final design.}\label{fig:costs}
+\end{figure}
+
+\section{Sensitivity}
+\begin{figure}[htb]\centering\includegraphics[width=.95\linewidth]{cost_sensitivity}
+\caption[Sensitivity of the annual cost]{Change of the annual cost of Plan F, before plant capital, for each changed assumption. Every case has its own reference grid.}\label{fig:costsensitivity}
+\end{figure}
+
+\Cref{fig:costsensitivity} orders the cases of \cref{tab:reservesensitivity} by their effect. Wire cost, discount rate, reserve factor and governor data move the result by at most \musd{\EcSmall}. The yield of the plants matters far more, and their capital more still. Plan F would match the campus alone only if the plants cost about \usd{\EcBreakEven} per kilowatt, far below the assumed \usd{\PlantKW}. Value outside the model, such as a power contract or a carbon price, would have to close the rest.
+
+Part of the grid saving depends on the published line ratings. Without line limits Plan F costs \musd{\EcNoLimits} per year instead of \musd{\EcNet}, which suggests that relieving loaded lines brings part of the benefit. The difference of \musd{\EcCongestion} is smaller than the accuracy of the solution. A real grid with other weak lines would give another value.
+
+\section{Generation site}
+\begin{table}[htb]\centering\small
+\caption[Site comparison with reserve and weather data]{Annual cost of Plan F with reserve and regional weather data, in million USD, before plant capital. A positive difference means that Abilene is cheaper.}\label{tab:reserveweather}
+\begin{tabular}{@{}lN{4.0}N{4.0}N{2.2}N{2.2}N{+1.2}@{}}\toprule
+Year & \multicolumn{2}{c}{Energy (GWh)} & \multicolumn{2}{c}{Annual cost} & {Difference}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & {Abilene} & {Paris 2} & {Abilene} & {Paris 2} & \\\midrule
+\tabin{reserveweather}\bottomrule
+\end{tabular}\end{table}
+
+With the assumed profiles, Abilene is only \musd{\EcSecondSite} per year cheaper than Paris, less than the accuracy of the solution. Regional weather data settle the question (\cref{tab:reserveweather}). The plants produce \num{\EcYieldLo} to \qty{\EcYieldHi}{\giga\watt\hour} more per year at Abilene, and Plan F there is USD~\RvWeatherGapLo{} to~\RvWeatherGapHi{}~million cheaper in each of the five years. The annual cost rises to USD~\RvWeatherLo{} to~\RvWeatherHi{}~million, because the weather data give a lower yield than the assumed profile.
+
+\section{What the figures contain}
+The dispatch costs are calculated from the published cost curves of the synthetic case. Unit costs of wires, plants and campus equipment are estimates, and none was checked with a supplier. Land, taxes, tax credits, power contracts, market revenue, start-up cost of generators, stabilizers on existing units and campus buildings are not included.

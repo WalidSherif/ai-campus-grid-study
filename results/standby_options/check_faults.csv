@@ -1,0 +1,10 @@
+case,bus,python_ka,pandapower_ka,psse_ka
+maximum,34.5 kV campus bus,17.5655,18.3795,18.34
+maximum,34.5 kV block switchgear,15.7829,16.5293,16.4897
+maximum,13.8 kV block bus,13.2587,13.3468,13.2333
+maximum,480 V switchboard,55.1802,56.9301,56.8542
+minimum,34.5 kV campus bus,15.1488,15.1488,15.149
+minimum,34.5 kV block switchgear,13.6825,13.6825,13.6468
+minimum,13.8 kV block bus,10.7567,10.7567,10.7513
+minimum,480 V switchboard,49.0283,49.0283,48.9825
+"closed transition, all sets with the utility",13.8 kV block bus,24.7639,24.7413,23.6866

@@ -1,0 +1,57 @@
+option,event,placements,conservative_failed,detailed_failed
+3x11,single failure,105,0,0
+3x11,single failure during utility loss,105,0,0
+3x11,failure during maintenance,5460,0,0
+3x11,maintenance pair during utility loss,5460,1323,12
+3x19,single failure,129,0,0
+3x19,single failure during utility loss,129,0,0
+3x19,failure during maintenance,8256,0,0
+3x19,maintenance pair during utility loss,8256,0,0
+3x20,single failure,132,0,0
+3x20,single failure during utility loss,132,0,0
+3x20,failure during maintenance,8646,0,0
+3x20,maintenance pair during utility loss,8646,0,0
+3x15L,single failure,117,0,0
+3x15L,single failure during utility loss,117,0,0
+3x15L,failure during maintenance,6786,0,0
+3x15L,maintenance pair during utility loss,6786,0,0
+3x11+R,single failure,116,0,0
+3x11+R,single failure during utility loss,116,0,0
+3x11+R,failure during maintenance,6670,0,0
+3x11+R,maintenance pair during utility loss,6670,0,0
+3x10+T,single failure,106,0,0
+3x10+T,single failure during utility loss,106,0,0
+3x10+T,failure during maintenance,5565,0,0
+3x10+T,maintenance pair during utility loss,5565,0,0
+4x7+T,single failure,91,0,0
+4x7+T,single failure during utility loss,91,0,0
+4x7+T,failure during maintenance,4095,0,0
+4x7+T,maintenance pair during utility loss,4095,0,0
+4x10-2,single failure,98,0,0
+4x10-2,single failure during utility loss,98,0,0
+4x10-2,failure during maintenance,4753,726,186
+4x10-2,maintenance pair during utility loss,4753,864,324
+4x10,single failure,98,0,0
+4x10,single failure during utility loss,98,0,0
+4x10,failure during maintenance,4753,0,0
+4x10,maintenance pair during utility loss,4753,0,0
+4x11,single failure,102,0,0
+4x11,single failure during utility loss,102,0,0
+4x11,failure during maintenance,5151,0,0
+4x11,maintenance pair during utility loss,5151,0,0
+4x8L,single failure,90,0,0
+4x8L,single failure during utility loss,90,0,0
+4x8L,failure during maintenance,4005,0,0
+4x8L,maintenance pair during utility loss,4005,0,0
+5x7,single failure,91,0,0
+5x7,single failure during utility loss,91,0,0
+5x7,failure during maintenance,4095,0,0
+5x7,maintenance pair during utility loss,4095,0,0
+5x7+M,single failure,92,0,0
+5x7+M,single failure during utility loss,92,0,0
+5x7+M,failure during maintenance,4186,0,0
+5x7+M,maintenance pair during utility loss,4186,0,0
+6x5,single failure,84,0,0
+6x5,single failure during utility loss,84,0,0
+6x5,failure during maintenance,3486,0,16
+6x5,maintenance pair during utility loss,3486,0,29

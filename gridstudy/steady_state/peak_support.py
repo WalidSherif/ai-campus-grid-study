@@ -103,10 +103,10 @@ def controlled_case(c, k):
     return changed, removed
 
 
-def evaluate(c, f, k):
+def evaluate(c, f, k, switch=light.SWITCH):
     """Evaluate the post-switching steady state using the intact initial voltage."""
     changed, removed = controlled_case(c, k)
-    z = light.evaluate(changed, f, k)
+    z = light.evaluate(changed, f, k, switch)
     return (*z[:4], removed + z[4], *z[5:])
 
 

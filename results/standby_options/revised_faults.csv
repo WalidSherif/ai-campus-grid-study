@@ -1,0 +1,12 @@
+case,bus,kv,ik3_ka,ik2_ka,xr,peak_ka,breaker_ka,duty_pct,status
+maximum,34.5 kV campus bus,34.5,17.5655,15.2122,37.882,47.8293,31.5,55.7636,pass
+maximum,34.5 kV block switchgear,34.5,15.7829,13.6684,14.4389,40.5371,31.5,50.1045,pass
+maximum,13.8 kV block bus,13.8,13.2587,11.4824,22.5891,35.2161,40,33.1469,pass
+maximum,480 V switchboard,0.48,55.1802,47.7875,8.34314,132.975,85,64.9179,pass
+minimum,34.5 kV campus bus,34.5,15.1488,13.1192,35.8504,41.1619,31.5,48.0914,pass
+minimum,34.5 kV block switchgear,34.5,13.6825,11.8494,14.5728,35.1719,31.5,43.4366,pass
+minimum,13.8 kV block bus,13.8,10.7567,9.31554,20.4123,28.3868,40,26.8917,pass
+minimum,480 V switchboard,0.48,49.0283,42.4597,8.38302,118.231,85,57.6803,pass
+"standby, all sets",13.8 kV block bus,13.8,10.4592,9.05797,,,40,26.1481,pass
+"standby, half the sets",13.8 kV block bus,13.8,5.22962,4.52899,,,40,13.0741,pass
+"closed transition, all sets with the utility",13.8 kV block bus,13.8,24.7639,21.4462,,,40,61.9098,pass

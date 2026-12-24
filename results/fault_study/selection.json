@@ -1,0 +1,114 @@
+{
+  "selected": "once",
+  "current_loop": {
+    "wc": 400.0,
+    "ff": 20.0
+  },
+  "label": "Single withdrawal when the voltage returns",
+  "criteria": {
+    "residual_pu": 1e-07,
+    "v_poi_max": 1.2,
+    "p_restore": 0.95,
+    "p_time": 1.0,
+    "v_band": [
+      0.9,
+      1.1
+    ],
+    "v_time": 1.0,
+    "i_gfl": 1.3,
+    "i_gfm": 1.5,
+    "v_term_max": 1.4,
+    "v_term": 1.2,
+    "v_term_s": 0.015,
+    "angle_deg": 180.0,
+    "f_min": 59.3,
+    "v_final": [
+      0.95,
+      1.05
+    ],
+    "p_final": 0.01,
+    "f_final": 0.02
+  },
+  "ride_through_low": [
+    [
+      0.9,
+      3.0
+    ],
+    [
+      0.7,
+      2.5
+    ],
+    [
+      0.5,
+      1.2
+    ],
+    [
+      0.25,
+      0.16
+    ],
+    [
+      0.1,
+      0.16
+    ]
+  ],
+  "ride_through_high": [
+    [
+      1.1,
+      1.0
+    ],
+    [
+      1.05,
+      1800.0
+    ]
+  ],
+  "rule": "passes every criterion, stays damped in the EMT circuit of both plants with the retuned current loop, then fewest changed settings, then lowest POI peak",
+  "reference_only": {
+    "k0": "withdraws voltage-dependent current"
+  },
+  "accepted": [
+    "k0",
+    "quick",
+    "once",
+    "quick_k1",
+    "quick_k3",
+    "quick_over"
+  ],
+  "rejected_by_emt": [
+    "quick_k3"
+  ],
+  "circuit_criteria": {
+    "damping_pct": 5.0,
+    "weaker": 1.5,
+    "ring_pu": 0.02
+  },
+  "failed": {
+    "original": "no solution",
+    "original_bases": "no solution",
+    "original_project_105": "no solution",
+    "original_coordinated": "poi_overvoltage, battery_current, terminal_overvoltage",
+    "interface": "poi_overvoltage, battery_current, terminal_overvoltage",
+    "improved": "poi_overvoltage, terminal_overvoltage",
+    "p_priority": "poi_overvoltage, terminal_overvoltage",
+    "k1": "poi_overvoltage, terminal_overvoltage",
+    "k3": "poi_overvoltage, terminal_overvoltage",
+    "imax_11": "poi_overvoltage, terminal_overvoltage",
+    "imax_12": "poi_overvoltage, terminal_overvoltage",
+    "ramp_1": "poi_overvoltage, terminal_overvoltage",
+    "ramp_2": "poi_overvoltage, terminal_overvoltage",
+    "ramp_5": "poi_overvoltage, terminal_overvoltage",
+    "block": "poi_overvoltage, terminal_overvoltage",
+    "fast": "poi_overvoltage, terminal_overvoltage",
+    "over": "poi_overvoltage",
+    "k1_fast": "poi_overvoltage",
+    "k1_over": "poi_overvoltage",
+    "fast_over": "poi_overvoltage",
+    "k1_fast_over": "poi_overvoltage",
+    "k1_fast_over_direct": "poi_overvoltage",
+    "quick_coordinated": "poi_overvoltage",
+    "gfm_12": "poi_overvoltage, terminal_overvoltage",
+    "gfm_20": "poi_overvoltage, battery_current, terminal_overvoltage",
+    "gfm_windup": "poi_overvoltage, terminal_overvoltage",
+    "coordinated": "poi_overvoltage, terminal_overvoltage",
+    "all_regc": "poi_overvoltage, terminal_overvoltage"
+  }
+}

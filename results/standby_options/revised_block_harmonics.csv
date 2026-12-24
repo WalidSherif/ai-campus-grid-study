@@ -1,0 +1,13 @@
+layout,supply,drives,train_mw,x_pu_100mva,thd_13kv_pct,limit_pct,status
+present,"utility, normal",active front end,25,0.280824,2.22532,5,pass
+present,"utility, normal",12-pulse rectifier,25,0.280824,8.68081,5,FAIL
+present,"utility, worst allowed outage",active front end,50,0.280824,4.45063,5,pass
+present,"utility, worst allowed outage",12-pulse rectifier,50,0.280824,17.3616,5,FAIL
+present,"generators, worst supplied outage",active front end,25,0.363636,2.88154,5,pass
+present,"generators, worst supplied outage",12-pulse rectifier,25,0.363636,11.2407,5,FAIL
+revised,"utility, normal",active front end,12.5,0.419848,1.66349,5,pass
+revised,"utility, normal",12-pulse rectifier,12.5,0.419848,6.48916,5,FAIL
+revised,"utility, worst allowed outage",active front end,25,0.419848,3.32697,5,pass
+revised,"utility, worst allowed outage",12-pulse rectifier,25,0.419848,12.9783,5,FAIL
+revised,"generators, worst supplied outage",active front end,25,0.4,3.1697,5,pass
+revised,"generators, worst supplied outage",12-pulse rectifier,25,0.4,12.3648,5,FAIL

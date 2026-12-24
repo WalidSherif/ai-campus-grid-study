@@ -25,9 +25,16 @@ def test_etap_arc_flash_matches():
     assert len(d) == 2 and d.diff_2002_pct.abs().max() < 0.1
 
 
+@pytest.mark.skipif(not (RESULTS / "etap" / "revised" / "SC_IEC_Revised").exists(), reason="no saved ETAP exports of the revised campus")
+def test_revised_campus_matches_etap_with_its_transformer_taps():
+    b, d = ec.revised()
+    assert len(b) == len(d) == 55 and b.difference_pu.abs().max() < 1e-5
+    assert d.filter(like="diff").abs().to_numpy().max() < 0.1
+
+
 def test_powerfactory_harmonic_verdicts_agree():
     d = pd.read_csv(RESULTS / "pf" / "harmonics" / "comparison.csv")
-    assert len(d) == 6 and (d.pf_status == d.python_status).all()
+    assert len(d) == 6 and (d.pf_status == d.python_status).all() and (d.pf_totals == d.python_totals).all()
 
 
 pscad = pytest.mark.skipif(not (RESULTS / "emt" / "pscad" / "comparison_dips.csv").exists(), reason="no saved PSCAD results")

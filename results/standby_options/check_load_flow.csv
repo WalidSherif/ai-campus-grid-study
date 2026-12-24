@@ -1,0 +1,13 @@
+quantity,python,check,tool,difference_pct
+"POI active power, MW",301.589,301.589,pandapower,-1.9954e-10
+"POI reactive power, Mvar",136.811,136.811,pandapower,6.57385e-10
+"POI voltage, pu",1.00354,1.00354,pandapower,-1.22569e-11
+"34.5 kV section A1, pu",1.02,1.02,pandapower,-3.50497e-11
+"34.5 kV switchgear, pu",1.01882,1.01882,pandapower,-3.54161e-11
+"13.8 kV bus, pu",1.03163,1.03163,pandapower,1.36779e-11
+"480 V board, pu",1.03705,1.03705,pandapower,1.60472e-10
+"POI active power, MW",301.261,301.283,"PSS/E, three blocks lumped",0.00722207
+"POI reactive power, Mvar",134.152,134.028,"PSS/E, three blocks lumped",-0.0924188
+"34.5 kV section A1, pu",1.02055,1.02058,"PSS/E, three blocks lumped",0.00304389
+"13.8 kV bus, pu",1.03218,1.03224,"PSS/E, three blocks lumped",0.00570585
+"480 V board, pu",1.0376,1.0377,"PSS/E, three blocks lumped",0.00937285

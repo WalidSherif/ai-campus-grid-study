@@ -1,0 +1,37 @@
+\chapter{Commercial Cross-Validation of the Final Design}\label{ch:commercial}
+\section{Result}
+PowerFactory, PSS/E, ETAP, MATLAB and PSCAD were run again on the final configuration. They agree with this study wherever both sides define a quantity in the same way (\cref{tab:cvfinal}), and the larger differences could be traced to a definition or a default setting. The runs of \cref{ch:verification} belong to the first design and are not used as evidence for the final one.
+
+\begin{table}[htb]\centering\small
+\caption[Largest differences on the final configuration]{Largest difference between each commercial program and this study on the final configuration. Both sides use the same input data.}\label{tab:cvfinal}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}p{47mm}@{}}\toprule
+Program & Calculation & Quantity & Largest difference\\\midrule
+\tabin{cvfinal}\bottomrule
+\end{tabularx}\end{table}
+
+\section{Grid}
+PowerFactory solved the secured dispatch with all uprates, the voltage support and the campus demand at four operating points. It also repeated \CvOutages{} outages and solved all of them. The \CvPerPoint{} outages at each point include the \CvSevere{} with the highest loading in the outage screen. PSS/E is limited to 50 buses, so it received a \CvPsseBuses{}-bus equivalent around both connection points. It solved \CvPsseSolved{} of \CvPsseOut{} outages. The remaining one, the line from Point Comfort to Wadsworth at high renewables, has no solution on the equivalent in Python either. On the full grid it does have one, so the failure belongs to the equivalent.
+
+Two differences needed an explanation:
+\begin{itemize}
+\item \textbf{Ground faults.} The line-to-ground current differed by up to \qty{\CvSlgMax}{\percent} at the worst bus. PowerFactory assigns every transformer that is grounded on both sides a zero-sequence magnetizing branch of 100 times its leakage impedance unless told otherwise. The model of this study has no such branch. With it, the largest difference falls to \qty{\CvSlgFixed}{\percent}.
+\item \textbf{Highest loading.} PowerFactory shows \qty{\CvPfWorst}{\percent} after an outage at \CvPfWorstAt{}, and the outage screen shows \qty{\CvHereWorst}{\percent} for the same outage. The exported case lets one unit at Wadsworth balance all additional losses, which would take it above its rated output and changes the flows. The screen shares the losses among all plants. With the single unit, Python gives the same value as PowerFactory.
+\end{itemize}
+
+Three-phase faults at the connection points give \qty{\CvPoiCampus}{\kilo\ampere} at Wadsworth and \qty{\CvPoiPlant}{\kilo\ampere} at Abilene. Without the converters Abilene has \qty{\CvPoiPlantNo}{\kilo\ampere}.
+
+\section{Campus}
+ETAP and PowerFactory both solved the revised campus with \CvEtapBuses{} buses. ETAP confirmed the intact state, and PowerFactory confirmed \CvStates{} states: the intact campus, all \CvSingles{} single outages and \CvPairs{} of the \CvPairsAll{} pairs. The PowerFactory fault currents are up to \qty{\CvCampusFault}{\percent} higher than the values of this study at \qty{34.5}{\kilo\volt}, because the simplified calculation leaves out the motors of the neighboring blocks there. An independent pandapower model with these motors agrees with PowerFactory within \qty{\CvCampusFaultMotor}{\percent}. With the higher value the most loaded breaker still carries only \qty{\CvBreaker}{\percent} of its rating.
+
+The ETAP import treats the whole campus load as motors, so its fault currents are higher than the design values in \cref{ch:standby}. The comparison repeats this assumption in Python. It checks the network data and the fault method, and it does not check the equipment duty.
+
+\section{Frequency and severe fault}
+MATLAB integrated the frequency model of the reserve rule separately for the two largest plant losses at the four main operating points, 16 events with and without the project. The rule itself was checked in ANDES (\cref{ch:reserve}), and no commercial program has repeated that simulation on the full grid. The severe fault was repeated in MATLAB and PSCAD as a circuit of the project plant and its neighbor with a network equivalent (\cref{ch:duty}). The largest difference in the highest momentary current is \qty{\CvLimitI}{\pu}, with the first current loop, because the sampled controls overshoot more than the continuous one there.
+
+\section{What the comparison does not cover}
+\begin{itemize}
+\item All programs use the data of this study. Agreement confirms the calculation and not the data.
+\item The planning model and its costs were not repeated in a commercial program. The branch flows behind them were.
+\item Damping, load swings and the full-grid fault simulations of \cref{ch:integrated} exist in Python only.
+\item Protection, arc flash and harmonics of the revised campus were not repeated in ETAP or PowerFactory.
+\end{itemize}

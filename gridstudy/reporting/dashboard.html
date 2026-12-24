@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Walid Sherif Saeed">
+<title>Connecting a 300 MW AI data center: results of the final design</title>
+<style>
+:root { color-scheme: light; --ink:#1f2933; --muted:#5b6672; --line:#d9dee4; --soft:#eef1f4; --navy:#1f2a44; --a:#2f6db5; --b:#c8641b; --c:#7a8592; --bad:#a93226; }
+* { box-sizing: border-box; }
+body { margin:0; background:#fff; color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+main, header, footer { max-width:1180px; margin:0 auto; padding:0 20px; }
+header { padding-top:32px; border-bottom:2px solid var(--navy); padding-bottom:16px; }
+h1 { font-size:26px; line-height:1.25; margin:0 0 6px; color:var(--navy); }
+h2 { font-size:19px; margin:40px 0 4px; color:var(--navy); }
+h3 { font-size:14px; margin:0 0 2px; font-weight:600; }
+p { margin:4px 0 12px; max-width:78ch; }
+.sub { color:var(--muted); }
+a { color:var(--a); }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:24px 0 0; border:1px solid var(--line); }
+.tile { padding:14px 16px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); margin:0 -1px -1px 0; }
+.tile .l { font-size:13px; color:var(--muted); min-height:38px; line-height:1.4; }
+.tile .v { font-size:28px; font-weight:600; line-height:1.2; color:var(--navy); }
+.tile .v small { font-size:14px; font-weight:400; color:var(--muted); }
+.tile .n { font-size:12.5px; color:var(--muted); }
+.mark { font-weight:600; color:var(--ink); } .mark.no { color:var(--bad); }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:28px 36px; }
+.wide { grid-template-columns:3fr 2fr; }
+.controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin:8px 0 12px; font-size:14px; }
+select { font:inherit; padding:4px 8px; border:1px solid #aab3bd; border-radius:3px; background:#fff; color:var(--ink); max-width:100%; }
+label { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; max-width:100%; }
+.grid > *, .controls { min-width:0; }
+#tests, #programs { overflow-x:auto; }
+figure { margin:0; min-width:0; position:relative; }
+svg { display:block; width:100%; height:auto; overflow:visible; }
+svg text { font-size:12px; fill:var(--ink); font-family:inherit; }
+svg .ax { fill:var(--muted); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; margin:2px 0 4px; }
+.legend svg { width:26px; height:10px; display:inline-block; }
+.legend span { display:inline-flex; gap:6px; align-items:center; }
+details { font-size:13px; margin-top:6px; } summary { cursor:pointer; color:var(--muted); }
+.scroll { max-height:260px; overflow:auto; border:1px solid var(--line); margin-top:6px; }
+table { border-collapse:collapse; font-size:13.5px; width:100%; font-variant-numeric:tabular-nums; }
+th, td { padding:5px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+th { border-bottom:1.5px solid var(--ink); font-weight:600; background:#fff; position:sticky; top:0; }
+td.r, th.r { text-align:right; }
+.matrix { width:auto; border-collapse:separate; border-spacing:2px; }
+.matrix td, .matrix th { border:0; padding:0; font-size:12.5px; position:static; }
+.matrix td.x { width:52px; height:32px; text-align:center; vertical-align:middle; background:#dfe4ea; }
+.matrix td.f { background:var(--navy); color:#fff; font-weight:600; }
+.matrix th.row { text-align:right; padding-right:8px; font-weight:400; vertical-align:middle; }
+.matrix th.col { font-weight:400; text-align:center; vertical-align:top; padding-top:4px; max-width:54px; line-height:1.25; }
+#tip { position:fixed; pointer-events:none; background:#fff; border:1px solid #98a2ad; padding:6px 10px; font-size:13px; line-height:1.45; display:none; z-index:9; max-width:300px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+footer { margin-top:48px; padding-top:14px; padding-bottom:40px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+@media (max-width:860px) { .grid, .wide { grid-template-columns:1fr; } .tiles { grid-template-columns:1fr 1fr; } }
+@media (max-width:640px) { figure { overflow-x:auto; } figure > svg { min-width:480px; } #reserve > svg, #swing > svg { min-width:760px; } }
+@media (max-width:460px) { .tiles { grid-template-columns:1fr; } .tile .l { min-height:0; } .matrix td.x { width:36px; } }
+</style>
+</head>
+<body>
+<header>
+<h1>Connecting a 300 MW AI data center to a 2,000-bus grid</h1>
+<div class="sub">Walid Sherif Saeed · Results of the final design · <a href="../report/Portfolio_Report.pdf">Technical report</a> · <a href="../report/Executive_Brief.pdf">Two-page brief</a></div>
+</header>
+<main>
+<p style="margin-top:18px">The campus connects at Wadsworth 500 kV. 500 MW of solar and 300 MW of wind connect at Abilene 230 kV, without a battery. The grid is the synthetic ACTIVSg2000 case and many data are typical values, so the results rank alternatives and do not approve a real connection.</p>
+<div class="tiles" id="tiles"></div>
+
+<h2>Loss of the largest plant</h2>
+<p>The first schedule was chosen on cost alone and held too little reserve. The secured schedule holds enough for the loss of any plant. Click a point on the right to see its curve.</p>
+<div class="controls"><label>Operating block <select id="block"></select></label><label>Grid <select id="case"><option value="project">with the project</option><option value="grid">without the project</option></select></label></div>
+<div class="grid wide"><figure id="freq"></figure><figure id="lows"></figure></div>
+<div style="height:20px"></div>
+<figure id="reserve"></figure>
+
+<h2>Severe fault beside the converters</h2>
+<p>A fault with 0.0001 pu reactance at the Abilene connection, cleared after 83 ms. With the original settings the plant still supports the voltage when it returns, and the voltage passes 1.20 pu. The selected control withdraws the support once, at that moment. The right chart shows a circuit of the plant and the wind plant next to it on a network with 1.5 times the impedance. With the first current loop the two plants disturb each other and oscillate, so the loop was retuned.</p>
+<div class="controls"><label>Quantity <select id="fq"></select></label><label>Circuit model in <select id="prog"><option value="pscad">PSCAD</option><option value="matlab">MATLAB</option><option value="python">Python</option></select></label><span id="fk" class="controls" style="margin:0"></span></div>
+<div class="grid"><figure id="fault"></figure><figure id="circuit"></figure></div>
+<p class="sub" id="fnote" style="margin-top:10px"></p>
+
+<h2>Single outages</h2>
+<p>Every line and transformer was taken out of service once in all 24 blocks of the year. The figures show Plan F at the four main operating points.</p>
+<div class="grid"><figure id="load"></figure><figure id="volt"></figure></div>
+
+<h2>Campus standby supply</h2>
+<p>Generator capacity in MW left in one 50 MW block after each pair of losses during a utility outage, in the worst placement. Dark cells lose load.</p>
+<div class="grid"><figure><h3>First design, three trains of eleven generators</h3><div id="m1"></div></figure><figure><h3>Final design, four trains of ten generators</h3><div id="m2"></div></figure></div>
+
+<h2>Cost per year</h2>
+<p>All costs are compared with the grid without the project, except the campus supply and the shared measures. The shared measures are needed with or without the project and are not charged to it.</p>
+<div class="grid"><figure id="plans"></figure><figure id="levels"></figure></div>
+
+<h2>Campus load swings</h2>
+<p>Frequency movement for each megawatt of a campus load that swings steadily. Stabilizers on units of 200 MVA and above remove the peaks.</p>
+<div class="controls"><label>Operating condition <select id="sb"></select></label></div>
+<figure id="swing"></figure>
+
+<h2>Tests and checks of the final design</h2>
+<div class="grid"><div><h3>Tests on one common configuration</h3><div id="tests"></div></div><div><h3>Commercial programs against Python</h3><div id="programs"></div><p class="sub" style="margin-top:8px">The programs share the input data, so they check the calculation and not the data. The stability runs of the whole grid exist in Python only.</p></div></div>
+</main>
+<footer>Every number on this page is written by <code>gridstudy.reporting.dashboard</code> from the saved results. Limits: converter, governor, fault and cost data are typical values. The wind plant beside the connection needs the same control change. The loss of a whole plant can overload lines, with or without the project. The report explains all limits.</footer>
+<div id="tip" role="status"></div>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", INK = "#1f2933", GRID = "#e3e7ec", A = "#2f6db5", B = "#c8641b", C = "#7a8592", BAD = "#a93226", SOFT = "#c3cbd4";
+const el = (tag, at, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+const html = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
+const tip = $("tip");
+function showTip(ev, lines) {
+  tip.replaceChildren(); lines.forEach((l, i) => { const d = html("div", tip, l); if (!i) d.style.fontWeight = 600; });
+  tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(4, Math.min(innerWidth - w - 8, ev.clientX + 14)) + "px"; tip.style.top = Math.max(4, ev.clientY + 16 + h > innerHeight ? ev.clientY - h - 12 : ev.clientY + 16) + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function hover(node, lines) { node.setAttribute("tabindex", 0); node.setAttribute("aria-label", lines.join(". ")); node.addEventListener("pointermove", e => showTip(e, lines)); node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip({ clientX: r.right, clientY: r.top }, lines); }); node.addEventListener("blur", hideTip); }
+function ticks(lo, hi, n) { const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw * 0.999); const out = []; for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + 1e-9 * s; v += s) out.push(+v.toFixed(10)); return out; }
+const fmt = (v, d) => v === null || v === undefined ? "" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+function table(parent, head, rows, right = []) {
+  const t = html("table", parent), h = html("tr", html("thead", t)); head.forEach((x, i) => html("th", h, x, right.includes(i) ? "r" : ""));
+  const b = html("tbody", t); rows.forEach(r => { const tr = html("tr", b); r.forEach((x, i) => { const c = html("td", tr, x, right.includes(i) ? "r" : ""); if (x === "Missed") c.className = "mark no"; if (x === "Pass") c.className = "mark"; }); }); return t;
+}
+/* One frame for all plots: title, legend, axes, table view. */
+function frame(id, o) {
+  const f = $(id), open = f.querySelector("details")?.open; f.replaceChildren(); html("h3", f, o.title);
+  if (o.legend) { const l = html("div", f, undefined, "legend"); o.legend.forEach(s => { const i = html("span", l), g = el("svg", { viewBox: "0 0 26 10", "aria-hidden": "true" }, i);
+    if (s.kind === "bar") el("rect", { x: 4, y: 0, width: 18, height: 10, fill: s.color }, g); else if (s.kind === "dot") el("circle", { cx: 13, cy: 5, r: 4.5, fill: s.fill || s.color, stroke: s.color, "stroke-width": 1.5 }, g);
+    else el("line", { x1: 0, x2: 26, y1: 5, y2: 5, stroke: s.color, "stroke-width": 2.2, "stroke-dasharray": s.dash || "" }, g); i.append(s.name); }); }
+  const W = o.w || 560, H = o.h || 290, m = Object.assign({ l: 52, r: 14, t: 12, b: 42 }, o.m), svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.title }, f);
+  const lx = o.logx ? Math.log10 : v => v, ly = o.logy ? Math.log10 : v => v, [x0, x1] = o.x.map(lx), [y0, y1] = o.y.map(ly);
+  const X = v => m.l + (lx(v) - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (ly(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+  (o.yticks || ticks(o.y[0], o.y[1], 5)).forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: GRID }, svg); el("text", { x: m.l - 7, y: Y(v) + 4, "text-anchor": "end", class: "ax" }, svg, o.yfmt ? o.yfmt(v) : fmt(v, o.yd || 0)); });
+  if (o.xticks !== null) (o.xticks || ticks(o.x[0], o.x[1], 6)).forEach(v => el("text", { x: X(v), y: H - m.b + 17, "text-anchor": "middle", class: "ax" }, svg, o.xfmt ? o.xfmt(v) : String(v)));
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: "#98a2ad" }, svg);
+  if (o.xlabel) el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }, svg, o.xlabel);
+  if (o.ylabel) el("text", { x: 13, y: (m.t + H - m.b) / 2, "text-anchor": "middle", transform: `rotate(-90 13 ${(m.t + H - m.b) / 2})` }, svg, o.ylabel);
+  (o.shade || []).forEach(s => svg.insertBefore(el("rect", { x: X(s[0]), y: m.t, width: X(s[1]) - X(s[0]), height: H - m.t - m.b, fill: "#eef1f4" }), svg.firstChild));
+  const limits = () => (o.limits || []).forEach(l => { el("line", { x1: m.l, x2: W - m.r, y1: Y(l.v), y2: Y(l.v), stroke: l.color || BAD, "stroke-width": 1.2, "stroke-dasharray": "6 4" }, svg);
+    el("text", { x: l.left ? m.l + 6 : W - m.r - 2, y: Y(l.v) + (l.below ? 14 : -5), "text-anchor": l.left ? "start" : "end", style: `fill:${l.color || BAD}` }, svg, l.name); });
+  const view = (head, rows, right) => { const d = html("details", f); d.open = !!open; html("summary", d, "Show the numbers"); table(html("div", d, undefined, "scroll"), head, rows, right || head.map((_, i) => i).slice(1)); };
+  return { svg, X, Y, W, H, m, limits, view };
+}
+function lines(id, o) {
+  const q = Object.assign({}, o, { legend: o.series.length > 1 ? o.series : null }), p = frame(id, q); p.limits();
+  o.series.forEach(s => el("path", { d: s.y.map((v, i) => (i ? "L" : "M") + p.X(o.t[i]).toFixed(1) + " " + p.Y(v).toFixed(1)).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round" }, p.svg));
+  const cross = el("line", { y1: p.m.t, y2: p.H - p.m.b, stroke: "#98a2ad", visibility: "hidden" }, p.svg), dots = o.series.map(s => el("circle", { r: 4, fill: s.color, stroke: "#fff", "stroke-width": 1.5, visibility: "hidden" }, p.svg));
+  const area = el("rect", { x: p.m.l, y: p.m.t, width: p.W - p.m.l - p.m.r, height: p.H - p.m.t - p.m.b, fill: "transparent" }, p.svg);
+  area.addEventListener("pointermove", e => { const r = p.svg.getBoundingClientRect(), x = (e.clientX - r.left) * p.W / r.width; let k = 0; o.t.forEach((v, i) => { if (Math.abs(p.X(v) - x) < Math.abs(p.X(o.t[k]) - x)) k = i; });
+    cross.setAttribute("x1", p.X(o.t[k])); cross.setAttribute("x2", p.X(o.t[k])); cross.setAttribute("visibility", "visible");
+    o.series.forEach((s, i) => { dots[i].setAttribute("cx", p.X(o.t[k])); dots[i].setAttribute("cy", p.Y(s.y[k])); dots[i].setAttribute("visibility", "visible"); });
+    showTip(e, [`${o.t[k]} ${o.xunit}`, ...o.series.map(s => `${s.name}: ${o.tipfmt ? o.tipfmt(s.y[k]) : fmt(s.y[k], o.d)} ${o.unit}`)]); });
+  area.addEventListener("pointerleave", () => { hideTip(); [cross, ...dots].forEach(n => n.setAttribute("visibility", "hidden")); });
+  p.view([o.xlabel, ...o.series.map(s => s.name)], o.t.map((v, i) => [String(v), ...o.series.map(s => o.tipfmt ? o.tipfmt(s.y[i]) : fmt(s.y[i], o.d))]));
+}
+function hbars(id, o) {
+  const rows = o.rows, h = 58, p = frame(id, { title: o.title, legend: o.legend, x: [0, o.max], y: [0, rows.length], h: 60 + h * rows.length, m: { l: 168, t: 8 }, yticks: [], xlabel: "million USD per year" });
+  rows.forEach((r, i) => { const top = p.m.t + i * h + 6; el("text", { x: p.m.l - 10, y: top + 25, "text-anchor": "end" }, p.svg, r[0]);
+    [[r[1], SOFT], [r[2], A]].forEach(([v, c], k) => { const w = Math.max(1.5, p.X(v) - p.X(0)), b = el("rect", { x: p.X(0), y: top + k * 21, width: w, height: 19, fill: c }, p.svg); hover(b, [r[0], `${o.legend[k].name}: ${fmt(v, o.d)} million USD per year`]); el("text", { x: p.X(0) + w + 6, y: top + k * 21 + 14 }, p.svg, fmt(v, o.d)); }); });
+  p.view(["", o.legend[0].name, o.legend[1].name], rows.map(r => [r[0], fmt(r[1], o.d), fmt(r[2], o.d)]));
+}
+function option(sel, value, text) { const o = html("option", sel, text); o.value = value; }
+
+/* tiles */
+D.tiles.forEach(([l, v, u, before, limit, ok]) => { const t = html("div", $("tiles"), undefined, "tile"); html("div", t, l, "l"); const x = html("div", t, v + " ", "v"); html("small", x, u); const n = html("div", t, undefined, "n");
+  if (ok !== null) { html("span", n, ok ? "✓ Met" : "✗ Missed", ok ? "mark" : "mark no"); n.append(`, ${limit}. ${before[0].toUpperCase() + before.slice(1)}`); } else n.textContent = before[0].toUpperCase() + before.slice(1); });
+
+/* frequency */
+const F = D.frequency; F.blocks.forEach((b, i) => option($("block"), i, b.name)); $("block").value = 5;
+function drawFrequency() {
+  const t = +$("block").value, c = $("case").value, b = F.blocks[t], s = [{ name: "secured schedule", color: A, y: b[c].f }];
+  if (t === 5) s.unshift({ name: "first schedule", color: B, dash: "9 4 2 4", y: F.first[c] });
+  lines("freq", { title: `Loss of ${b[c].lost}`, t: F.t, series: s, x: [0, 30], y: [t === 5 ? 58 : 59.2, 60.05], yd: 1, d: 3, unit: "Hz", xunit: "s", xlabel: "time (s)", ylabel: "grid frequency (Hz)", limits: [{ v: 59.3, name: "59.3 Hz limit", below: t !== 5 }], h: 310 });
+  const p = frame("lows", { title: "Lowest frequency in each block", w: 400, h: 310, x: [-0.6, 23.6], y: [59.28, Math.max(...F.blocks.map(b => Math.max(b.project.low, b.grid.low))) + 0.02], yd: 2, m: { l: 62, b: 42 }, xticks: [3.5, 11.5, 19.5], xfmt: v => ["summer", "winter", "mild, windy"][(v - 3.5) / 8], xlabel: "three-hour blocks of three days", ylabel: "frequency (Hz)" }); p.limits();
+  [7.5, 15.5].forEach(v => el("line", { x1: p.X(v), x2: p.X(v), y1: p.m.t, y2: p.H - p.m.b, stroke: GRID, "stroke-width": 1.5 }, p.svg));
+  el("line", { x1: p.m.l, x2: p.W - p.m.r, y1: p.Y(59.3), y2: p.Y(59.3), stroke: BAD, "stroke-dasharray": "6 4" }, p.svg);
+  F.blocks.forEach((x, i) => { const g = el("g", { style: "cursor:pointer" }, p.svg); el("circle", { cx: p.X(i), cy: p.Y(x[c].low), r: 9, fill: "transparent" }, g); el("circle", { cx: p.X(i), cy: p.Y(x[c].low), r: i === t ? 6 : 4.2, fill: i === t ? A : "#fff", stroke: A, "stroke-width": 1.8 }, g);
+    hover(g, [x.name, `${x[c].low.toFixed(3)} Hz after the loss of ${x[c].lost}`]); const pick = () => { $("block").value = i; hideTip(); drawFrequency(); }; g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter") pick(); }); });
+  p.view(["block", "with the project (Hz)", "without (Hz)"], F.blocks.map(x => [x.name, x.project.low.toFixed(3), x.grid.low.toFixed(3)]));
+}
+$("block").onchange = $("case").onchange = drawFrequency;
+(function () {
+  const top = Math.max(...F.blocks.map(b => b.reserve)), p = frame("reserve", { title: "Reserve held against the largest loss, Plan F", legend: [{ name: "reserve that governors can deliver", color: SOFT, kind: "bar" }, { name: "largest loss", color: INK }], w: 1140, h: 230, x: [-0.6, 23.6], y: [0, top * 1.05], yd: 1, xticks: [3.5, 11.5, 19.5], xfmt: v => ["summer peak day", "winter day", "mild and windy day"][(v - 3.5) / 8], m: { b: 28 }, ylabel: "power (GW)" });
+  F.blocks.forEach((b, i) => { const w = p.X(1) - p.X(0), g = el("g", {}, p.svg); el("rect", { x: p.X(i) - w * 0.4, y: p.Y(b.reserve), width: w * 0.8, height: p.Y(0) - p.Y(b.reserve), fill: SOFT }, g); el("line", { x1: p.X(i) - w * 0.4, x2: p.X(i) + w * 0.4, y1: p.Y(b.loss), y2: p.Y(b.loss), stroke: INK, "stroke-width": 2.4 }, g);
+    hover(g, [b.name, `reserve ${b.reserve.toFixed(2)} GW`, `largest loss ${b.loss.toFixed(2)} GW`]); });
+  p.view(["block", "reserve (GW)", "largest loss (GW)"], F.blocks.map(b => [b.name, b.reserve.toFixed(2), b.loss.toFixed(2)]));
+})();
+
+/* severe fault */
+const Q = { v: ["Voltage at the connection", "voltage (pu)", "pu", 3, [0, 1.5], [{ v: 1.2, name: "1.20 pu limit" }], 1], i: ["Plant current", "current (pu of 880 MVA)", "pu", 3, [0, 1.5], [{ v: 1.3, name: "1.30 pu limit" }], 1], p: ["Active power", "active power (MW)", "MW", 0, [-200, 900], [], 0], q: ["Reactive power", "reactive power (Mvar)", "Mvar", 0, [-900, 600], [], 0] };
+for (const k in Q) option($("fq"), k, Q[k][0].toLowerCase());
+const S = { improved: { color: B, dash: "9 4 2 4" }, once_1ms: { color: A } }, L = { selected_first_loop: { color: C, dash: "4 3" }, selected_weaker: { color: A } }, on = { improved: true, once_1ms: true };
+Object.keys(S).forEach(k => { const l = html("label", $("fk")), c = html("input", l); c.type = "checkbox"; c.checked = on[k]; l.append(D.fault.names[k]); c.onchange = () => { on[k] = c.checked; drawFault(); }; });
+function drawFault() {
+  const [title, yl, unit, d, , lim, yd] = Q[$("fq").value], q = $("fq").value, keys = Object.keys(S).filter(k => on[k]), all = Object.keys(S).flatMap(k => D.fault.network[k][q]);
+  const y = q === "v" || q === "i" ? [0, 1.5] : [Math.min(0, Math.floor(Math.min(...all) / 100) * 100), Math.ceil(Math.max(...all) / 100) * 100];
+  lines("fault", { title: title + ", network model", t: D.fault.t, series: keys.map(k => ({ name: D.fault.names[k], y: D.fault.network[k][q], ...S[k] })), x: [-20, 200], y, yd, d, unit, xunit: "ms", xticks: [0, 50, 100, 150, 200], xlabel: "time after the fault starts (ms)", ylabel: yl, limits: lim, shade: [[0, 83]] });
+  const prog = $("prog").value, c = D.fault.circuit[prog];
+  lines("circuit", { title: "Voltage at the plant terminal, weaker network, circuit model in " + { pscad: "PSCAD", matlab: "MATLAB", python: "Python" }[prog], t: D.fault.tc, series: Object.keys(L).map(k => ({ name: D.fault.loops[k], y: c[k], ...L[k] })), x: [60, 200], y: [0, 1.5], yd: 1, d: 3, unit: "pu", xunit: "ms", xticks: [75, 100, 125, 150, 175, 200], xlabel: "time after the fault starts (ms)", ylabel: "voltage (pu)", shade: [[60, 83]] });
+}
+$("fnote").textContent = D.fault.note;
+$("fq").onchange = $("prog").onchange = drawFault;
+
+/* outages */
+(function () {
+  const o = D.outages, name = v => o[v].name.replace("high renewables, low load", "high renewables"), base = { x: [-0.5, 3.5], xticks: [0, 1, 2, 3], xfmt: name, h: 270, m: { b: 28, l: 56 } };
+  let p = frame("load", { ...base, title: "Highest loading after any outage", y: [90, 120], ylabel: "% of rating", legend: [{ name: "before the added ratings", color: B, fill: "#fff", kind: "dot" }, { name: "final", color: A, kind: "dot" }], limits: [{ v: 100, name: "rating" }, { v: 95, name: "target", color: "#5b6672" }] }); p.limits();
+  o.forEach((r, i) => [[r.before, B, "#fff", -0.1, "before"], [r.after, A, A, 0.1, "final"]].forEach(([v, c, f, dx, n]) => hover(el("circle", { cx: p.X(i + dx), cy: p.Y(v), r: 6, fill: f, stroke: c, "stroke-width": 2 }, p.svg), [r.name, `${n}: ${v.toFixed(2)} %`, `${fmt(r.cases, 0)} outages`])));
+  p.view(["condition", "before (%)", "final (%)", "outages"], o.map(r => [r.name, r.before.toFixed(2), r.after.toFixed(2), fmt(r.cases, 0)]));
+  p = frame("volt", { ...base, title: "Range of voltage after any outage, final design", y: [0.88, 1.12], yd: 2, ylabel: "voltage (pu)", yticks: [0.9, 0.95, 1, 1.05, 1.1], limits: [{ v: 1.1, name: "1.10 pu limit" }, { v: 0.9, name: "0.90 pu limit", below: true }] }); p.limits();
+  o.forEach((r, i) => { hover(el("line", { x1: p.X(i), x2: p.X(i), y1: p.Y(r.low), y2: p.Y(r.high), stroke: A, "stroke-width": 10 }, p.svg), [r.name, `${r.low.toFixed(3)} to ${r.high.toFixed(3)} pu`]); el("text", { x: p.X(i) + 11, y: p.Y(r.low) - 2 }, p.svg, r.low.toFixed(3)); el("text", { x: p.X(i) + 11, y: p.Y(r.high) + 12 }, p.svg, r.high.toFixed(3)); });
+  p.view(["condition", "lowest (pu)", "highest (pu)"], o.map(r => [r.name, r.low.toFixed(4), r.high.toFixed(4)]));
+})();
+
+/* standby */
+[["m1", "first"], ["m2", "revised"]].forEach(([id, key]) => {
+  const t = html("table", $(id), undefined, "matrix"), k = D.standby.kinds, cap = s => s[0].toUpperCase() + s.slice(1);
+  D.standby[key].forEach((row, i) => { const tr = html("tr", t); html("th", tr, cap(k[i]), "row"); row.forEach(([mw, bad, n], j) => { const c = html("td", tr, fmt(mw, 0), bad ? "x f" : "x"); hover(c, [`${cap(k[j])} and ${k[i]}`, `${fmt(mw, 1)} MW left, 50 MW needed`, bad ? `${fmt(bad, 0)} of ${fmt(n, 0)} placements lose load` : `all ${fmt(n, 0)} placements supplied`]); }); });
+  const tr = html("tr", t); html("th", tr); k.forEach(x => html("th", tr, cap(x).replace("transformer", "transf.").replace("LV critical", "LV").replace("Generator switchgear section", "Gen. section"), "col"));
+});
+
+/* cost */
+const CL = [{ name: "first design", color: SOFT, kind: "bar" }, { name: "final design", color: A, kind: "bar" }];
+hbars("plans", { title: "Grid cost of each plan, before plant capital", rows: D.costs.plans, legend: CL, max: 70, d: 2 });
+hbars("levels", { title: "Cost of the final design by who pays", rows: D.costs.levels, legend: CL, max: 300, d: 1 });
+
+/* swings */
+Object.keys(D.swings).forEach(k => option($("sb"), k, k)); $("sb").value = "system peak";
+function drawSwing() { const s = D.swings[$("sb").value];
+  lines("swing", { title: "Largest frequency movement on the grid", t: s.hz, series: [{ name: "without stabilizers", color: B, dash: "9 4 2 4", y: s.none }, { name: "with stabilizers", color: A, y: s.pss }], logx: true, logy: true, w: 1140, h: 300, x: [0.05, 3], y: [0.01, 10], yticks: [0.01, 0.1, 1, 10], yfmt: String, xticks: [0.05, 0.1, 0.2, 0.5, 1, 2, 3], tipfmt: v => String(+v.toPrecision(3)), unit: "mHz/MW", xunit: "Hz", xlabel: "frequency of the campus swing (Hz)", ylabel: "mHz per MW" }); }
+$("sb").onchange = drawSwing;
+
+table($("tests"), ["Test", "Result", "Limit", "Status"], D.tests);
+table($("programs"), ["Program", "Run on the final design", "Largest difference"], D.programs);
+drawFrequency(); drawFault(); drawSwing();
+</script>
+</body>
+</html>

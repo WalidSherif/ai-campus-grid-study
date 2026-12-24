@@ -1,0 +1,49 @@
+block,case,support,outage,label,min_voltage,max_voltage,bank_opened_mvar,violations
+"high renewables, low load",reference,peak devices off,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.8868544476038444,1.0463798333193537,0.0,3
+"high renewables, low load",reference,peak devices off,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9598212884843771,1.104232996043911,0.0,1
+"high renewables, low load",reference,peak devices off,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9593490584715332,1.0822698616619901,0.0,0
+"high renewables, low load",reference,peak devices off,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.910186537377004,1.046376054982203,0.0,0
+"high renewables, low load",reference,all devices on,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9634054121313459,1.0490022926292366,0.0,0
+"high renewables, low load",reference,all devices on,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9633857429313955,1.0490020702456513,0.0,0
+"high renewables, low load",reference,all devices on,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9634080630716381,1.0877567370572465,0.0,0
+"high renewables, low load",reference,all devices on,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9633904106896161,1.1589407406428198,0.0,1
+"high renewables, low load",reference,"all devices on, bank at Alice switched",748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9634054121313459,1.0490022926292366,0.0,0
+"high renewables, low load",reference,"all devices on, bank at Alice switched",63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9633857429313955,1.0490020702456513,0.0,0
+"high renewables, low load",reference,"all devices on, bank at Alice switched",607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9634080630716381,1.0877567370572465,0.0,0
+"high renewables, low load",reference,"all devices on, bank at Alice switched",618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9261410615801322,1.0489986143298788,70.0,0
+"high renewables, low load",F,peak devices off,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.8870985293215148,1.043312222018482,0.0,3
+"high renewables, low load",F,peak devices off,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.959956743981935,1.1010926480557828,0.0,1
+"high renewables, low load",F,peak devices off,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9594785565779316,1.0824494841399188,0.0,0
+"high renewables, low load",F,peak devices off,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9104225588535907,1.0433133496793412,0.0,0
+"high renewables, low load",F,all devices on,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9646151026570754,1.0455500114929117,0.0,0
+"high renewables, low load",F,all devices on,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9645984133898162,1.045551570163276,0.0,0
+"high renewables, low load",F,all devices on,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9646190053918307,1.0879997632503564,0.0,0
+"high renewables, low load",F,all devices on,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9646020303985563,1.1592086686856393,0.0,1
+"high renewables, low load",F,"all devices on, bank at Alice switched",748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9646151026570754,1.0455500114929117,0.0,0
+"high renewables, low load",F,"all devices on, bank at Alice switched",63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9645984133898162,1.045551570163276,0.0,0
+"high renewables, low load",F,"all devices on, bank at Alice switched",607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9646190053918307,1.0879997632503564,0.0,0
+"high renewables, low load",F,"all devices on, bank at Alice switched",618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9263747325531966,1.0455476710977836,70.0,0
+lightest load,reference,peak devices off,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.934086292521306,1.0458661789942036,0.0,0
+lightest load,reference,peak devices off,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9697449985457658,1.089154624992476,0.0,0
+lightest load,reference,peak devices off,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9691207027114931,1.1009673202409607,0.0,1
+lightest load,reference,peak devices off,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.945737670793438,1.045221865891064,0.0,0
+lightest load,reference,all devices on,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9802801890288712,1.048002192590319,0.0,0
+lightest load,reference,all devices on,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9817698054656501,1.0479342369080362,0.0,0
+lightest load,reference,all devices on,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9816428000903644,1.0471369350151343,0.0,0
+lightest load,reference,all devices on,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9501484408635809,1.0480443852456882,0.0,0
+lightest load,reference,"all devices on, bank at Alice switched",748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9802801890288712,1.048002192590319,0.0,0
+lightest load,reference,"all devices on, bank at Alice switched",63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9817698054656501,1.0479342369080362,0.0,0
+lightest load,reference,"all devices on, bank at Alice switched",607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9816428000903644,1.0471369350151343,0.0,0
+lightest load,reference,"all devices on, bank at Alice switched",618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9501484408635809,1.0480443852456882,0.0,0
+lightest load,F,peak devices off,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9343678392940356,1.0456635584362657,0.0,0
+lightest load,F,peak devices off,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9677012150786464,1.0889505359991714,0.0,0
+lightest load,F,peak devices off,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.9685773398516625,1.1007619334411542,0.0,1
+lightest load,F,peak devices off,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9459409184337191,1.0450250432556405,0.0,0
+lightest load,F,all devices on,748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9804005910157741,1.047941284514136,0.0,0
+lightest load,F,all devices on,63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9818965374856641,1.047893357575439,0.0,0
+lightest load,F,all devices on,607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.981769551692588,1.0470875158640145,0.0,0
+lightest load,F,all devices on,618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9503653089800683,1.0480002729569737,0.0,0
+lightest load,F,"all devices on, bank at Alice switched",748,"Line 4129 PREMONT 0 - 4176 BRUNI 1 0 (115/115 kV, 147 MVA)",0.9804005910157741,1.047941284514136,0.0,0
+lightest load,F,"all devices on, bank at Alice switched",63,"Line 1067 BIG SPRING 7 0 - 1034 BIG SPRING 4 0 (115/115 kV, 98 MVA)",0.9818965374856641,1.047893357575439,0.0,0
+lightest load,F,"all devices on, bank at Alice switched",607,"Line 4044 FALCON HEIGHTS 1 0 - 4119 ROMA 0 (115/115 kV, 221 MVA)",0.981769551692588,1.0470875158640145,0.0,0
+lightest load,F,"all devices on, bank at Alice switched",618,"Line 4127 ALICE 0 - 4051 BISHOP 0 (115/115 kV, 221 MVA)",0.9503653089800683,1.0480002729569737,0.0,0

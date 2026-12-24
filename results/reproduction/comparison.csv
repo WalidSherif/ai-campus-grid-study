@@ -1,0 +1,887 @@
+file,kind,status,worst,field,changed
+ai_load/ride_through.csv,result,not regenerated,,,0
+ai_load/swing_response.csv,result,not regenerated,,,0
+ai_load/swing_time.csv,result,not regenerated,,,0
+ai_load/waves/high_renewables_low_load__counts_dips__campus.npz,result,not regenerated,,,0
+ai_load/waves/high_renewables_low_load__leaves__area.npz,result,not regenerated,,,0
+ai_load/waves/high_renewables_low_load__leaves__campus.npz,result,not regenerated,,,0
+ai_load/waves/high_renewables_low_load__returns__campus.npz,result,not regenerated,,,0
+ai_load/waves/high_renewables_low_load__stays_connected__campus.npz,result,not regenerated,,,0
+ai_load/waves/swing__system_peak__200_MVA_and_above__0.584__sine.npz,result,not regenerated,,,0
+ai_load/waves/swing__system_peak__200_MVA_and_above__0.584__square.npz,result,not regenerated,,,0
+ai_load/waves/swing__system_peak__none__0.200__sine.npz,result,not regenerated,,,0
+ai_load/waves/swing__system_peak__none__0.584__sine.npz,result,not regenerated,,,0
+ai_load/waves/swing__system_peak__none__0.584__square.npz,result,not regenerated,,,0
+ai_load/waves/system_peak__counts_dips__campus.npz,result,not regenerated,,,0
+ai_load/waves/system_peak__leaves__area.npz,result,not regenerated,,,0
+ai_load/waves/system_peak__leaves__campus.npz,result,not regenerated,,,0
+ai_load/waves/system_peak__returns__campus.npz,result,not regenerated,,,0
+ai_load/waves/system_peak__stays_connected__campus.npz,result,not regenerated,,,0
+base/n1_status.csv,result,equal,0.0,,0
+base/n1_violations.csv,result,equal,0.0,,0
+base/summary.json,result,equal,0.0,,0
+campus/arc_flash.csv,result,equal,0.0,,0
+campus/coordination.csv,result,equal,0.0,,0
+campus/faults.csv,result,equal,0.0,,0
+campus/generator_steps.csv,result,equal,0.0,,0
+campus/harmonics.csv,result,equal,0.0,,0
+campus/loadflow.csv,result,equal,0.0,,0
+campus/path_outages.csv,result,equal,0.0,,0
+campus/redundancy.csv,result,equal,0.0,,0
+campus/scan.csv,result,equal,0.0,,0
+campus/sizing.csv,result,equal,0.0,,0
+campus/summary.json,result,equal,0.0,,0
+campus/transfers.csv,result,equal,0.0,,0
+campus/transformer_outages.csv,result,equal,0.0,,0
+campus_voltage/attribution.csv,result,equal,0.0,,0
+campus_voltage/blocks.csv,result,equal,0.0,,0
+campus_voltage/intact.csv,result,equal,0.0,,0
+campus_voltage/outages.csv,result,equal,0.0,,0
+campus_voltage/plan_C/attribution.csv,result,equal,0.0,,0
+campus_voltage/plan_C/blocks.csv,result,equal,0.0,,0
+campus_voltage/plan_C/intact.csv,result,equal,0.0,,0
+campus_voltage/plan_C/outages.csv,result,equal,0.0,,0
+campus_voltage/plan_C/summary.json,result,equal,0.0,,0
+campus_voltage/plan_F/attribution.csv,result,equal,0.0,,0
+campus_voltage/plan_F/blocks.csv,result,equal,0.0,,0
+campus_voltage/plan_F/intact.csv,result,equal,0.0,,0
+campus_voltage/plan_F/outages.csv,result,equal,0.0,,0
+campus_voltage/plan_F/summary.json,result,equal,0.0,,0
+campus_voltage/summary.json,result,equal,0.0,,0
+dispatch_check/balance.csv,result,equal,0.0,,0
+dispatch_check/damping.csv,result,equal,0.0,,0
+dispatch_check/input.json,result,equal,0.0,,0
+dispatch_check/raised.csv,result,equal,0.0,,0
+dispatch_check/reserve.csv,result,equal,0.0,,0
+dispatch_check/reserve_reference.csv,result,equal,0.0,,0
+dispatch_check/swing_response.csv,result,equal,0.0,,0
+dispatch_check/swing_time.csv,result,equal,0.0,,0
+dispatch_check/trip_raised.csv,result,equal,0.0,,0
+dispatch_check/trips.csv,result,equal,0.0,,0
+dispatch_check/waves/swing__system_peak__200_MVA_and_above__0.578__square.npz,result,equal,0.0,,0
+dispatch_check/waves/swing__system_peak__none__0.578__square.npz,result,equal,0.0,,0
+dispatch_check/waves/system_peak__grid__as_planned__largest_unit_trip.npz,result,equal,0.0,,0
+dispatch_check/waves/system_peak__project__as_planned__largest_unit_trip.npz,result,equal,0.0,,0
+dispatch_check/waves/system_peak__project__reserve_spread__largest_unit_trip.npz,result,equal,0.0,,0
+dispatch_check/waves/system_peak__project__reserve_spread_and_raised__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/events.csv,result,not regenerated,,,0
+dynamics/events_long.csv,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFL_battery__campus_load_rejection.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFL_battery__fault_at_campus_POI.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFL_battery__fault_at_renewable_POI.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFL_battery__largest_unit_trip.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFL_battery__renewable_plant_trip.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFM_battery__campus_load_rejection.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFM_battery__fault_at_campus_POI.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFM_battery__fault_at_renewable_POI.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFM_battery__largest_unit_trip.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__GFM_battery__renewable_plant_trip.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__grid_alone__fault_at_campus_POI.npz,result,equal,0.0,,0
+dynamics/waves/high_renewables_low_load__grid_alone__fault_at_renewable_POI.npz,result,equal,0.0,,0
+dynamics/waves/high_renewables_low_load__grid_alone__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/waves/high_renewables_low_load__no_battery__campus_load_rejection.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__no_battery__fault_at_campus_POI.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__no_battery__fault_at_renewable_POI.npz,result,not regenerated,,,0
+dynamics/waves/high_renewables_low_load__no_battery__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/waves/high_renewables_low_load__no_battery__renewable_plant_trip.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__GFL_battery__campus_load_rejection.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFL_battery__fault_at_campus_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFL_battery__fault_at_renewable_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFL_battery__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFL_battery__largest_unit_trip__60s.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__GFL_battery__renewable_plant_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFM_battery__campus_load_rejection.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFM_battery__fault_at_campus_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFM_battery__fault_at_renewable_POI.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__GFM_battery__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFM_battery__largest_unit_trip__60s.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__GFM_battery__renewable_plant_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__GFM_battery__renewable_plant_trip__60s.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__grid_alone__fault_at_campus_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__grid_alone__fault_at_renewable_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__grid_alone__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__grid_alone__largest_unit_trip__60s.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__no_battery__campus_load_rejection.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__no_battery__fault_at_campus_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__no_battery__fault_at_renewable_POI.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__no_battery__largest_unit_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__no_battery__largest_unit_trip__60s.npz,result,not regenerated,,,0
+dynamics/waves/system_peak__no_battery__renewable_plant_trip.npz,result,equal,0.0,,0
+dynamics/waves/system_peak__no_battery__renewable_plant_trip__60s.npz,result,not regenerated,,,0
+economics/costs.csv,result,equal,0.0,,0
+economics/sensitivity.csv,result,equal,0.0,,0
+economics/summary.json,result,equal,0.0,,0
+emt/cases.csv,result,not regenerated,,,0
+emt/fault_plant/base.json,result,equal,0.0,,0
+emt/fault_plant/case.csv,result,equal,6.61e-15,improved,0
+emt/fault_plant/comparison.csv,result,within 0.1 %,8.59e-06,ring_50ms_pu,33
+emt/fault_plant/matlab_improved.csv,vendor export,missing,inf,,0
+emt/fault_plant/matlab_selected.csv,vendor export,missing,inf,,0
+emt/fault_plant/matlab_selected_160.csv,vendor export,missing,inf,,0
+emt/fault_plant/matlab_selected_first_loop.csv,vendor export,missing,inf,,0
+emt/fault_plant/matlab_selected_weaker.csv,vendor export,missing,inf,,0
+emt/fault_plant/pscad_improved.csv,vendor export,missing,inf,,0
+emt/fault_plant/pscad_selected.csv,vendor export,missing,inf,,0
+emt/fault_plant/pscad_selected_160.csv,vendor export,missing,inf,,0
+emt/fault_plant/pscad_selected_first_loop.csv,vendor export,missing,inf,,0
+emt/fault_plant/pscad_selected_half_step.csv,vendor export,missing,inf,,0
+emt/fault_plant/pscad_selected_weaker.csv,vendor export,missing,inf,,0
+emt/fault_plant/python_improved.npz,result,equal,2.97e-14,i_spike,0
+emt/fault_plant/python_selected.npz,result,equal,3.19e-16,i_spike,0
+emt/fault_plant/python_selected_160.npz,result,equal,3.19e-16,i_spike,0
+emt/fault_plant/python_selected_first_loop.npz,result,equal,6.77e-16,i_spike,0
+emt/fault_plant/python_selected_weaker.npz,result,equal,4.78e-16,i_spike,0
+emt/fault_plant/summary.json,result,different,0.0876,largest_difference.p_end,5
+emt/fault_plant/waves.npz,result,equal,0.0,,0
+emt/matlab/comparison_min_scr.csv,vendor export,not regenerated,,,0
+emt/matlab/dips.csv,vendor export,not regenerated,,,0
+emt/matlab/freeze.csv,vendor export,not regenerated,,,0
+emt/matlab/freeze_other_faults.csv,vendor export,not regenerated,,,0
+emt/matlab/min_scr.csv,vendor export,not regenerated,,,0
+emt/matlab/wave_event1_pwm0.csv,vendor export,not regenerated,,,0
+emt/matlab/wave_event1_pwm1.csv,vendor export,not regenerated,,,0
+emt/matlab/wave_event2_pwm0.csv,vendor export,not regenerated,,,0
+emt/matlab/wave_event2_pwm1.csv,vendor export,not regenerated,,,0
+emt/min_scr.csv,result,not regenerated,,,0
+emt/pscad/comparison_dips.csv,result,not regenerated,,,0
+emt/pscad/min_scr.csv,result,not regenerated,,,0
+emt/pscad/scr_runs.csv,result,not regenerated,,,0
+emt/pscad/wave_dip.csv,result,not regenerated,,,0
+emt/pscad/wave_pwm.csv,result,not regenerated,,,0
+emt/pulses.csv,result,not regenerated,,,0
+emt/site_dip.csv,result,not regenerated,,,0
+emt/site_matched.csv,result,not regenerated,,,0
+emt/summary.json,result,not regenerated,,,0
+emt/waves.npz,result,not regenerated,,,0
+etap/AF_2002/BusArcFlash.csv,result,not regenerated,,,0
+etap/AF_2002/DBVersion.csv,result,not regenerated,,,0
+etap/AF_2002/Headr.csv,result,not regenerated,,,0
+etap/AF_2002/IAdjustments.csv,result,not regenerated,,,0
+etap/AF_2002/IAFHRLevel.csv,result,not regenerated,,,0
+etap/AF_2002/IAFStudyCase.csv,vendor export,missing,inf,,0
+etap/AF_2002/IBus.csv,result,not regenerated,,,0
+etap/AF_2002/IConnect.csv,result,not regenerated,,,0
+etap/AF_2002/IImp.csv,result,not regenerated,,,0
+etap/AF_2002/ILump.csv,result,not regenerated,,,0
+etap/AF_2002/ISCStudyCase.csv,vendor export,missing,inf,,0
+etap/AF_2002/Isummary.csv,result,not regenerated,,,0
+etap/AF_2002/IUtility.csv,result,not regenerated,,,0
+etap/AF_2002/IVRGloves.csv,result,not regenerated,,,0
+etap/AF_2002/IXFMR2.csv,result,not regenerated,,,0
+etap/AF_2002/PDArcFlash.csv,result,not regenerated,,,0
+etap/AF_2002/SCDSumInt.csv,result,not regenerated,,,0
+etap/AF_2002/SCDSumMom.csv,result,not regenerated,,,0
+etap/AF_2002/SCDuty.csv,result,not regenerated,,,0
+etap/AF_2002/SeqOfOperAF.csv,result,not regenerated,,,0
+etap/AF_2018/BusArcFlash.csv,result,not regenerated,,,0
+etap/AF_2018/DBVersion.csv,result,not regenerated,,,0
+etap/AF_2018/Headr.csv,result,not regenerated,,,0
+etap/AF_2018/IAdjustments.csv,result,not regenerated,,,0
+etap/AF_2018/IAFHRLevel.csv,result,not regenerated,,,0
+etap/AF_2018/IAFStudyCase.csv,vendor export,missing,inf,,0
+etap/AF_2018/IBus.csv,result,not regenerated,,,0
+etap/AF_2018/IConnect.csv,result,not regenerated,,,0
+etap/AF_2018/IImp.csv,result,not regenerated,,,0
+etap/AF_2018/ILump.csv,result,not regenerated,,,0
+etap/AF_2018/ISCStudyCase.csv,vendor export,missing,inf,,0
+etap/AF_2018/Isummary.csv,result,not regenerated,,,0
+etap/AF_2018/IUtility.csv,result,not regenerated,,,0
+etap/AF_2018/IVRGloves.csv,result,not regenerated,,,0
+etap/AF_2018/IXFMR2.csv,result,not regenerated,,,0
+etap/AF_2018/PDArcFlash.csv,result,not regenerated,,,0
+etap/AF_2018/SCDSumInt.csv,result,not regenerated,,,0
+etap/AF_2018/SCDSumMom.csv,result,not regenerated,,,0
+etap/AF_2018/SCDuty.csv,result,not regenerated,,,0
+etap/AF_2018/SeqOfOperAF.csv,result,not regenerated,,,0
+etap/comparison_arc_flash.csv,result,equal,0.0,,0
+etap/comparison_loadflow.csv,result,equal,0.0,,0
+etap/comparison_SC_ANSI.csv,result,equal,0.0,,0
+etap/comparison_SC_IEC_Max.csv,result,equal,0.0,,0
+etap/LF_Normal/Alert.csv,result,not regenerated,,,0
+etap/LF_Normal/BusLoadSummary.csv,result,not regenerated,,,0
+etap/LF_Normal/DBVersion.csv,result,not regenerated,,,0
+etap/LF_Normal/Headr.csv,result,not regenerated,,,0
+etap/LF_Normal/IAdjustments.csv,result,not regenerated,,,0
+etap/LF_Normal/IBus.csv,result,not regenerated,,,0
+etap/LF_Normal/IConnect.csv,result,not regenerated,,,0
+etap/LF_Normal/IDistEC.csv,result,not regenerated,,,0
+etap/LF_Normal/IImp.csv,result,not regenerated,,,0
+etap/LF_Normal/ILFStudyCase.csv,vendor export,missing,inf,,0
+etap/LF_Normal/ILumpLoad.csv,result,not regenerated,,,0
+etap/LF_Normal/Isummary.csv,result,not regenerated,,,0
+etap/LF_Normal/IXFMR2.csv,result,not regenerated,,,0
+etap/LF_Normal/LFOver.csv,result,not regenerated,,,0
+etap/LF_Normal/LFR.csv,result,not regenerated,,,0
+etap/LF_Normal/LFSourceLoad.csv,result,not regenerated,,,0
+etap/LF_Normal/LFSumBranch.csv,result,not regenerated,,,0
+etap/LF_Normal/LFSumLoss.csv,result,not regenerated,,,0
+etap/LF_Normal/LFSumTotal.csv,result,not regenerated,,,0
+etap/LF_Normal/LFUnder.csv,result,not regenerated,,,0
+etap/LF_Normal/Messages.csv,result,not regenerated,,,0
+etap/revised/comparison_faults.csv,result,equal,0.0,,0
+etap/revised/comparison_loadflow.csv,result,equal,0.0,,0
+etap/revised/LF_Revised/Alert.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/BusLoadSummary.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/DBVersion.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/Headr.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/IAdjustments.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/IBus.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/IConnect.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/IDistEC.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/IImp.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/ILFStudyCase.csv,vendor export,not regenerated,,,0
+etap/revised/LF_Revised/ILumpLoad.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/Isummary.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/IXFMR2.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/LFOver.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/LFR.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/LFSourceLoad.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/LFSumBranch.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/LFSumLoss.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/LFSumTotal.csv,result,not regenerated,,,0
+etap/revised/LF_Revised/Messages.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/ClippingCurrent.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/DBVersion.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/Headr.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/IAdjustments.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/IBus.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/IConnect.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/IImp.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/ILump.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/ISCStudyCase.csv,vendor export,not regenerated,,,0
+etap/revised/SC_IEC_Revised/Isummary.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/IUtility.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/IXFMR2.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/SCIECLG.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/SCIECLGSum1.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/SCIECLGSum2.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/SCIECLL.csv,result,not regenerated,,,0
+etap/revised/SC_IEC_Revised/SCIECLLG.csv,result,not regenerated,,,0
+etap/revised/summary.json,result,equal,0.0,,0
+etap/SC_ANSI/ClippingCurrent.csv,result,not regenerated,,,0
+etap/SC_ANSI/DBVersion.csv,result,not regenerated,,,0
+etap/SC_ANSI/Headr.csv,result,not regenerated,,,0
+etap/SC_ANSI/IAdjustments.csv,result,not regenerated,,,0
+etap/SC_ANSI/IBus.csv,result,not regenerated,,,0
+etap/SC_ANSI/IConnect.csv,result,not regenerated,,,0
+etap/SC_ANSI/IImp.csv,result,not regenerated,,,0
+etap/SC_ANSI/ILump.csv,result,not regenerated,,,0
+etap/SC_ANSI/ISCStudyCase.csv,vendor export,missing,inf,,0
+etap/SC_ANSI/Isummary.csv,result,not regenerated,,,0
+etap/SC_ANSI/IUtility.csv,result,not regenerated,,,0
+etap/SC_ANSI/IXFMR2.csv,result,not regenerated,,,0
+etap/SC_ANSI/SCLG.csv,result,not regenerated,,,0
+etap/SC_ANSI/SCLGSum1.csv,result,not regenerated,,,0
+etap/SC_ANSI/SCLGSum2.csv,result,not regenerated,,,0
+etap/SC_ANSI/SCLL.csv,result,not regenerated,,,0
+etap/SC_ANSI/SCLLG.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/ClippingCurrent.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/DBVersion.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/Headr.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/IAdjustments.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/IBus.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/IConnect.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/IImp.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/ILump.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/ISCStudyCase.csv,vendor export,missing,inf,,0
+etap/SC_IEC_Max/Isummary.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/IUtility.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/IXFMR2.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/SCIECLG.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/SCIECLGSum1.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/SCIECLGSum2.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/SCIECLL.csv,result,not regenerated,,,0
+etap/SC_IEC_Max/SCIECLLG.csv,result,not regenerated,,,0
+fault_benchmark/andes_fixed_power_3cycle.csv,result,not regenerated,,,0
+fault_benchmark/andes_leakage_flux_3cycle.csv,result,not regenerated,,,0
+fault_benchmark/andes_leakage_flux_5cycle.csv,result,not regenerated,,,0
+fault_benchmark/andes_winding_3cycle.csv,result,not regenerated,,,0
+fault_benchmark/andes_winding_5cycle.csv,result,not regenerated,,,0
+fault_benchmark/load_response.csv,result,not regenerated,,,0
+fault_benchmark/machine_inputs.csv,result,not regenerated,,,0
+fault_benchmark/powerfactory_balance.csv,result,not regenerated,,,0
+fault_benchmark/powerfactory_sweep.csv,result,not regenerated,,,0
+fault_benchmark/summary.json,result,not regenerated,,,0
+fault_benchmark/trials.csv,result,not regenerated,,,0
+fault_benchmark/waveforms.csv,result,not regenerated,,,0
+fault_benchmark/winding_parameters.csv,result,not regenerated,,,0
+fault_study/andes_first_step.csv,result,equal,0.0,,0
+fault_study/base_audit.csv,result,equal,0.0,,0
+fault_study/conditioning.csv,result,equal,0.0,,0
+fault_study/current_loop.csv,result,equal,0.0,,0
+fault_study/currents.csv,result,not regenerated,,,0
+fault_study/emt_check.csv,result,equal,0.0,,0
+fault_study/emt_equivalent.json,result,equal,0.0,,0
+fault_study/existence_boundary.csv,result,equal,0.0,,0
+fault_study/mitigations.csv,result,equal,0.0,,0
+fault_study/root_cause.json,result,within 0.1 %,2.6880203674127077e-05,proof.smallest_residual,0
+fault_study/selection.json,result,equal,0.0,,0
+fault_study/sensitivity.csv,result,not regenerated,,,0
+fault_study/solver_validation.csv,result,equal,8.74e-10,v_campus_largest_error,0
+fault_study/step_check.csv,result,equal,0.0,,0
+fault_study/stress.csv,result,equal,0.0,,0
+fault_study/summary.json,result,not regenerated,,,0
+fault_study/waves/all_regc.npz,result,equal,0.0,,0
+fault_study/waves/block.npz,result,equal,0.0,,0
+fault_study/waves/coordinated.npz,result,equal,0.0,,0
+fault_study/waves/emt_improved.npz,result,equal,0.0,,0
+fault_study/waves/emt_once.npz,result,equal,0.0,,0
+fault_study/waves/emt_quick.npz,result,equal,0.0,,0
+fault_study/waves/emt_quick_k1.npz,result,equal,0.0,,0
+fault_study/waves/emt_quick_k3.npz,result,equal,0.0,,0
+fault_study/waves/emt_quick_over.npz,result,equal,0.0,,0
+fault_study/waves/fast.npz,result,equal,0.0,,0
+fault_study/waves/fast_over.npz,result,equal,0.0,,0
+fault_study/waves/gfm_12.npz,result,equal,0.0,,0
+fault_study/waves/gfm_20.npz,result,equal,0.0,,0
+fault_study/waves/gfm_windup.npz,result,equal,0.0,,0
+fault_study/waves/imax_11.npz,result,equal,0.0,,0
+fault_study/waves/imax_12.npz,result,equal,0.0,,0
+fault_study/waves/improved.npz,result,equal,0.0,,0
+fault_study/waves/interface.npz,result,equal,0.0,,0
+fault_study/waves/k0.npz,result,equal,0.0,,0
+fault_study/waves/k1.npz,result,equal,0.0,,0
+fault_study/waves/k1_fast.npz,result,equal,0.0,,0
+fault_study/waves/k1_fast_over.npz,result,equal,0.0,,0
+fault_study/waves/k1_fast_over_direct.npz,result,equal,0.0,,0
+fault_study/waves/k1_over.npz,result,equal,0.0,,0
+fault_study/waves/k3.npz,result,equal,0.0,,0
+fault_study/waves/once.npz,result,equal,0.0,,0
+fault_study/waves/original.npz,result,equal,0.0,,0
+fault_study/waves/original_bases.npz,result,equal,0.0,,0
+fault_study/waves/original_coordinated.npz,result,equal,0.0,,0
+fault_study/waves/original_project_105.npz,result,equal,0.0,,0
+fault_study/waves/over.npz,result,equal,0.0,,0
+fault_study/waves/p_priority.npz,result,equal,0.0,,0
+fault_study/waves/quick.npz,result,equal,0.0,,0
+fault_study/waves/quick_coordinated.npz,result,equal,0.0,,0
+fault_study/waves/quick_k1.npz,result,equal,0.0,,0
+fault_study/waves/quick_k3.npz,result,equal,0.0,,0
+fault_study/waves/quick_over.npz,result,equal,0.0,,0
+fault_study/waves/ramp_1.npz,result,equal,0.0,,0
+fault_study/waves/ramp_2.npz,result,equal,0.0,,0
+fault_study/waves/ramp_5.npz,result,equal,0.0,,0
+integrated/converter_base.csv,result,missing,inf,,0
+integrated/damping.csv,result,not regenerated,,,0
+integrated/events.csv,result,not regenerated,,,0
+integrated/fault_candidates.csv,result,not regenerated,,,0
+integrated/fault_circuit.csv,result,not regenerated,,,0
+integrated/fault_current_lag.csv,result,missing,inf,,0
+integrated/fault_current_loop.csv,result,missing,inf,,0
+integrated/fault_strength.csv,result,not regenerated,,,0
+integrated/low_load_voltage.csv,result,equal,5.17e-15,min_voltage,0
+integrated/machine_base/events.csv,result,missing,inf,,0
+integrated/machine_base/plant_losses.csv,result,missing,inf,,0
+integrated/machine_base/ride_through.csv,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__counts_dips__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__leaves__area.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__leaves__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__project__final__campus_load_rejection.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__project__final__fault_at_campus_POI.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__project__final__fault_at_renewable_POI.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__returns__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/high_renewables_low_load__stays_connected__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/Plan_F__block_3__7099_WADSWORTH_4.npz,result,missing,inf,,0
+integrated/machine_base/waves/Plan_F__evening_peak__4192_BROWNSVILLE_1_0.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__counts_dips__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__leaves__area.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__leaves__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__project__final__campus_load_rejection.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__project__final__fault_at_campus_POI.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__project__final__fault_at_renewable_POI.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__returns__campus.npz,result,missing,inf,,0
+integrated/machine_base/waves/system_peak__stays_connected__campus.npz,result,missing,inf,,0
+integrated/margin_uprates.csv,result,equal,2.09e-14,highest_pct,0
+integrated/other_blocks.csv,result,equal,0.0,,0
+integrated/other_blocks_near_limit.csv,result,equal,0.0,,0
+integrated/outages.csv,result,equal,0.0,,0
+integrated/outages_before_margin.csv,result,equal,1.98e-12,max_voltage,0
+integrated/ride_through.csv,result,not regenerated,,,0
+integrated/security.csv,result,equal,0.0,,0
+integrated/security_before_margin.csv,result,equal,2.22e-12,losses_mw,0
+integrated/severe_fault.csv,result,not regenerated,,,0
+integrated/severe_fault.json,result,not regenerated,,,0
+integrated/swing_response.csv,result,not regenerated,,,0
+integrated/swing_time.csv,result,not regenerated,,,0
+integrated/waves/fault__battery.npz,result,not regenerated,,,0
+integrated/waves/fault__campus.npz,result,not regenerated,,,0
+integrated/waves/fault__improved.npz,result,not regenerated,,,0
+integrated/waves/fault__once.npz,result,not regenerated,,,0
+integrated/waves/fault__once_1ms.npz,result,missing,inf,,0
+integrated/waves/fault__original.npz,result,not regenerated,,,0
+integrated/waves/fault__quick.npz,result,not regenerated,,,0
+integrated/waves/fault__quick_1ms.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__counts_dips__campus.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__grid__final__fault_at_campus_POI.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__grid__final__fault_at_renewable_POI.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__leaves__area.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__leaves__campus.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__project__final__campus_load_rejection.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__project__final__fault_at_campus_POI.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__project__final__fault_at_renewable_POI.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__project__final__renewable_plant_trip.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__returns__campus.npz,result,not regenerated,,,0
+integrated/waves/high_renewables_low_load__stays_connected__campus.npz,result,not regenerated,,,0
+integrated/waves/swing__high_renewables_low_load__200_MVA_and_above__1.100__square.npz,result,not regenerated,,,0
+integrated/waves/swing__high_renewables_low_load__200_MVA_and_above__1.120__square.npz,result,missing,inf,,0
+integrated/waves/swing__system_peak__200_MVA_and_above__1.100__square.npz,result,not regenerated,,,0
+integrated/waves/system_peak__counts_dips__campus.npz,result,not regenerated,,,0
+integrated/waves/system_peak__grid__final__fault_at_campus_POI.npz,result,not regenerated,,,0
+integrated/waves/system_peak__grid__final__fault_at_renewable_POI.npz,result,not regenerated,,,0
+integrated/waves/system_peak__leaves__area.npz,result,not regenerated,,,0
+integrated/waves/system_peak__leaves__campus.npz,result,not regenerated,,,0
+integrated/waves/system_peak__project__final__campus_load_rejection.npz,result,not regenerated,,,0
+integrated/waves/system_peak__project__final__fault_at_campus_POI.npz,result,not regenerated,,,0
+integrated/waves/system_peak__project__final__fault_at_renewable_POI.npz,result,not regenerated,,,0
+integrated/waves/system_peak__project__final__renewable_plant_trip.npz,result,not regenerated,,,0
+integrated/waves/system_peak__returns__campus.npz,result,not regenerated,,,0
+integrated/waves/system_peak__stays_connected__campus.npz,result,not regenerated,,,0
+optimize/alternatives.csv,result,equal,0.0,,0
+optimize/baseline_plan.json,result,equal,0.0,,0
+optimize/flow_audit.csv,result,equal,0.0,,0
+optimize/fuel_value.csv,result,equal,0.0,,0
+optimize/plan_A_1111_None.npz,result,equal,0.0,,0
+optimize/plan_A_1124_None.npz,result,equal,0.0,,0
+optimize/plan_A_1502_None.npz,result,equal,0.0,,0
+optimize/plan_B_1111_111.npz,result,equal,0.0,,0
+optimize/plan_B_1111_203.npz,result,equal,0.0,,0
+optimize/plan_B_1111_311.npz,result,equal,0.0,,0
+optimize/plan_B_1124_111.npz,result,equal,0.0,,0
+optimize/plan_B_1124_203.npz,result,equal,0.0,,0
+optimize/plan_B_1124_311.npz,result,equal,0.0,,0
+optimize/plan_B_1502_111.npz,result,equal,0.0,,0
+optimize/plan_B_1502_203.npz,result,equal,0.0,,0
+optimize/plan_B_1502_311.npz,result,equal,0.0,,0
+optimize/plan_C_1111_111.npz,result,equal,0.0,,0
+optimize/plan_C_1111_203.npz,result,equal,0.0,,0
+optimize/plan_C_1111_311.npz,result,equal,0.0,,0
+optimize/plan_C_1124_111.npz,result,equal,0.0,,0
+optimize/plan_C_1124_203.npz,result,equal,0.0,,0
+optimize/plan_C_1124_311.npz,result,equal,0.0,,0
+optimize/plan_C_1502_111.npz,result,equal,0.0,,0
+optimize/plan_C_1502_203.npz,result,equal,0.0,,0
+optimize/plan_C_1502_311.npz,result,equal,0.0,,0
+optimize/plan_F_1111_111.npz,result,equal,0.0,,0
+optimize/plan_F_1111_203.npz,result,equal,0.0,,0
+optimize/plan_F_1111_311.npz,result,equal,0.0,,0
+optimize/plan_F_1124_111.npz,result,equal,0.0,,0
+optimize/plan_F_1124_203.npz,result,equal,0.0,,0
+optimize/plan_F_1124_311.npz,result,equal,0.0,,0
+optimize/plan_F_1502_111.npz,result,equal,0.0,,0
+optimize/plan_F_1502_203.npz,result,equal,0.0,,0
+optimize/plan_F_1502_311.npz,result,equal,0.0,,0
+optimize/plan_reference_None_None.npz,result,equal,0.0,,0
+optimize/plant_cost.json,result,equal,0.0,,0
+optimize/sensitivity.csv,result,equal,0.0,,0
+optimize/site_equal_resource.csv,result,equal,0.0,,0
+peak_support/actions.csv,result,equal,0.0,,0
+peak_support/capital.json,result,equal,0.0,,0
+peak_support/corrected.csv,result,equal,0.0,,0
+peak_support/oilton_before.csv,result,equal,0.0,,0
+peak_support/outages.csv,result,equal,0.0,,0
+peak_support/rating_sensitivity.csv,result,equal,0.0,,0
+peak_support/rating_sensitivity.json,result,equal,0.0,,0
+peak_support/responses.csv,result,equal,0.0,,0
+pf/campus_revised/bus_pf.csv,vendor export,not regenerated,,,0
+pf/campus_revised/bus_python.csv,result,not regenerated,,,0
+pf/campus_revised/comparison_buses.csv,result,equal,0.0,,0
+pf/campus_revised/comparison_faults.csv,result,equal,0.0,,0
+pf/campus_revised/comparison_states.csv,result,equal,0.0,,0
+pf/campus_revised/faults_input.json,result,not regenerated,,,0
+pf/campus_revised/faults_pf.csv,vendor export,not regenerated,,,0
+pf/campus_revised/loads.csv,result,not regenerated,,,0
+pf/campus_revised/states_pf.csv,vendor export,not regenerated,,,0
+pf/campus_revised/states_python.csv,result,not regenerated,,,0
+pf/campus_revised/summary.json,result,equal,0.0,,0
+pf/campus_sc_comparison.csv,result,equal,0.0,,0
+pf/cct/pf_tc_0.120.csv,result,not regenerated,,,0
+pf/cct/pf_tc_0.140.csv,result,not regenerated,,,0
+pf/cct/pf_tc_0.160.csv,result,not regenerated,,,0
+pf/cct/pf_tc_0.180.csv,result,not regenerated,,,0
+pf/cct/pf_tc_0.200.csv,result,not regenerated,,,0
+pf/cct/pf_tc_0.220.csv,result,not regenerated,,,0
+pf/cct/pf_tc_0.240.csv,result,not regenerated,,,0
+pf/cct_comparison.csv,result,not regenerated,,,0
+pf/comparison.json,result,not regenerated,,,0
+pf/final/comparison_faults.csv,result,equal,0.0,,0
+pf/final/comparison_loadflow_n1.csv,result,equal,0.0,,0
+pf/final/evening_branch_pf.csv,vendor export,not regenerated,,,0
+pf/final/evening_branch_python.csv,result,equal,0.0,,0
+pf/final/evening_bus_pf.csv,vendor export,not regenerated,,,0
+pf/final/evening_bus_python.csv,result,equal,0.0,,0
+pf/final/evening_machines.csv,result,equal,0.0,,0
+pf/final/evening_n1_pf.csv,vendor export,not regenerated,,,0
+pf/final/evening_n1_python.csv,result,equal,0.0,,0
+pf/final/evening_sc_python.csv,result,equal,0.0,,0
+pf/final/ground_fault_cause.csv,result,equal,0.0,,0
+pf/final/highre_branch_pf.csv,vendor export,not regenerated,,,0
+pf/final/highre_branch_python.csv,result,equal,0.0,,0
+pf/final/highre_bus_pf.csv,vendor export,not regenerated,,,0
+pf/final/highre_bus_python.csv,result,equal,0.0,,0
+pf/final/highre_machines.csv,result,equal,0.0,,0
+pf/final/highre_n1_pf.csv,vendor export,not regenerated,,,0
+pf/final/highre_n1_python.csv,result,equal,0.0,,0
+pf/final/highre_sc_python.csv,result,equal,0.0,,0
+pf/final/light_branch_pf.csv,vendor export,not regenerated,,,0
+pf/final/light_branch_python.csv,result,equal,0.0,,0
+pf/final/light_bus_pf.csv,vendor export,not regenerated,,,0
+pf/final/light_bus_python.csv,result,equal,0.0,,0
+pf/final/light_machines.csv,result,equal,0.0,,0
+pf/final/light_n1_pf.csv,vendor export,not regenerated,,,0
+pf/final/light_n1_python.csv,result,equal,0.0,,0
+pf/final/light_sc_python.csv,result,equal,0.0,,0
+pf/final/peak_branch_pf.csv,vendor export,not regenerated,,,0
+pf/final/peak_branch_python.csv,result,equal,0.0,,0
+pf/final/peak_bus_pf.csv,vendor export,not regenerated,,,0
+pf/final/peak_bus_python.csv,result,equal,0.0,,0
+pf/final/peak_machines.csv,result,equal,0.0,,0
+pf/final/peak_n1_pf.csv,vendor export,not regenerated,,,0
+pf/final/peak_n1_python.csv,result,equal,0.0,,0
+pf/final/peak_sc_pf_k1_ibr.csv,vendor export,not regenerated,,,0
+pf/final/peak_sc_pf_k1_sync.csv,vendor export,not regenerated,,,0
+pf/final/peak_sc_pf_k2e_ibr.csv,vendor export,not regenerated,,,0
+pf/final/peak_sc_pf_k2e_sync.csv,vendor export,not regenerated,,,0
+pf/final/peak_sc_pf_k3_ibr.csv,vendor export,not regenerated,,,0
+pf/final/peak_sc_pf_k3_sync.csv,vendor export,not regenerated,,,0
+pf/final/peak_sc_python.csv,result,equal,0.0,,0
+pf/final/poi_faults.csv,result,equal,0.0,,0
+pf/gridstudy_solution.csv,result,not regenerated,,,0
+pf/harmonics/comparison.csv,result,equal,0.0,,0
+pf/harmonics/orders.csv,result,not regenerated,,,0
+pf/ninebus_rms_andes.csv,result,not regenerated,,,0
+pf/ninebus_rms_andes_3cycle.csv,result,not regenerated,,,0
+pf/ninebus_rms_powerfactory.csv,result,not regenerated,,,0
+pf/ninebus_rms_powerfactory_3cycle.csv,result,not regenerated,,,0
+pf/plan_F/comparison_faults.csv,result,equal,0.0,,0
+pf/plan_F/comparison_loadflow_n1.csv,result,equal,0.0,,0
+pf/plan_F/evening_branch_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/evening_branch_python.csv,result,not regenerated,,,0
+pf/plan_F/evening_bus_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/evening_bus_python.csv,result,not regenerated,,,0
+pf/plan_F/evening_machines.csv,result,not regenerated,,,0
+pf/plan_F/evening_n1_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/evening_n1_python.csv,result,not regenerated,,,0
+pf/plan_F/evening_sc_python.csv,result,not regenerated,,,0
+pf/plan_F/highre_branch_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/highre_branch_python.csv,result,not regenerated,,,0
+pf/plan_F/highre_bus_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/highre_bus_python.csv,result,not regenerated,,,0
+pf/plan_F/highre_machines.csv,result,not regenerated,,,0
+pf/plan_F/highre_n1_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/highre_n1_python.csv,result,not regenerated,,,0
+pf/plan_F/highre_sc_python.csv,result,not regenerated,,,0
+pf/plan_F/light_branch_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/light_branch_python.csv,result,not regenerated,,,0
+pf/plan_F/light_bus_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/light_bus_python.csv,result,not regenerated,,,0
+pf/plan_F/light_machines.csv,result,not regenerated,,,0
+pf/plan_F/light_n1_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/light_n1_python.csv,result,not regenerated,,,0
+pf/plan_F/light_sc_python.csv,result,not regenerated,,,0
+pf/plan_F/peak_branch_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_branch_python.csv,result,not regenerated,,,0
+pf/plan_F/peak_bus_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_bus_python.csv,result,not regenerated,,,0
+pf/plan_F/peak_machines.csv,result,not regenerated,,,0
+pf/plan_F/peak_n1_pf.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_n1_python.csv,result,not regenerated,,,0
+pf/plan_F/peak_sc_pf_k1_ibr.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_sc_pf_k1_sync.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_sc_pf_k2e_ibr.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_sc_pf_k2e_sync.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_sc_pf_k3_ibr.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_sc_pf_k3_sync.csv,vendor export,not regenerated,,,0
+pf/plan_F/peak_sc_python.csv,result,not regenerated,,,0
+pf/plan_F/poi_faults.csv,result,equal,0.0,,0
+pf/plan_F/poi_project_share.csv,result,equal,0.0,,0
+pf/powerfactory_solution.csv,result,not regenerated,,,0
+pf/rms_comparison.csv,result,not regenerated,,,0
+pf/rms_summary.json,result,not regenerated,,,0
+psse/campus_sc_psse.csv,vendor export,not regenerated,,,0
+psse/comparison_campus.csv,result,equal,0.0,,0
+psse/comparison_grid.csv,result,equal,0.0,,0
+psse/comparison_ninebus.csv,result,equal,0.0,,0
+psse/final/comparison_grid.csv,result,equal,0.0,,0
+psse/final/planF_highre_branch_psse.csv,vendor export,not regenerated,,,0
+psse/final/planF_highre_branch_python.csv,result,equal,0.0,,0
+psse/final/planF_highre_bus_psse.csv,vendor export,not regenerated,,,0
+psse/final/planF_highre_bus_python.csv,result,equal,0.0,,0
+psse/final/planF_highre_n1_psse.csv,vendor export,not regenerated,,,0
+psse/final/planF_highre_n1_python.csv,result,equal,0.0,,0
+psse/final/planF_peak_branch_psse.csv,vendor export,not regenerated,,,0
+psse/final/planF_peak_branch_python.csv,result,equal,0.0,,0
+psse/final/planF_peak_bus_psse.csv,vendor export,not regenerated,,,0
+psse/final/planF_peak_bus_python.csv,result,equal,0.0,,0
+psse/final/planF_peak_n1_psse.csv,vendor export,not regenerated,,,0
+psse/final/planF_peak_n1_python.csv,result,equal,0.0,,0
+psse/ninebus_cct.json,result,equal,0.0,,0
+psse/ninebus_cct_psse.csv,vendor export,not regenerated,,,0
+psse/ninebus_rms_psse.csv,vendor export,not regenerated,,,0
+psse/ninebus_three_tools.csv,result,equal,0.0,,0
+psse/planF_highre_branch_psse.csv,vendor export,not regenerated,,,0
+psse/planF_highre_branch_python.csv,result,not regenerated,,,0
+psse/planF_highre_bus_psse.csv,vendor export,not regenerated,,,0
+psse/planF_highre_bus_python.csv,result,not regenerated,,,0
+psse/planF_highre_n1_psse.csv,vendor export,not regenerated,,,0
+psse/planF_highre_n1_python.csv,result,not regenerated,,,0
+psse/planF_peak_branch_psse.csv,vendor export,not regenerated,,,0
+psse/planF_peak_branch_python.csv,result,not regenerated,,,0
+psse/planF_peak_bus_psse.csv,vendor export,not regenerated,,,0
+psse/planF_peak_bus_python.csv,result,not regenerated,,,0
+psse/planF_peak_n1_psse.csv,vendor export,not regenerated,,,0
+psse/planF_peak_n1_python.csv,result,not regenerated,,,0
+reserve/alternatives.csv,result,not regenerated,,,0
+reserve/alternatives_delivery.csv,result,not regenerated,,,0
+reserve/margin.csv,result,not regenerated,,,0
+reserve/margin.json,result,not regenerated,,,0
+reserve/margin_rounds.csv,result,not regenerated,,,0
+reserve/plan_A_1111_None.npz,result,not regenerated,,,0
+reserve/plan_A_1124_None.npz,result,not regenerated,,,0
+reserve/plan_A_1502_None.npz,result,not regenerated,,,0
+reserve/plan_B_1111_111.npz,result,not regenerated,,,0
+reserve/plan_B_1111_203.npz,result,not regenerated,,,0
+reserve/plan_B_1111_311.npz,result,not regenerated,,,0
+reserve/plan_B_1124_111.npz,result,not regenerated,,,0
+reserve/plan_B_1124_203.npz,result,not regenerated,,,0
+reserve/plan_B_1124_311.npz,result,not regenerated,,,0
+reserve/plan_B_1502_111.npz,result,not regenerated,,,0
+reserve/plan_B_1502_203.npz,result,not regenerated,,,0
+reserve/plan_B_1502_311.npz,result,not regenerated,,,0
+reserve/plan_C_1111_111.npz,result,not regenerated,,,0
+reserve/plan_C_1111_203.npz,result,not regenerated,,,0
+reserve/plan_C_1111_311.npz,result,not regenerated,,,0
+reserve/plan_C_1124_111.npz,result,not regenerated,,,0
+reserve/plan_C_1124_203.npz,result,not regenerated,,,0
+reserve/plan_C_1124_311.npz,result,not regenerated,,,0
+reserve/plan_C_1502_111.npz,result,not regenerated,,,0
+reserve/plan_C_1502_203.npz,result,not regenerated,,,0
+reserve/plan_C_1502_311.npz,result,not regenerated,,,0
+reserve/plan_F_1111_111.npz,result,not regenerated,,,0
+reserve/plan_F_1111_203.npz,result,not regenerated,,,0
+reserve/plan_F_1111_311.npz,result,not regenerated,,,0
+reserve/plan_F_1124_111.npz,result,not regenerated,,,0
+reserve/plan_F_1124_203.npz,result,not regenerated,,,0
+reserve/plan_F_1124_311.npz,result,not regenerated,,,0
+reserve/plan_F_1502_111.npz,result,not regenerated,,,0
+reserve/plan_F_1502_203.npz,result,not regenerated,,,0
+reserve/plan_F_1502_311.npz,result,not regenerated,,,0
+reserve/plan_reference_None_None.npz,result,not regenerated,,,0
+reserve/plan_unsecured_None_None.npz,result,not regenerated,,,0
+reserve/sensitivity.csv,result,not regenerated,,,0
+reserve/station.csv,result,not regenerated,,,0
+reserve/weather.csv,result,not regenerated,,,0
+reserve_check/matlab/comparison.csv,vendor export,within 0.1 %,1.47e-05,max_difference_hz,2
+reserve_check/matlab/events.csv,vendor export,equal,2.54e-11,lost_mw,0
+reserve_check/matlab/matlab.csv,vendor export,not regenerated,,,0
+reserve_check/matlab/matlab_waves.csv,vendor export,not regenerated,,,0
+reserve_check/matlab/plants.csv,vendor export,equal,2.54e-11,p,0
+reserve_check/matlab/python_waves.npz,vendor export,equal,2.55e-13,e12,0
+reserve_check/matlab/summary.json,vendor export,equal,0.0,,0
+reserve_check/summary.json,result,not regenerated,,,0
+reserve_check/trips.csv,result,not regenerated,,,0
+reserve_check/waves/no_project__block_0__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_0__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_10__7098_WADSWORTH_3.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_10__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_11__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_11__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_12__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_12__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_13__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_13__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_14__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_14__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_15__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_15__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_16__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_16__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_18__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_18__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_19__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_19__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_1__7098_WADSWORTH_3.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_1__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_21__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_21__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_22__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_22__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_23__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__block_23__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__block_2__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_2__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_3__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_3__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_4__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_4__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_7__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_7__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_8__7098_WADSWORTH_3.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_8__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/no_project__block_9__7098_WADSWORTH_3.npz,result,equal,1.87e-13,vmax,0
+reserve_check/waves/no_project__block_9__7099_WADSWORTH_4.npz,result,equal,1.81e-13,vmax,0
+reserve_check/waves/no_project__evening_peak__4192_BROWNSVILLE_1_0.npz,result,equal,3.76e-13,vmax,0
+reserve_check/waves/no_project__evening_peak__7099_WADSWORTH_4.npz,result,equal,6.2e-12,vmax,0
+reserve_check/waves/no_project__high_renewables_low_load__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/no_project__high_renewables_low_load__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__lightest_load__7098_WADSWORTH_3.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__lightest_load__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/no_project__system_peak__4192_BROWNSVILLE_1_0.npz,result,equal,6.97e-13,vmax,0
+reserve_check/waves/no_project__system_peak__7422_ALVIN_0.npz,result,equal,6.83e-13,vmax,0
+reserve_check/waves/Plan_F__block_0__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_0__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_10__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_10__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_11__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_11__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_12__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_12__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_13__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_13__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_14__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_14__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_15__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_15__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_16__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_16__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_18__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_18__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_19__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_19__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_1__7098_WADSWORTH_3.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_1__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_21__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_21__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_22__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_22__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_23__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__block_23__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__block_2__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_2__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_3__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_3__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_4__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_4__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_7__4192_BROWNSVILLE_1_0.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_7__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_8__7098_WADSWORTH_3.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_8__7099_WADSWORTH_4.npz,result,equal,0.0,,0
+reserve_check/waves/Plan_F__block_9__7098_WADSWORTH_3.npz,result,equal,4.7e-13,vmin,0
+reserve_check/waves/Plan_F__block_9__7099_WADSWORTH_4.npz,result,equal,3.47e-13,vmax,0
+reserve_check/waves/Plan_F__evening_peak__4192_BROWNSVILLE_1_0.npz,result,equal,9.23e-13,vmin,0
+reserve_check/waves/Plan_F__evening_peak__7099_WADSWORTH_4.npz,result,equal,4.09e-12,vmax,0
+reserve_check/waves/Plan_F__high_renewables_low_load__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__high_renewables_low_load__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__lightest_load__7098_WADSWORTH_3.npz,result,missing,inf,,0
+reserve_check/waves/Plan_F__lightest_load__7099_WADSWORTH_4.npz,result,not regenerated,,,0
+reserve_check/waves/Plan_F__system_peak__4192_BROWNSVILLE_1_0.npz,result,equal,5.65e-12,vmax,0
+reserve_check/waves/Plan_F__system_peak__7422_ALVIN_0.npz,result,equal,5.46e-13,vmax,0
+rms_recovery/coordinated.json,result,not regenerated,,,0
+rms_recovery/coordinated.npz,result,not regenerated,,,0
+rms_recovery/coordinated_fine.json,result,not regenerated,,,0
+rms_recovery/coordinated_fine.npz,result,not regenerated,,,0
+rms_recovery/coordinated_fine_initialization.csv,result,not regenerated,,,0
+rms_recovery/coordinated_initialization.csv,result,not regenerated,,,0
+rms_recovery/events.csv,result,not regenerated,,,0
+rms_recovery/original.json,result,not regenerated,,,0
+rms_recovery/original.npz,result,not regenerated,,,0
+rms_recovery/original_initialization.csv,result,not regenerated,,,0
+rms_recovery/prefault.csv,result,not regenerated,,,0
+rms_recovery/retry.json,result,not regenerated,,,0
+rms_recovery/retry.npz,result,not regenerated,,,0
+rms_recovery/retry_fine.json,result,not regenerated,,,0
+rms_recovery/retry_fine.npz,result,not regenerated,,,0
+rms_recovery/retry_fine_initialization.csv,result,not regenerated,,,0
+rms_recovery/retry_initialization.csv,result,not regenerated,,,0
+rms_recovery/setpoint.json,result,not regenerated,,,0
+rms_recovery/setpoint.npz,result,not regenerated,,,0
+rms_recovery/setpoint_fine.json,result,not regenerated,,,0
+rms_recovery/setpoint_fine.npz,result,not regenerated,,,0
+rms_recovery/setpoint_fine_initialization.csv,result,not regenerated,,,0
+rms_recovery/setpoint_initialization.csv,result,not regenerated,,,0
+rms_recovery/setpoint_refined.json,result,not regenerated,,,0
+rms_recovery/setpoint_refined.npz,result,not regenerated,,,0
+rms_recovery/setpoint_refined_fine.json,result,not regenerated,,,0
+rms_recovery/setpoint_refined_fine.npz,result,not regenerated,,,0
+rms_recovery/setpoint_refined_fine_initialization.csv,result,not regenerated,,,0
+rms_recovery/setpoint_refined_initialization.csv,result,not regenerated,,,0
+rms_recovery/summary.json,result,not regenerated,,,0
+siting/candidates_load.csv,result,equal,0.0,,0
+siting/candidates_re.csv,result,equal,0.0,,0
+siting/joint_region.csv,result,equal,0.0,,0
+siting/screen_load.csv,result,equal,0.0,,0
+siting/screen_re.csv,result,equal,0.0,,0
+siting/shortlist.json,result,equal,0.0,,0
+stability/eigenvalues.csv,result,not regenerated,,,0
+stability/pv_curves.npz,result,not regenerated,,,0
+stability/voltage_margin.csv,result,not regenerated,,,0
+stabilize/damping.csv,result,not regenerated,,,0
+stabilize/reserve.csv,result,not regenerated,,,0
+stabilize/trips.csv,result,not regenerated,,,0
+stabilize/waves/system_peak__grid__as_planned__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__grid__reserve_raised_and_stabilizers__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__grid__reserve_spread__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__grid__reserve_spread_and_raised__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__project__as_planned__fault_at_campus_POI.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__project__as_planned__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__project__reserve_raised_and_stabilizers__fault_at_campus_POI.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__project__reserve_raised_and_stabilizers__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__project__reserve_spread__largest_unit_trip.npz,result,not regenerated,,,0
+stabilize/waves/system_peak__project__reserve_spread_and_raised__largest_unit_trip.npz,result,not regenerated,,,0
+standby/blackout_pairs.csv,result,equal,0.0,,0
+standby/capacity_bound.csv,result,equal,0.0,,0
+standby/comparison.csv,result,equal,0.0,,0
+standby/pickup.csv,result,equal,0.0,,0
+standby/summary.json,result,equal,0.0,,0
+standby_options/battery_assist.csv,result,equal,0.0,,0
+standby_options/before_after.csv,result,equal,0.0,,0
+standby_options/check_faults.csv,result,equal,0.0,,0
+standby_options/check_load_flow.csv,result,equal,0.0,,0
+standby_options/check_psse.csv,vendor export,not regenerated,,,0
+standby_options/comparison.csv,result,equal,0.0,,0
+standby_options/cost_items.csv,result,equal,0.0,,0
+standby_options/criteria.csv,result,equal,0.0,,0
+standby_options/detailed_rule_check.csv,result,equal,0.0,,0
+standby_options/equipment_schedule.csv,result,equal,0.0,,0
+standby_options/failed_placements_by_category.csv,result,equal,0.0,,0
+standby_options/failure_to_start.csv,result,equal,0.0,,0
+standby_options/margins.csv,result,equal,0.0,,0
+standby_options/pickup.csv,result,equal,0.0,,0
+standby_options/placements.csv,result,equal,0.0,,0
+standby_options/present_failed_placements.csv,result,equal,0.0,,0
+standby_options/present_failure_causes.csv,result,equal,0.0,,0
+standby_options/revised_arc_flash.csv,result,equal,0.0,,0
+standby_options/revised_block_harmonics.csv,result,equal,0.0,,0
+standby_options/revised_coordination.csv,result,equal,0.0,,0
+standby_options/revised_faults.csv,result,equal,0.0,,0
+standby_options/revised_harmonics.csv,result,equal,0.0,,0
+standby_options/revised_intake.csv,result,equal,0.0,,0
+standby_options/revised_outage_summary.csv,result,equal,0.0,,0
+standby_options/revised_outages.csv,result,equal,0.0,,0
+standby_options/scenarios_present.csv,result,equal,0.0,,0
+standby_options/scenarios_revised.csv,result,equal,0.0,,0
+standby_options/stress.csv,result,equal,0.0,,0
+standby_options/summary.json,result,equal,0.0,,0
+standby_options/summary_electrical.json,result,equal,0.0,,0
+standby_options/triple_outages.csv,result,equal,0.0,,0
+standby_options/unit_costs.csv,result,equal,0.0,,0
+validate/existing.csv,result,equal,0.0,,0
+validate/marginal.csv,result,equal,0.0,,0
+validate/outages.csv,result,equal,0.0,,0
+validate/plan_A.json,result,equal,0.0,,0
+validate/plan_C.json,result,equal,0.0,,0
+validate/plan_F.json,result,equal,0.0,,0
+validate/summary.csv,result,equal,0.0,,0
+validate/summary_idle_units_off.csv,result,equal,0.0,,0
+validate/violations.csv,result,equal,0.0,,0
+voltage_support/actions.csv,result,equal,0.0,,0
+voltage_support/capital.json,result,equal,0.0,,0
+voltage_support/corrected.csv,result,equal,0.0,,0
+voltage_support/idle_off.csv,result,equal,0.0,,0
+voltage_support/idle_off_violations.csv,result,equal,0.0,,0
+voltage_support/outages.csv,result,equal,0.0,,0
+voltage_support/rating_sensitivity.csv,result,equal,0.0,,0
+voltage_support/rating_sensitivity.json,result,equal,0.0,,0
+weather/blocks.csv,result,equal,0.0,,0
+weather/comparison.csv,result,equal,0.0,,0
+weather/energy.csv,result,equal,0.0,,0
+weather/turbine.csv,result,equal,0.0,,0

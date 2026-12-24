@@ -1,0 +1,11 @@
+bus,fault,clearing,t_s,ibf_ka,iarc_ka,e_cal,boundary_mm,status
+480 V switchboard,maximum,main short-time trip,0.3,55.1802,26.1221,17.8307,3821.2,screening
+480 V switchboard,maximum,zone interlock or arc-flash relay,0.08,55.1802,26.1221,4.75485,1557.75,screening
+480 V switchboard,minimum,main short-time trip,0.3,49.0283,23.6727,16.0304,3554.83,screening
+480 V switchboard,minimum,zone interlock or arc-flash relay,0.08,49.0283,23.6727,4.27477,1449.16,screening
+13.8 kV block bus,maximum,main 51 trip,0.516,13.2587,12.8068,8.71046,7008.78,screening
+13.8 kV block bus,maximum,bus differential or arc-flash relay,0.1,13.2587,12.8068,1.68807,1297.83,screening
+13.8 kV block bus,minimum,main 51 trip,0.516,10.7567,10.427,6.97474,5577.65,screening
+13.8 kV block bus,minimum,bus differential or arc-flash relay,0.1,10.7567,10.427,1.35169,1032.82,screening
+34.5 kV block switchgear,maximum,feeder 51 trip,0.816,15.7829,,,,outside IEEE 1584 scope: not assessed
+34.5 kV block switchgear,minimum,feeder 51 trip,0.816,13.6825,,,,outside IEEE 1584 scope: not assessed

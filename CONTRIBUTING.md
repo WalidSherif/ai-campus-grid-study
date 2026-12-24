@@ -22,7 +22,8 @@ References to "proposal" in code comments give the clause of the original projec
 | `results/<study>/` | The stage listed in [results/README.md](results/README.md) |
 | `docs/report/tables.md`, `docs/report/traceability.csv`, `docs/report/agreement.csv`, `docs/report/figures/` | `python -m gridstudy.run_all --only report` |
 | `docs/report/latex/numbers.tex`, `docs/report/latex/tables/`, `docs/report/latex/figures/` | `python -m gridstudy.run_all --only report,portfolio` |
-| `docs/report/tex/numbers.tex`, `docs/report/brief.md` and both PDF files | `python -m gridstudy.run_all --only portfolio` |
+| `docs/dashboard/index.html` | `python -m gridstudy.run_all --only dashboard` |
+| `docs/report/brief.md` and both PDF files | `python -m gridstudy.run_all --only portfolio` |
 
 ## Before a commit
 

@@ -4,19 +4,19 @@
  "re_poi": 311,
  "bess_mw": 200.0,
  "optimizer_uprates": [
-  447,
-  2941
+  2941,
+  447
  ],
  "final_uprates": [
-  447,
-  2941
+  2941,
+  447
  ],
  "statcom": {},
  "chosen_iteration": 0,
  "project_issues": 1,
  "labels": {
-  "447": "Line 3102 ABILENE 3 0 - 3091 ABILENE 1 3 (115/115 kV, 110 MVA)",
-  "2941": "Transformer 7348 THOMPSONS 2 - 7347 THOMPSONS 1 (115/230 kV, 407 MVA)"
+  "2941": "Transformer 7348 THOMPSONS 2 - 7347 THOMPSONS 1 (115/230 kV, 407 MVA)",
+  "447": "Line 3102 ABILENE 3 0 - 3091 ABILENE 1 3 (115/115 kV, 110 MVA)"
  },
  "passed": false
 }

@@ -1,0 +1,71 @@
+event,out,placements,conservative_failed,conservative_worst,conservative_served_mw,conservative_source,conservative_slowest_s,capacity_mw,trains_used,sets_used,detailed_failed,detailed_worst,detailed_served_mw,detailed_source,detailed_slowest_s
+single failure,utility feed,2,0,F1,50,utility,0,76,4,0,0,F1,50,utility,0
+single failure,main transformer,4,0,M1,50,utility,10,57,3,0,0,M1,50,utility,10
+single failure,34.5 kV path,4,0,A1,50,utility,10,76,3,0,0,A1,50,utility,10
+single failure,13.8 kV bus,4,0,A1,50,utility,10,76,3,0,0,A1,50,utility,10
+single failure,LV critical transformer,40,0,A1,50,utility,10,76,3,0,0,A1,50,utility,10
+single failure,generator,40,0,A1,50,utility,0,76,4,0,0,A1,50,utility,0
+single failure,generator switchgear section,4,0,A1,50,utility,0,76,4,0,0,A1,50,utility,0
+single failure during utility loss,utility feed,2,0,F1,50,generators,30,108,4,40,0,F1,50,generators,30
+single failure during utility loss,main transformer,4,0,M1,50,generators,30,108,4,40,0,M1,50,generators,30
+single failure during utility loss,34.5 kV path,4,0,A1,50,generators,30,108,4,40,0,A1,50,generators,30
+single failure during utility loss,13.8 kV bus,4,0,A1,50,generators,40,81,3,30,0,A1,50,generators,40
+single failure during utility loss,LV critical transformer,40,0,A1,50,generators,40,81,3,30,0,A1,50,generators,30
+single failure during utility loss,generator,40,0,A1,50,generators,40,97.2,4,36,0,A1,50,generators,30
+single failure during utility loss,generator switchgear section,4,0,A1,50,generators,40,81,3,30,0,A1,50,generators,40
+failure during maintenance,utility feed + utility feed,1,0,F1 + F2,50,generators,30,108,4,40,0,F1 + F2,50,generators,30
+failure during maintenance,utility feed + main transformer,8,0,F1 + M1,50,utility,10,57,3,0,0,F1 + M1,50,utility,10
+failure during maintenance,utility feed + 34.5 kV path,8,0,F1 + A1,50,utility,10,76,3,0,0,F1 + A1,50,utility,10
+failure during maintenance,utility feed + 13.8 kV bus,8,0,F1 + A1,50,utility,10,76,3,0,0,F1 + A1,50,utility,10
+failure during maintenance,utility feed + LV critical transformer,80,0,F1 + A1,50,utility,10,76,3,0,0,F1 + A1,50,utility,10
+failure during maintenance,utility feed + generator,80,0,F1 + A1,50,utility,0,76,4,0,0,F1 + A1,50,utility,0
+failure during maintenance,utility feed + generator switchgear section,8,0,F1 + A1,50,utility,0,76,4,0,0,F1 + A1,50,utility,0
+failure during maintenance,main transformer + main transformer,6,0,M1 + M2,50,generators,30,108,4,40,0,M1 + M2,50,generators,30
+failure during maintenance,main transformer + 34.5 kV path,16,0,M1 + B1,50,utility,10,54.72,2,0,0,M1 + A1,50,utility,10
+failure during maintenance,main transformer + 13.8 kV bus,16,0,M1 + B1,50,utility,10,54.72,2,0,0,M1 + A1,50,utility,10
+failure during maintenance,main transformer + LV critical transformer,160,0,M1 + B1,50,utility,10,54.72,2,0,0,M1 + A1,50,utility,10
+failure during maintenance,main transformer + generator,160,0,M1 + A1,50,utility,10,57,3,0,0,M1 + A1,50,utility,10
+failure during maintenance,main transformer + generator switchgear section,16,0,M1 + A1,50,utility,10,57,3,0,0,M1 + A1,50,utility,10
+failure during maintenance,34.5 kV path + 34.5 kV path,6,0,A1 + B1,50,utility,10,54.72,2,0,0,A1 + B1,50,utility,10
+failure during maintenance,34.5 kV path + 13.8 kV bus,16,0,A1 + B1,50,utility,10,54.72,2,0,0,A1 + A1,50,utility,10
+failure during maintenance,34.5 kV path + LV critical transformer,160,0,A1 + B1,50,utility,10,54.72,2,0,0,A1 + A1,50,utility,10
+failure during maintenance,34.5 kV path + generator,160,0,A1 + A1,50,utility,10,76,3,0,0,A1 + A1,50,utility,10
+failure during maintenance,34.5 kV path + generator switchgear section,16,0,A1 + A1,50,utility,10,76,3,0,0,A1 + A1,50,utility,10
+failure during maintenance,13.8 kV bus + 13.8 kV bus,6,0,A1 + B1,50,utility,10,54.72,2,0,0,A1 + B1,50,utility,10
+failure during maintenance,13.8 kV bus + LV critical transformer,160,0,A1 + B1,50,utility,10,54.72,2,0,0,A1 + A1,50,utility,10
+failure during maintenance,13.8 kV bus + generator,160,0,A1 + A1,50,utility,10,76,3,0,0,A1 + A1,50,utility,10
+failure during maintenance,13.8 kV bus + generator switchgear section,16,0,A1 + A1,50,utility,10,76,3,0,0,A1 + A1,50,utility,10
+failure during maintenance,LV critical transformer + LV critical transformer,780,0,A1 + B1,50,utility,10,54.72,2,0,0,A1 + A2,50,utility,10
+failure during maintenance,LV critical transformer + generator,1600,0,A1 + A1,50,utility,10,76,3,0,0,A1 + A1,50,utility,10
+failure during maintenance,LV critical transformer + generator switchgear section,160,0,A1 + A1,50,utility,10,76,3,0,0,A1 + A1,50,utility,10
+failure during maintenance,generator + generator,780,0,A1 + A2,50,utility,0,76,4,0,0,A1 + A2,50,utility,0
+failure during maintenance,generator + generator switchgear section,160,0,A1 + A1,50,utility,0,76,4,0,0,A1 + A1,50,utility,0
+failure during maintenance,generator switchgear section + generator switchgear section,6,0,A1 + B1,50,utility,0,76,4,0,0,A1 + B1,50,utility,0
+maintenance pair during utility loss,utility feed + utility feed,1,0,F1 + F2,50,generators,30,108,4,40,0,F1 + F2,50,generators,30
+maintenance pair during utility loss,utility feed + main transformer,8,0,F1 + M1,50,generators,30,108,4,40,0,F1 + M1,50,generators,30
+maintenance pair during utility loss,utility feed + 34.5 kV path,8,0,F1 + A1,50,generators,30,108,4,40,0,F1 + A1,50,generators,30
+maintenance pair during utility loss,utility feed + 13.8 kV bus,8,0,F1 + A1,50,generators,40,81,3,30,0,F1 + A1,50,generators,40
+maintenance pair during utility loss,utility feed + LV critical transformer,80,0,F1 + A1,50,generators,40,81,3,30,0,F1 + A1,50,generators,30
+maintenance pair during utility loss,utility feed + generator,80,0,F1 + A1,50,generators,40,97.2,4,36,0,F1 + A1,50,generators,30
+maintenance pair during utility loss,utility feed + generator switchgear section,8,0,F1 + A1,50,generators,40,81,3,30,0,F1 + A1,50,generators,40
+maintenance pair during utility loss,main transformer + main transformer,6,0,M1 + M2,50,generators,30,108,4,40,0,M1 + M2,50,generators,30
+maintenance pair during utility loss,main transformer + 34.5 kV path,16,0,M1 + A1,50,generators,30,108,4,40,0,M1 + A1,50,generators,30
+maintenance pair during utility loss,main transformer + 13.8 kV bus,16,0,M1 + A1,50,generators,40,81,3,30,0,M1 + A1,50,generators,40
+maintenance pair during utility loss,main transformer + LV critical transformer,160,0,M1 + A1,50,generators,40,81,3,30,0,M1 + A1,50,generators,30
+maintenance pair during utility loss,main transformer + generator,160,0,M1 + A1,50,generators,40,97.2,4,36,0,M1 + A1,50,generators,30
+maintenance pair during utility loss,main transformer + generator switchgear section,16,0,M1 + A1,50,generators,40,81,3,30,0,M1 + A1,50,generators,40
+maintenance pair during utility loss,34.5 kV path + 34.5 kV path,6,0,A1 + B1,50,generators,30,108,4,40,0,A1 + B1,50,generators,30
+maintenance pair during utility loss,34.5 kV path + 13.8 kV bus,16,0,A1 + A1,50,generators,40,81,3,30,0,A1 + A1,50,generators,40
+maintenance pair during utility loss,34.5 kV path + LV critical transformer,160,0,A1 + A1,50,generators,40,81,3,30,0,A1 + A1,50,generators,30
+maintenance pair during utility loss,34.5 kV path + generator,160,0,A1 + A1,50,generators,40,97.2,4,36,0,A1 + A1,50,generators,30
+maintenance pair during utility loss,34.5 kV path + generator switchgear section,16,0,A1 + A1,50,generators,40,81,3,30,0,A1 + A1,50,generators,40
+maintenance pair during utility loss,13.8 kV bus + 13.8 kV bus,6,0,A1 + B1,50,generators,50,54,2,20,0,A1 + B1,50,generators,50
+maintenance pair during utility loss,13.8 kV bus + LV critical transformer,160,0,A1 + B1,50,generators,50,54,2,20,0,A1 + A1,50,generators,40
+maintenance pair during utility loss,13.8 kV bus + generator,160,0,A1 + B1,50,generators,40,72.9,3,27,0,A1 + A1,50,generators,40
+maintenance pair during utility loss,13.8 kV bus + generator switchgear section,16,0,A1 + B1,50,generators,50,54,2,20,0,A1 + B1,50,generators,50
+maintenance pair during utility loss,LV critical transformer + LV critical transformer,780,0,A1 + B1,50,generators,50,54,2,20,0,A1 + A2,50,generators,30
+maintenance pair during utility loss,LV critical transformer + generator,1600,0,A1 + B1,50,generators,40,72.9,3,27,0,A1 + A1,50,generators,30
+maintenance pair during utility loss,LV critical transformer + generator switchgear section,160,0,A1 + B1,50,generators,50,54,2,20,0,A1 + A1,50,generators,40
+maintenance pair during utility loss,generator + generator,780,0,A1 + A2,50,generators,40,86.4,4,32,0,A1 + A2,50,generators,30
+maintenance pair during utility loss,generator + generator switchgear section,160,0,A1 + B1,50,generators,40,72.9,3,27,0,A1 + A1,50,generators,40
+maintenance pair during utility loss,generator switchgear section + generator switchgear section,6,0,A1 + B1,50,generators,50,54,2,20,0,A1 + B1,50,generators,50

@@ -23,12 +23,12 @@ docs/report/tex/*.lot
 # Local session logs, vendor metadata and obsolete dashboard snapshots.
 results/**/*.log
 results/dash/
-results/etap/RawDataImport_Log.*
+results/etap/**/RawDataImport_Log.*
 results/etap/format_dump.txt
 results/etap/*/I*StudyCase.csv
 results/psse/psse_log.txt
 results/psse/*.outx
-results/psse/*.sav
+results/psse/**/*.sav
 results/etap/*.xls
 results/etap/*.xlsx
 docs/report/latex/*.pdf
@@ -40,3 +40,6 @@ docs/report/latex/*.lof
 docs/report/latex/*.lot
 docs/report/latex/*.bbl
 docs/report/latex/*.blg
+# Raw waveforms of the severe-fault cross-check; waves.npz keeps them in compact form.
+results/emt/fault_plant/matlab_*.csv
+results/emt/fault_plant/pscad_*.csv

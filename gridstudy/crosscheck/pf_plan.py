@@ -64,11 +64,13 @@ def delta_side(c):
     return np.where(low[f] & (c.bus[t, BKV] >= KV_GEN), 1, np.where(low[t] & (c.bus[f, BKV] >= KV_GEN), 2, 0))
 
 
-def fault_currents(c, with_ibr):
+def fault_currents(c, with_ibr, magnetizing=None):
     """Bolted 3ph, LL, SLG and LLG currents (kA) at every bus for 1.0 pu before the fault, and |Z1| in ohms.
 
     Loads (constant impedance), line charging and shunts are in the positive and negative sequence, as in
-    PowerFactory's complete method; in the zero sequence only line charging is."""
+    PowerFactory's complete method; in the zero sequence only line charging is. `magnetizing` adds a zero-sequence
+    magnetizing branch to every transformer grounded on both sides, as a multiple of its leakage impedance.
+    PowerFactory assumes 100 unless the type says otherwise."""
     n, base = len(c.bus), c.baseMVA
     m = machines(c); use = (m.on == 1) & ((m.ibr == 0) | with_ibr)
     b = c.gen[:, GBUS].astype(int)
@@ -84,6 +86,10 @@ def fault_currents(c, with_ibr):
         i = int(c.branch[k, T if ds[k] == 1 else F])
         tap = c.branch[k, TAP] or 1.0
         Y0[i, i] += 1 / (c.branch[k, R] + 1j * c.branch[k, X]) / (tap ** 2 if ds[k] == 2 else 1)
+    for k in np.flatnonzero(tr & (ds == 0) & on) if magnetizing else ():
+        i, j = int(c.branch[k, F]), int(c.branch[k, T])
+        y = 1 / (1j * magnetizing * abs(c.branch[k, R] + 1j * c.branch[k, X])) / 2
+        Y0[i, i] += y / (c.branch[k, TAP] or 1.0) ** 2; Y0[j, j] += y
     tiny = np.eye(n) * 1e-9j
     z1 = np.diag(np.linalg.inv(Y1 - tiny)); z0 = np.diag(np.linalg.inv(Y0 - tiny))
     ib = base / np.sqrt(3) / c.bus[:, BKV]
@@ -99,6 +105,39 @@ def is_trafo(c):
     return (c.branch[:, TAP] != 0) | (c.branch[:, SHIFT] != 0) | (c.bus[f, BKV] != c.bus[t, BKV])
 
 
+def export_case(c, r, s, pois, out, n=N_OUTAGES, more=()):
+    """One operating point: RAW file, machine table, and the Python answers for load flow, outages and faults.
+
+    more: outages to add to those that `pick_outages` finds."""
+    ref = int(np.flatnonzero(c.bus[:, BTYPE] == 3)[0])
+    at = np.flatnonzero((c.gen[:, GBUS] == ref) & (c.gen[:, GSTAT] > 0))
+    c.gen[at[0], PG] += r.Pg_slack - c.gen[at, PG].sum()
+    write_raw(c, out / f"{s}.raw", r.V)
+    pd.DataFrame(dict(bus=c.ext.astype(int), kv=c.bus[:, BKV], vm=r.vm, va=np.rad2deg(np.angle(r.V)))).to_csv(out / f"{s}_bus_python.csv", index=False)
+    b = pd.DataFrame(dict(k=np.arange(len(c.branch)), f=c.ext[c.branch[:, F].astype(int)], t=c.ext[c.branch[:, T].astype(int)]))
+    lo, hi = b[["f", "t"]].min(axis=1), b[["f", "t"]].max(axis=1)
+    b["ckt"] = b.groupby([lo, hi]).cumcount() + 1       # same circuit numbers as write_raw
+    b["is_trafo"] = is_trafo(c)
+    b["rate"] = c.branch[:, RATEA]; b["mva_f"], b["mva_t"] = np.abs(r.Sf), np.abs(r.St)
+    b["delta"] = delta_side(c)
+    b.to_csv(out / f"{s}_branch_python.csv", index=False)
+    machines(c).to_csv(out / f"{s}_machines.csv", index=False)
+    fc = {f"{q}_{tag}": v for tag, w in (("sync", False), ("ibr", True)) for q, v in fault_currents(c, w).items()}
+    pd.DataFrame(dict(bus=c.ext.astype(int), kv=c.bus[:, BKV], **fc)).to_csv(out / f"{s}_sc_python.csv", index=False)
+    rows = []
+    ks = pick_outages(c, r, pois, n)
+    for k in ks + [k for k in map(int, more) if k not in ks]:
+        d, q, _ = outage_flow(c, r.V, k, r.limits)
+        tr = c.bus[:, BKV] > 60
+        ld = q.loading(d) if q.converged else np.full(len(c.branch), np.nan)
+        vm = np.where(tr, q.vm, np.nan)
+        rows.append(dict(k=k, label=branch_label(c, k), converged=q.converged, max_loading=np.nanmax(ld) if q.converged else np.nan,
+                         vmin=np.nanmin(vm) if q.converged else np.nan, vmin_bus=int(c.ext[np.nanargmin(vm)]) if q.converged else 0,
+                         v_load_poi=vm[pois[0]], v_re_poi=vm[pois[1]]))
+    pd.DataFrame(rows).to_csv(out / f"{s}_n1_python.csv", index=False)
+    print(s, "load", round(c.bus[:, PD].sum()), "losses", round(r.losses, 1), "outages", len(rows), flush=True)
+
+
 def export():
     OUT.mkdir(parents=True, exist_ok=True)
     plan = json.loads((RESULTS / "validate" / "plan_F.json").read_text())
@@ -107,36 +146,10 @@ def export():
     for name, t in blocks().items():
         _, _, _, c, r, _ = solved_pair(pl, t, kw)
         assert r.converged, name
-        s = SLUG[name]
-        ref = int(np.flatnonzero(c.bus[:, BTYPE] == 3)[0])
-        at = np.flatnonzero((c.gen[:, GBUS] == ref) & (c.gen[:, GSTAT] > 0))
-        c.gen[at[0], PG] += r.Pg_slack - c.gen[at, PG].sum()
-        write_raw(c, OUT / f"{s}.raw", r.V)
-        pd.DataFrame(dict(bus=c.ext.astype(int), kv=c.bus[:, BKV], vm=r.vm, va=np.rad2deg(np.angle(r.V)))).to_csv(OUT / f"{s}_bus_python.csv", index=False)
-        n = pd.DataFrame(dict(k=np.arange(len(c.branch)), f=c.ext[c.branch[:, F].astype(int)], t=c.ext[c.branch[:, T].astype(int)]))
-        lo, hi = n[["f", "t"]].min(axis=1), n[["f", "t"]].max(axis=1)
-        n["ckt"] = n.groupby([lo, hi]).cumcount() + 1       # same circuit numbers as write_raw
-        n["is_trafo"] = is_trafo(c)
-        n["rate"] = c.branch[:, RATEA]; n["mva_f"], n["mva_t"] = np.abs(r.Sf), np.abs(r.St)
-        n["delta"] = delta_side(c)
-        n.to_csv(OUT / f"{s}_branch_python.csv", index=False)
-        machines(c).to_csv(OUT / f"{s}_machines.csv", index=False)
-        fc = {f"{q}_{tag}": v for tag, w in (("sync", False), ("ibr", True)) for q, v in fault_currents(c, w).items()}
-        pd.DataFrame(dict(bus=c.ext.astype(int), kv=c.bus[:, BKV], **fc)).to_csv(OUT / f"{s}_sc_python.csv", index=False)
-        rows = []
-        for k in pick_outages(c, r, [plan["load_poi"], plan["re_poi"]]):
-            d, q, _ = outage_flow(c, r.V, k, r.limits)
-            tr = c.bus[:, BKV] > 60
-            ld = q.loading(d) if q.converged else np.full(len(c.branch), np.nan)
-            vm = np.where(tr, q.vm, np.nan)
-            rows.append(dict(k=k, label=branch_label(c, k), converged=q.converged, max_loading=np.nanmax(ld) if q.converged else np.nan,
-                             vmin=np.nanmin(vm) if q.converged else np.nan, vmin_bus=int(c.ext[np.nanargmin(vm)]) if q.converged else 0,
-                             v_load_poi=vm[plan["load_poi"]], v_re_poi=vm[plan["re_poi"]]))
-        pd.DataFrame(rows).to_csv(OUT / f"{s}_n1_python.csv", index=False)
-        print(name, "load", round(c.bus[:, PD].sum()), "losses", round(r.losses, 1), "outages", len(rows), flush=True)
+        export_case(c, r, SLUG[name], [plan["load_poi"], plan["re_poi"]], OUT)
 
 
-def compare_all():
+def compare_all(OUT=OUT):
     """Join PowerFactory's answers to ours; one row per operating hour, plus the fault study at the peak."""
     rows = []
     for name, s in SLUG.items():

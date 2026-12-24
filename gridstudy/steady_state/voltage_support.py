@@ -140,17 +140,23 @@ def build(p, t, plan, reference=None):
     return c, f, starts
 
 
-def evaluate(c, f, k):
+def corrected_flow(c, f, k, switch=SWITCH):
+    """Case and flow after one outage with the prescribed bank switching, the lost generation and the Mvar switched off."""
     g, r, lost = outage_flow(c, f.V, k, f.limits, main_island=True)
     switched = 0.0
-    if k in SWITCH and r.converged:
-        b, fraction = SWITCH[k]
+    if k in switch and r.converged:
+        b, fraction = switch[k]
         if r.vm[b] > A.VPOST[1] and g.bus[b, BS] > 0:
             switched = g.bus[b, BS] * fraction
             g.bus[b, BS] -= switched
             r = solve(g, r.V, limits=r.limits)
     if r.converged and slack_excess(g, r)[0] > 1e-3:
         r = balanced(g, r.V, rounds=6)
+    return g, r, lost, switched
+
+
+def record(k, g, r, lost, switched):
+    """One row of the outage table."""
     if not r.converged:
         return (
             k,
@@ -178,6 +184,10 @@ def evaluate(c, f, k):
         r.loading(g).max(),
         violations(g, r, A.VPOST),
     )
+
+
+def evaluate(c, f, k, switch=SWITCH):
+    return record(k, *corrected_flow(c, f, k, switch))
 
 
 def _batch(job):

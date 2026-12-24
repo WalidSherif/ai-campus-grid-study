@@ -1,0 +1,217 @@
+{
+ "layout": "4x10",
+ "design": {
+  "campus_mw": 300.0,
+  "blocks": 6,
+  "block_mw": 50.0,
+  "pf": 0.95,
+  "pue": 1.25,
+  "main_mva": 120.0,
+  "main_n": 4,
+  "main_z": 0.12,
+  "main_xr": 40,
+  "section_v_pu": 1.02,
+  "main_tap_range": 0.1,
+  "downstream_tap": 1.025,
+  "mid_mva": 30,
+  "mid_n": 4,
+  "mid_z": 0.08,
+  "mid_xr": 25,
+  "lv_mva": 3.0,
+  "lv_z": 0.0575,
+  "lv_xr": 8,
+  "lv_kv": 0.48,
+  "lv_max_load": 0.8,
+  "feeder_km": 1.2,
+  "feeder_r": 0.0525,
+  "feeder_x": 0.115,
+  "feeder_c_uf": 0.3,
+  "feeder_amp": 690,
+  "feeder_runs": 1,
+  "feeder_derate": 0.8,
+  "mv_km": 0.35,
+  "mv_r": 0.105,
+  "mv_x": 0.13,
+  "mv_amp": 430,
+  "mv_derate": 0.8,
+  "cable_mm2_35": 500,
+  "cable_mm2_15": 240,
+  "ups_mva": 1.5,
+  "ups_eff": 0.96,
+  "ups_load_limit": 0.9,
+  "ups_autonomy_min": 5.0,
+  "gen_mw": 3.0,
+  "gen_xd2": 0.15,
+  "gen_derate": 0.9,
+  "gen_step": 0.5,
+  "motor_mw": 4.0,
+  "motor_xd2": 0.167,
+  "motor_eff": 0.95,
+  "motor_pf": 0.88
+ },
+ "routing": {
+  "block 1": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "block 2": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "block 3": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "block 4": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "block 5": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "block 6": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ]
+ },
+ "sk_max": 20834.301303,
+ "sk_min": 9547.557115,
+ "xr": 18.0,
+ "intake": [
+  {
+   "layout": "before",
+   "method": "baseline method, one 480 V board per path at 80 %",
+   "p_mw": 301.418066,
+   "q_mvar": 135.438374,
+   "pf": 0.912148,
+   "losses_mw": 1.418066,
+   "poi_pu": 1.003684,
+   "main_pct": 68.843498,
+   "mid_pct": 44.468703,
+   "feeder_pct": 39.696938,
+   "min_pu": 1.003684,
+   "max_pu": 1.037199,
+   "tap": 1.04766
+  },
+  {
+   "layout": "before",
+   "method": "all LV transformers at actual load, no capacitors",
+   "p_mw": 301.970302,
+   "q_mvar": 139.850625,
+   "pf": 0.90741,
+   "losses_mw": 1.970302,
+   "poi_pu": 1.003797,
+   "main_pct": 68.728163,
+   "mid_pct": 44.404739,
+   "feeder_pct": 39.639645,
+   "min_pu": 1.003797,
+   "max_pu": 1.048182,
+   "tap": 1.047298
+  },
+  {
+   "layout": "before",
+   "method": "all LV transformers at actual load, four detuned banks",
+   "p_mw": 301.908865,
+   "q_mvar": 70.270554,
+   "pf": 0.973966,
+   "losses_mw": 1.908865,
+   "poi_pu": 1.011103,
+   "main_pct": 64.190722,
+   "mid_pct": 44.404739,
+   "feeder_pct": 39.639645,
+   "min_pu": 1.011103,
+   "max_pu": 1.048182,
+   "tap": 1.023534
+  },
+  {
+   "layout": "after",
+   "method": "baseline method, one 480 V board per path at 80 %",
+   "p_mw": 301.588643,
+   "q_mvar": 136.811042,
+   "pf": 0.910679,
+   "losses_mw": 1.588643,
+   "poi_pu": 1.003537,
+   "main_pct": 68.993562,
+   "mid_pct": 44.551957,
+   "feeder_pct": 39.771509,
+   "min_pu": 1.003537,
+   "max_pu": 1.037049,
+   "tap": 1.048128
+  },
+  {
+   "layout": "after",
+   "method": "all LV transformers at actual load, no capacitors",
+   "p_mw": 301.934612,
+   "q_mvar": 139.566389,
+   "pf": 0.907717,
+   "losses_mw": 1.934612,
+   "poi_pu": 1.00377,
+   "main_pct": 68.755237,
+   "mid_pct": 44.419753,
+   "feeder_pct": 39.653092,
+   "min_pu": 1.00377,
+   "max_pu": 1.048643,
+   "tap": 1.047383
+  },
+  {
+   "layout": "after",
+   "method": "all LV transformers at actual load, four detuned banks",
+   "p_mw": 301.872987,
+   "q_mvar": 69.978816,
+   "pf": 0.974167,
+   "losses_mw": 1.872987,
+   "poi_pu": 1.011077,
+   "main_pct": 64.207613,
+   "mid_pct": 44.419753,
+   "feeder_pct": 39.653092,
+   "min_pu": 1.011077,
+   "max_pu": 1.048643,
+   "tap": 1.023616
+  }
+ ],
+ "cable_charging_mvar_not_in_load_flow": {
+  "before": 4.033512,
+  "after": 4.033512
+ },
+ "lv_transformer_losses": {
+  "before": {
+   "boards": 38,
+   "loading_pct": 38.473376,
+   "all_boards_mw": 0.722084,
+   "mw": 0.68408,
+   "mvar": 5.472639
+  },
+  "after": {
+   "boards": 40,
+   "loading_pct": 36.549708,
+   "all_boards_mw": 0.68598,
+   "mw": 0.617382,
+   "mvar": 4.939056
+  }
+ },
+ "states": 407,
+ "protection": {
+  "min_fault_multiple_utility": 5.937676,
+  "min_fault_multiple_standby": 2.886751,
+  "feeder_instantaneous_sees_mv_fault": true,
+  "cable_15kv_withstand_pct": 14.089027,
+  "cable_35kv_withstand_pct": 18.898766,
+  "t_mv_main": 0.433,
+  "t_feeder": 0.733
+ },
+ "raw_buses": 55,
+ "largest_load_flow_difference_pct": 0.092419
+}

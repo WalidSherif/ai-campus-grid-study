@@ -28,10 +28,12 @@ def machine_buses(c, live=None):
     return b[k], fuel[k]
 
 
-def governors(c, live=None):
-    """Buses whose machines respond to frequency: all hydro and a fixed random GOV_SHARE of the other governed units."""
-    rng = np.random.default_rng(7)
-    return {int(b) for b, f in zip(*machine_buses(c, live)) if MACH[f]["R"] and (rng.random() < GOV_SHARE or f == "hydro")}
+def governors(c, live=None, share=GOV_SHARE, seed=7):
+    """Buses whose machines respond to frequency: all hydro and a fixed random GOV_SHARE of the other governed units.
+
+    The draw follows the list of plants in service. With units switched off, draw from the full case and pass the set to `build`."""
+    rng = np.random.default_rng(seed)
+    return {int(b) for b, f in zip(*machine_buses(c, live)) if MACH[f]["R"] and (rng.random() < share or f == "hydro")}
 
 
 def grid_forming(rating, base, droop=0.02):
@@ -47,8 +49,8 @@ def grid_forming(rating, base, droop=0.02):
                 Pmax=1 / 1.1, Pmin=-1 / 1.1, Qmax=1.0, Qmin=-1.0)
 
 
-def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(), pss_set=None):
-    """mode: none | gfl | gfm for the battery. project = dict(re_bus, re_mw, bess_mw_out, bess_rating). pss = buses whose machines get a stabilizer."""
+def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(), pss_set=None, gov=None):
+    """mode: none | gfl | gfm for the battery. project = dict(re_bus, re_mw, bess_mw_out, bess_rating). pss = buses whose machines get a stabilizer. gov = buses with a responding governor."""
     import andes
     logging.getLogger("andes").setLevel(logging.ERROR)
     ss = andes.System(default_config=True, no_output=True)
@@ -72,7 +74,7 @@ def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(),
     ref = int(np.flatnonzero(c.bus[:, BTYPE] == 3)[0])
     fuel = np.array(c.fuel)
     on = (c.gen[:, GSTAT] > 0) & live[c.gen[:, GBUS].astype(int)]
-    gov = governors(c, live)
+    gov = governors(c, live) if gov is None else gov
     info = dict(sync=[], ibr=[])
     for b in np.unique(c.gen[on, GBUS].astype(int)):
         ks = np.flatnonzero(on & (c.gen[:, GBUS] == b))
@@ -111,14 +113,18 @@ def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(),
     return ss, info
 
 
+MACHINE_BASE = False  # ANDES 2.0.0 leaves the five settings below on 100 MVA. True converts them to the rating of the plant
+
+
 def _ibr(ss, g, bus, sn, tag, vref):
-    ss.add("REGCA1", dict(idx=f"R{tag}", bus=bus, gen=g, Sn=sn, Tg=0.02, Rrpwr=10.0, Brkpt=0.9, Zerox=0.4, Lvplsw=1.0, Lvpl1=1.22, Volim=1.2, Lvpnt1=0.8, Lvpnt0=0.4, Iolim=-1.3, Tfltr=0.02, Khv=0.7, Iqrmax=99, Iqrmin=-99, Accel=0.7))
-    ss.add("REECB1", dict(idx=f"E{tag}", reg=f"R{tag}", PFFLAG=0, VFLAG=1, QFLAG=0, PQFLAG=0, Vdip=0.85, Vup=1.15, Vref0=vref, Trv=0.02, dbd1=-0.02, dbd2=0.02, Kqv=2.0, Iqh1=1.05, Iql1=-1.05, Tp=0.05, QMax=0.6, QMin=-0.6, VMAX=1.15, VMIN=0.85,
+    k = sn / 100 if MACHINE_BASE else 1.0
+    ss.add("REGCA1", dict(idx=f"R{tag}", bus=bus, gen=g, Sn=sn, Tg=0.02, Rrpwr=10.0 * k, Brkpt=0.9, Zerox=0.4, Lvplsw=1.0, Lvpl1=1.22 * k, Volim=1.2, Lvpnt1=0.8, Lvpnt0=0.4, Iolim=-1.3, Tfltr=0.02, Khv=0.7 * k, Iqrmax=99, Iqrmin=-99, Accel=0.7))
+    ss.add("REECB1", dict(idx=f"E{tag}", reg=f"R{tag}", PFFLAG=0, VFLAG=1, QFLAG=0, PQFLAG=0, Vdip=0.85, Vup=1.15, Vref0=vref, Trv=0.02, dbd1=-0.02, dbd2=0.02, Kqv=2.0 * k, Iqh1=1.05 * k, Iql1=-1.05 * k, Tp=0.05, QMax=0.6, QMin=-0.6, VMAX=1.15, VMIN=0.85,
                           Kqp=0.0, Kqi=0.0, Kvp=0.0, Kvi=0.0, Tiq=0.02, dPmax=1.0, dPmin=-1.0, PMAX=1.0, PMIN=-1.0, Imax=1.3, Tpord=0.05))
 
 
-def run(ss, tf, h=1 / 120, hook=None):
-    """hook(t, ss) is called at every step, before the step is solved."""
+def run(ss, tf, h=1 / 120, hook=None, every=1):
+    """hook(t, ss) is called at every step, before the step is solved. every: store one step in this many, to save memory."""
     cwd = os.getcwd()
     os.chdir(tempfile.mkdtemp())
     try:
@@ -126,6 +132,7 @@ def run(ss, tf, h=1 / 120, hook=None):
         if not ok: return False
         ss.TDS.config.tf, ss.TDS.config.tstep, ss.TDS.config.fixt, ss.TDS.config.shrinkt = tf, h, 1, 1
         ss.TDS.config.no_tqdm = 1
+        ss.TDS.config.save_every = every
         ss.TDS.config.criteria = 0            # keep integrating; stability is judged from the result
         if hook:
             ss.TDS.init(); ss.TDS.callpert = hook
