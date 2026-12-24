@@ -14,7 +14,7 @@ def value(text):
 def tests(m):
     """Tests of the final design: test, result, limit, status."""
     return [
-        ("Loss of all generation at one connection", f"At least {m['RvLowProject']} Hz in {m['RvRuns']} runs", "59.3 Hz", "Pass"),
+        ("Loss of any single plant", f"At least {m['RvLowProject']} Hz in {m['RvRuns']} runs", "59.3 Hz", "Pass"),
         ("Severe fault at the converters", f"At most {m['SfPeakMax']} pu, power back in {m['SfRestore']} ms", "1.20 pu, 1 s", "Pass"),
         (f"Single outages in all 24 blocks, {m['InAllCases']} cases", f"Loading at most {m['InAllLoad']} %, voltage {m['InAllVmin']} to {m['InAllVmax']} pu", "95 % target, 0.90 to 1.10 pu", "Pass"),
         ("Damping, with stabilizers", f"At least {m['InDamp']} %", "5 % screen", "Pass"),

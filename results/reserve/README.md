@@ -2,7 +2,7 @@
 
 **Result.** The first plans had almost no usable primary reserve: losing one plant would take frequency to 55.9 Hz in the
 simple model of this folder, and to 58.1 Hz in the full simulation of the first dispatch. Every plan was therefore solved
-again with reserve for the loss of all generation at any single connection. Plan F stays the selected arrangement: campus at
+again with reserve for the loss of any single plant. Plan F stays the selected arrangement: campus at
 7095 Wadsworth, solar and wind at 3088 Abilene, no battery, 4.73 million USD per year above the grid without the project.
 
 The rule costs 89.7 million USD per year on this synthetic grid. The grid without the project needs it as well, so it is

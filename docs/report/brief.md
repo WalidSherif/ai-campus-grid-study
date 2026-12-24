@@ -24,7 +24,7 @@ All tests use one configuration ([results/integrated](../../results/integrated/R
 
 | Test | Result | Limit | Status |
 |---|---|---|---|
-| Loss of all generation at one connection | At least 59.32 Hz in 96 runs | 59.3 Hz | Pass |
+| Loss of any single plant | At least 59.32 Hz in 96 runs | 59.3 Hz | Pass |
 | Severe fault at the converters | At most 1.186 pu, power back in 57 ms | 1.20 pu, 1 s | Pass |
 | Single outages in all 24 blocks, 153,888 cases | Loading at most 95.0 %, voltage 0.900 to 1.099 pu | 95 % target, 0.90 to 1.10 pu | Pass |
 | Damping, with stabilizers | At least 7.6 % | 5 % screen | Pass |

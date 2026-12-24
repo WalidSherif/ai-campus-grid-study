@@ -12,7 +12,7 @@ import pandas as pd
 
 from ..campus_design.standby_options import EXTRA, KINDS
 from ..core.grid import RESULTS, ROOT
-from ..planning.selection import chosen
+from ..planning.selection import cheapest, chosen, plans
 from . import report_numbers
 from .brief import programs, tests, value
 
@@ -36,8 +36,7 @@ def frequency():
     trips = rd("reserve_check/trips.csv")
     grid = np.r_[np.arange(0, 12, 0.2), np.arange(12, 30.1, 0.5)]
     out = {"t": [round(float(x), 2) for x in grid], "blocks": [], "first": {}}
-    plans = rd("reserve/alternatives.csv")
-    best = chosen(plans, "F")
+    best = chosen(rd("reserve/alternatives.csv"), "F")
     plan = wave(f"reserve/plan_F_{int(best.load_poi)}_{int(best.re_poi)}.npz")
     for t in range(24):
         item = {"name": f"{DAYS[t // 8]}, {3 * (t % 8):02d}-{3 * (t % 8) + 3:02d} h" + (f" ({NAMED[t]})" if t in NAMED else ""),
@@ -87,13 +86,18 @@ def standby():
     return out
 
 
+def cheapest_plans(t):
+    return pd.DataFrame([cheapest(t, k) for k in "ABCF"]).set_index("tag")
+
+
 def costs():
     new, old, c = rd("reserve/alternatives.csv"), rd("optimize/alternatives.csv"), rd("economics/costs.csv")
     names = {"F": "F, optimized", "B": "B, solar and wind", "C": "C, with the full battery", "A": "A, campus only"}
-    best = lambda t, k: round(float(t[t.tag == k].net_cost.min()), 2)
+    first, final = cheapest_plans(old), plans(new)  # the plans that the report uses, not the cheapest site of the new study
     levels = {"grid operation, Plan F": "Grid cost of Plan F", "plants": "Solar and wind plants", "campus": "Campus supply", "shared grid measures": "Shared grid measures"}
     s = c.groupby("level")[["original_musd_yr", "revised_musd_yr"]].sum()
-    return {"plans": [[n, best(old, k), best(new, k)] for k, n in names.items()],
+    s.loc["grid operation, Plan F"] = first.net_cost["F"], final.net_cost["F"]  # with the small overload penalty, as in the report
+    return {"plans": [[n, round(float(first.net_cost[k]), 2), round(float(final.net_cost[k]), 2)] for k, n in names.items()],
             "levels": [[n, round(float(s.original_musd_yr[k]), 1), round(float(s.revised_musd_yr[k]), 1)] for k, n in levels.items()]}
 
 

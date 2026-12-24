@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from gridstudy.core.grid import RESULTS, ROOT
+from gridstudy.planning.selection import plans
 
 PAGE = ROOT / "docs" / "dashboard" / "index.html"
 
@@ -38,6 +39,13 @@ def test_outages_costs_and_standby_match_the_results(data):
         assert r["after"] == pytest.approx(final.n1_loading_pct[r["name"]], abs=5e-3)
     cost = pd.read_csv(RESULTS / "economics/costs.csv")
     assert sum(x[2] for x in data["costs"]["levels"]) == pytest.approx(cost.revised_musd_yr.sum(), abs=0.2)
+    macro = dict(re.findall(r"newcommand\{\\(\w+)\}\{([^}]*)\}", (ROOT / "docs/report/latex/numbers.tex").read_text(encoding="utf-8")))
+    final_cost = {name[0]: new for name, _, new in data["costs"]["plans"]}
+    assert (final_cost["F"], final_cost["A"]) == (float(macro["EcNet"]), float(macro["EcCampusOnly"]))  # the selected sites, as in the report
+    assert final_cost["C"] == float(macro["RvObjC"])
+    selected = plans(pd.read_csv(RESULTS / "reserve/alternatives.csv")).net_cost
+    assert final_cost == pytest.approx(selected.to_dict(), abs=5e-3)
+    assert data["costs"]["levels"][0][2] == pytest.approx(final_cost["F"], abs=0.05)
     lost = {k: sum(cell[1] > 0 for row in data["standby"][k] for cell in row) for k in ("first", "revised")}
     assert lost == {"first": 6, "revised": 0}
 
