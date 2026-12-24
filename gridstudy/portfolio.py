@@ -77,6 +77,9 @@ def dispatch_numbers():
             or trips.duplicated(["project", "measure"]).any() or not np.isfinite(trips.f_nadir).all()):
         raise ValueError("A peak trip stopped before 60 s")
     nadir = trips.set_index(["project", "measure"]).f_nadir
+    endpoint = trips.set_index(["project", "measure"]).f_end
+    if not np.isfinite(endpoint).all() or (endpoint < nadir - 1e-8).any():
+        raise ValueError("A final frequency is missing or below the recorded minimum")
     reserve = pd.read_csv(folder / "reserve.csv").iloc[0]
     raised = pd.read_csv(folder / "raised.csv").iloc[0]
     if (not np.isclose(reserve.room_before_mw, raised.room_before_mw)
@@ -99,6 +102,8 @@ def dispatch_numbers():
         "ReplayGrid": f"{nadir[False, 'as planned']:.2f}",
         "ReplayPlan": f"{nadir[True, 'as planned']:.2f}",
         "ReplaySpread": f"{nadir[True, 'reserve spread']:.2f}",
+        "ReplayEnd": f"{endpoint[True, 'as planned']:.2f}",
+        "ReplaySpreadEnd": f"{endpoint[True, 'reserve spread']:.2f}",
         "ReplayRaised": f"{nadir[True, 'reserve spread and raised']:.2f}",
         "ReplayRoom": f"{reserve.room_before_mw / 1000:.2f}",
         "ReplayExtra": f"{raised.room_after_mw / 1000:.2f}",
@@ -107,7 +112,35 @@ def dispatch_numbers():
                                (d.stabilizers == "200 MVA and above")].units.iloc[0])),
         "ReplayDamping": f"{damp['none']:.2f}",
         "ReplayControl": f"{damp['200 MVA and above']:.2f}",
+        **fault_numbers(),
     }
+
+
+def matched_site_numbers():
+    """Require the reported outcomes at both integration steps on each rating base."""
+    runs = pd.read_csv(RESULTS / "emt/site_matched.csv")
+    grid = pd.MultiIndex.from_product(
+        [[800, 1000], ["P", "Q"], [25, 50]], names=["base_mw", "priority", "step_us"]
+    )
+    data = runs.set_index(grid.names).sort_index()
+    expected = [True, True, True, True, False, False, True, True]
+    if (not data.index.equals(grid) or data.recovers.tolist() != expected
+            or not runs[["bus", "outage", "xr", "fault_mva"]].nunique().eq(1).all()
+            or not np.allclose(runs.scr * runs.base_mw, runs.fault_mva)):
+        raise ValueError("Review the matched converter tests before publishing")
+    site = pd.read_csv(RESULTS / "siting/candidates_re.csv").set_index("ext")
+    first = runs.iloc[0]
+    if not np.isclose(first.fault_mva, site.at[first.bus, "fault_mva_n1"]):
+        raise ValueError("Matched fault level differs from the site screening")
+    return {"SitePlantSCR": f"{first.fault_mva / 800:.2f}",
+            "SiteCombinedSCR": f"{first.fault_mva / 1000:.2f}",
+            "MatchedXR": f"{first.xr:.2f}", "MatchedOutage": str(int(first.outage))}
+
+
+def fault_numbers():
+    """Stress on the grid-forming battery in the repeated faults next to it."""
+    duty = json.loads((RESULTS / "rms_recovery" / "coordinated_fine.json").read_text(encoding="utf-8"))
+    return {"FixVolt": f"{duty['v_bess_terminal_peak']:.2f}", "FixCurrent": f"{duty['bess_current_lower_bound_pu']:.2f}"}
 
 
 def planning_numbers():
@@ -253,7 +286,18 @@ def corrective_numbers():
         "GridFixed": f"{grid.loc[grid.tag == 'A', 'net_cost'].min() + campus['annual_usd']/1e6:.2f}",
         "WeatherLow": f"{gap.min():.2f}",
         "WeatherHigh": f"{gap.max():.2f}",
+        **weather_cost(),
     }
+
+
+def weather_cost():
+    """Annual cost of Plan F, before plant capital, with output estimated from weather data."""
+    a = pd.read_csv(RESULTS / "optimize/alternatives.csv")
+    parts = [f"cost_{k}" for k in ("grid", "bess", "fuel", "wear", "curtail", "overload")]
+    reference = a[a.tag == "reference"].iloc[0][parts].sum()
+    years = pd.read_csv(RESULTS / "weather/comparison.csv")
+    cost = (years[years.site == 311].cost_usd - reference) / 1e6
+    return {"WeatherPlanLow": f"{cost.min():.1f}", "WeatherPlanHigh": f"{cost.max():.1f}"}
 
 
 def numbers():
@@ -281,6 +325,7 @@ def numbers():
     m |= {"SwingMatched": f"{before:.0f}", "SwingMatchedFix": f"{after:.0f}"}
     m |= planning_numbers()
     m |= dispatch_numbers()
+    m |= matched_site_numbers()
     m |= corrective_numbers()
     m |= measures()
     from .brief import write_brief

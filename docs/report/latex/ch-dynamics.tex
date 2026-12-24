@@ -2,7 +2,7 @@
 \section{Cases}
 The whole grid was simulated without the project and with the project in three versions: no battery, a grid-following battery and a grid-forming battery. Five events were applied at system peak and at high renewable output: loss of the largest generating plant, a three-phase fault at each connection point, loss of the campus and loss of the new solar and wind plant. Faults last five cycles, and the most loaded line at the bus opens to clear them. Not every event applies without the project, which leaves \NRuns{} runs. These time simulations and the corrections in~\cref{sec:fix} use an earlier dispatch. \Cref{sec:replay} repeats the main cases on the final one.
 
-The generators stay in step in \NStep{} of the \NRuns{} runs. The remaining run stopped for a numerical reason and is discussed in~\cref{sec:recovery}. During the faults the largest rotor deviation is \qty{\FaultAngle}{\degree}, and the campus voltage recovers with a lowest value of \qty{\FaultVmin}{\pu} after clearing.
+The generators stay in step in all \NRuns{} runs. The fault at Abilene is difficult to solve, and four of its runs needed a changed fault reactance or time step (\cref{sec:recovery}). For faults at the campus connection, the largest rotor deviation is \qty{\FaultAngle}{\degree}, and the campus voltage recovers with a lowest value of \qty{\FaultVmin}{\pu} after clearing.
 
 \section{Loss of the largest plant}
 The grid fails the frequency limit with or without the project. On the earlier dispatch the project makes little difference: losing the plant at Alvin, \qty{\UnitMW}{\mega\watt}, at system peak takes the frequency to \qty{\NadirNowGrid}{\hertz} without the project and to \qty{\NadirNow}{\hertz} with it. The limit used here is \qty{59.3}{\hertz}. \Cref{fig:frequency,tab:events} give the results.
@@ -12,7 +12,7 @@ The grid fails the frequency limit with or without the project. On the earlier d
 \end{figure}
 
 \begin{table}[htb]\centering\small
-\caption[Frequency extremes after each event]{Lowest frequency, or highest where stated, after each event in Hz.}\label{tab:events}
+\caption[Frequency extremes after each event]{Frequency extrema in Hz. All configurations use \qty{60}{\second} for the largest plant trip at system peak and \qty{15}{\second} for the remaining events.}\label{tab:events}
 \begin{tabular}{@{}llN{2.2}N{2.2}N{2.2}N{2.2}@{}}\toprule
 Event & Operating point & {No project} & \multicolumn{3}{c}{With the project}\\\cmidrule(l){4-6}
  & & & {no battery} & {GFL battery} & {GFM battery}\\\midrule
@@ -21,12 +21,14 @@ Event & Operating point & {No project} & \multicolumn{3}{c}{With the project}\\\
 
 The cause is the dispatch. At peak the planning model runs most units at full output because that is cheapest, and only \RoomUnits{} thermal units with a governor keep more than \qty{5}{\percent} of their rating in reserve. At high renewable output many units run part-loaded, and the same event leaves the frequency near \qty{59.6}{\hertz}. Automatic load shedding is not modeled, so the low value at peak is an indicator of missing reserve and not a prediction.
 
+Of the two battery settings tested, only the grid-forming setting responds to frequency. The grid-following battery holds its power constant, and the result is the same as without it. The grid-forming battery has a droop of \qty{2}{\percent} and reaches its full \qty{200}{\mega\watt} at a deviation of \qty{1.2}{\hertz}. At system peak it raises the lowest frequency from \qty{\NadirNow}{\hertz} to \qty{\NadirGfm}{\hertz}. That is still below the limit, because \qty{200}{\mega\watt} is small next to the \qty{\UnitMW}{\mega\watt} that were lost.
+
 \section{Natural oscillations}
-No case has an unstable mode. \Cref{tab:modes} gives the least damped oscillation on the final dispatch. At system peak it has a frequency of \qty{\SwingHz}{\hertz} and a damping ratio of only \qty{\NewDamp}{\percent}. The study asks for \qty{5}{\percent}. The published case contains no power system stabilizers, and the grid misses this value without the project as well. The project lowers the damping by less than 0.1 percentage points. A grid-forming battery raises it slightly.
+No case has an unstable mode. \Cref{tab:modes} gives the least damped oscillation on the final dispatch. At system peak it has a frequency of \qty{\NewHz}{\hertz} and a damping ratio of only \qty{\NewDamp}{\percent}. The study asks for \qty{5}{\percent}. The published case contains no power system stabilizers, and the grid misses this value without the project as well. The project lowers the damping by less than 0.1 percentage points. With a grid-forming battery the lowest damping rises to \qty{\DampGfmPeak}{\percent}, which is still too little.
 
 \begin{table}[htb]\centering\small
 \caption[Least-damped oscillation]{Least-damped oscillation of the grid from the eigenvalues of the full model on the final dispatch.}\label{tab:modes}
-\begin{tabular}{@{}lN{1.2}N{1.1}N{1.2}N{1.1}@{}}\toprule
+\begin{tabular}{@{}lN{1.2}N{1.2}N{1.2}N{1.2}@{}}\toprule
 Case & \multicolumn{2}{c}{System peak} & \multicolumn{2}{c}{High renewables}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
  & {Frequency (Hz)} & {Damping (\%)} & {Frequency (Hz)} & {Damping (\%)}\\\midrule
 \tabin{modes}\bottomrule
@@ -47,7 +49,7 @@ Case & {Reserve} & {Lowest} & {Damping} & {Extra fuel}\\
 \caption[Effect of reserve and stabilizers]{System peak with the project. (a) Frequency after losing the largest plant. (b) Voltage at the campus after a nearby fault, as dispatched and with raised reserve and stabilizers.}\label{fig:fixes}
 \end{figure}
 
-On the earlier dispatch a better distribution of the reserve is enough. The same \qty{\RoomNow}{\giga\watt} of free capacity, spread over all \RespUnits{} responsive thermal units, lifts the lowest frequency to \qty{\NadirSpread}{\hertz}, just above the limit. A governor with \qty{5}{\percent} droop raises the output of its unit in proportion to the unit rating and to the frequency drop, so a few units release their reserve only after the frequency has fallen far. Raising the reserve to \qty{\RoomRaised}{\giga\watt} gives a clear margin at an extra fuel cost of about \usd{\CostRaised} per hour. Hydro units keep their schedule in all cases.
+On the earlier dispatch a better distribution of the reserve is enough. The same \qty{\RoomNow}{\giga\watt} of free capacity, spread over all \RespUnits{} responsive thermal units, lifts the lowest frequency to \qty{\NadirSpread}{\hertz}, just above the limit. A governor with \qty{5}{\percent} droop raises the output of its unit in proportion to the unit rating and to the frequency drop, so a few units release their reserve only after the frequency has fallen far. Raising the reserve to \qty{\RoomRaised}{\giga\watt} gives a clear margin at an extra fuel cost of about \usd{\CostRaised} per hour. The schedule of the hydro units is the same in all cases, and they respond through their governors.
 
 Stabilizers must be installed widely to be effective. Of the sets tested, only the largest, \NPss{} plants of \qty{200}{\mega\VA} and above, reaches the target at system peak (\cref{tab:stabilizers}). Stabilizers also improve the frequency result, partly because they lower the voltage while the frequency is low and the modeled loads then draw less power. Real loads may not respond in this way, so that part of the gain should not be counted on. All units use one generic setting; real settings need the data of each plant.
 
@@ -62,29 +64,31 @@ Plants with a stabilizer & {Plants} & {System peak} & {High renewables}\\\midrul
 The time simulations above and the control tests in~\cref{ch:load} were made on an earlier dispatch, before the planning model was corrected. The main cases at system peak were repeated on the final one (\cref{tab:replay,fig:replay}). The damping and the response to load swings hardly change. The frequency result does change, and it exposes a gap in the planning model.
 
 \begin{table}[htb]\centering\small
-\caption[Main dynamic results on both dispatches]{Main dynamic results at system peak on the earlier and the final dispatch. The swing on the lines is the amplitude just before \qty{40}{\second} with the campus switching between \qty{150}{\mega\watt} and \qty{300}{\mega\watt} at the resonance.}\label{tab:replay}
+\caption[Main dynamic results on both dispatches]{Main dynamic results at system peak on the earlier and the final dispatch. The swing on the lines is the amplitude just before \qty{40}{\second} with the campus switching between \qty{150}{\mega\watt} and \qty{300}{\mega\watt} at the resonance. Trip values are minima within the simulated \qty{60}{\second}.}\label{tab:replay}
 \begin{tabular}{@{}lN{3.2}N{3.2}@{}}\toprule
 Quantity & {Earlier dispatch} & {Final dispatch}\\\midrule
 \tabin{replay}\bottomrule
 \end{tabular}\end{table}
 
 \begin{figure}[htb]\centering\includegraphics{replay_frequency}
-\caption[Frequency on the final dispatch]{Grid frequency after losing the largest plant at system peak on the final dispatch.}\label{fig:replay}
+\caption[Frequency on the final dispatch]{Grid frequency after losing the largest plant at system peak on the final dispatch. Both low-reserve cases fall below the screen. Increasing and spreading the reserve keeps the frequency above \qty{59.3}{\hertz}.}\label{fig:replay}
 \end{figure}
 
-With the project the frequency now falls to \qty{\NewNadir}{\hertz}, \qty{\NewDiff}{\hertz} lower than without it. The difference comes from the schedule and not from the campus itself. The planning model has no reserve requirement, so the free capacity is whatever the cheapest schedule happens to leave. The responsive units keep \qty{\NewRoomGrid}{\giga\watt} without the project and only \qty{\NewRoom}{\giga\watt} with it. On the earlier dispatch both cases had nearly the same reserve, and their lowest frequencies differed by \qty{\OldDiff}{\hertz}.
+Without the project, frequency reaches \qty{\NewNadirGrid}{\hertz} after half a minute and then rises slowly. With the project, the minimum is \qty{\NewNadir}{\hertz} near \qty{\NewNadirTime}{\second}, a difference of \qty{\NewDiff}{\hertz} (\cref{fig:replay}). The optimizer imposes no reserve requirement. Responsive thermal headroom falls from \qty{\NewRoomGrid}{\giga\watt} to \qty{\NewRoom}{\giga\watt}. On the earlier dispatch the two reserves were closer and the minima differed by \qty{\OldDiff}{\hertz}.
 
-The size of the reserve therefore comes before its distribution. The lost plant produces \qty{\UnitMW}{\mega\watt}. A reserve of \qty{\NewRoom}{\giga\watt} cannot replace it, however evenly it is spread, and spreading lifts the lowest frequency only to \qty{\NewSpread}{\hertz}. On the earlier dispatch the same step was sufficient because the reserve was slightly larger than the lost plant. With \qty{\NewRoomRaised}{\giga\watt} the lowest frequency is \qty{\NewRaised}{\hertz}, at an extra fuel cost of about \usd{\NewCostRaised} per hour. In a real system automatic load shedding would act near the limit, so the values below it show a shortage of reserve and are not a forecast.
+The Alvin trip removes \qty{\NewTrip}{\mega\watt} in the project case. At the final frequency of \qty{\NewEnd}{\hertz}, a static estimate based on governor droop and available capacity gives \qty{\NewThermal}{\mega\watt} from thermal plants and \qty{\NewHydroMW}{\mega\watt} from hydro. Together these account for about \qty{\NewShare}{\percent} of the loss. This estimate cannot establish that a steady state has been reached.
+
+Redistributing the reserve gives a minimum of \qty{\NewSpread}{\hertz} and a final reading of \qty{\NewSpreadEnd}{\hertz}. A line fitted to the last ten seconds slopes downward by \qty{\NewSpreadRate}{\hertz} per minute. With \qty{\NewRoomRaised}{\giga\watt} available, frequency turns at \qty{\NewRaised}{\hertz} within \qty{6}{\second} and recovers, at an extra fuel cost of about \usd{\NewCostRaised} for the hour. The simulations omit automatic load shedding.
 
 \section{Fault next to the grid-forming battery}\label{sec:recovery}
-One of the original runs could not be completed: the three-phase fault at Abilene with the grid-forming battery at high renewable output. With an almost solid fault of \qty{0.0001}{\pu} reactance, the converter equations of the solar and wind plant return a negative voltage magnitude at the start of the fault. That solution has no physical meaning and was rejected, although the numerical residual is small.
+The three-phase fault at Abilene next to the converters is the hardest case to solve. At high renewable output, none of the three versions of the project gets past the start of an almost solid fault with a reactance of \qty{0.0001}{\pu}. The cause was traced for the version with the grid-forming battery: the converter equations of the solar and wind plant return a negative voltage magnitude. That solution has no physical meaning and was rejected, although the numerical residual is small. These three runs use a fault reactance of \qty{0.005}{\pu} instead. At system peak the solver jumps to a false solution with zero voltage at the grid-forming battery. With half the time step it does not, and the battery recovers.
 
-The case was repeated in two ways. The first uses a fault reactance of \qty{0.005}{\pu}. The second keeps the solid fault and lowers the voltage set points of the new plant and of an existing converter plant nearby to \qty{1.05}{\pu}. Both complete \qty{15}{\second} with the generators in step (\cref{tab:recovery}). Halving the time step of the first changes the lowest frequency by less than \qty{0.0001}{\hertz}.
+The case with the grid-forming battery at high renewable output was also studied with much smaller time steps, in two ways. The first uses the fault reactance of \qty{0.005}{\pu}. The second keeps the almost solid fault and raises the voltage set points of the new plant and of an existing converter plant nearby to \qty{1.05}{\pu}. Both complete \qty{15}{\second} with the generators in step (\cref{tab:recovery}). Halving the time step of the first changes the lowest frequency by less than \qty{0.0001}{\hertz}.
 
 \begin{table}[htb]\centering\small
 \caption[Repeated fault next to the grid-forming battery]{Repeated fault next to the grid-forming battery. Time steps are the largest allowed near switching events. Rotor deviation is measured from the center of inertia.}\label{tab:recovery}
 \begin{tabular}{@{}lN{2.4}N{2.4}N{2.4}@{}}\toprule
- & \multicolumn{2}{c}{Fault reactance \qty{0.005}{\pu}} & {Solid fault, lower}\\\cmidrule(lr){2-3}
+ & \multicolumn{2}{c}{Fault reactance \qty{0.005}{\pu}} & {Solid fault, higher}\\\cmidrule(lr){2-3}
 Quantity & {\qty{0.50}{\milli\second} step} & {\qty{0.25}{\milli\second} step} & {set points}\\\midrule
 \tabin{recovery}\bottomrule
 \end{tabular}\end{table}
@@ -93,4 +97,4 @@ Quantity & {\qty{0.50}{\milli\second} step} & {\qty{0.25}{\milli\second} step} &
 \caption[Voltage during and after the repeated fault]{Voltage during and after the repeated fault with \qty{0.005}{\pu} reactance. The two curves are the two sides of the battery transformer. Panel (b) enlarges the first \qty{35}{\milli\second} after clearing.}\label{fig:recovery}
 \end{figure}
 
-A stable simulation does not mean that the equipment would survive. The battery terminal reaches \qty{\RetryV}{\pu} just after clearing, and with the solid fault the model implies a battery current of at least \num{\CoordI} times its rating (\cref{fig:recovery}). A real converter limits its current far below that. The ride-through of a grid-forming battery at this site is therefore not verified by this model.
+A stable simulation does not mean that the equipment would survive. The battery terminal reaches \qty{\RetryV}{\pu} just after clearing, and with the almost solid fault the model implies a battery current of at least \qty{\CoordI}{\pu} on the \qty{200}{\mega\VA} transformer base (\cref{fig:recovery}). A real converter limits its current far below that. The ride-through of a grid-forming battery at this site is therefore not verified by this model.

@@ -78,14 +78,23 @@ Capacitors & Cooling drives & \multicolumn{2}{c}{Voltage distortion (\%)} & {TDD
 \caption[Fault currents and harmonic distortion]{(a) Largest three-phase fault current from the utility at each level of the campus against the breaker rating. (b) Current distortion at \qty{500}{\kilo\volt} for the combinations of~\cref{tab:harmonics}, in two programs.}\label{fig:campus}
 \end{figure}
 
+\clearpage
 \section{Redundancy and standby supply}
 Three arrangements of the block supply were tested against the same list of failures. \Cref{tab:redundancy} counts the cases in which computing load is lost. With shared spare capacity, where four transformers carry the load of three, the failure of the \qty{13.8}{\kilo\volt} bus already interrupts the load on its own. Two complete supplies (2N) cover all single failures while the utility is available, but lose load in \TwoNLoss{} of \RedCases{} cases in total, when a generator section fails during a utility outage or a second element fails during maintenance.
 
-\begin{table}[htb]\centering\small
+\begin{table}[H]\centering\small
 \caption[Cases in which computing load is lost]{Cases in which computing load is lost, out of the number tested.}\label{tab:redundancy}
 \begin{tabular}{@{}llll@{}}\toprule
 Condition & Shared spare & Two supplies & Three trains\\\midrule
 \tabin{redundancy}\bottomrule
 \end{tabular}\end{table}
 
-Three independent trains, each with its own \qty{60}{\mega\VA} path and eleven generators, cover all \RedCases{} cases. The generators take over the load within \qty{\PickupThree}{\second}, and the batteries last \qty{\UpsTime}{\second}. This raises the number of generators per block from \SetsTwo{} to \SetsThree{} and requires that every load has three independent inputs. If maintenance, a failure and a utility outage coincide, \ExtraFail{} of \ExtraAll{} cases still lose load. Covering those as well would take \SetsBound{} generators per block and leave a margin of only \qty{\BoundMargin}{\mega\watt}. The study does not price these options or confirm that the equipment fits the site.
+Three independent trains cover all \RedCases{} cases. Each train has a \qty{60}{\mega\VA} path and eleven generators. This raises the number of generators per block from \SetsTwo{} to \SetsThree{}. Each low-voltage group needs three independent UPS-backed inputs.
+
+\subsection*{Transfer during a utility outage}
+With two trains available, the generators can supply \qty{\ThreeMin}{\mega\watt} against a block load of \qty{50}{\mega\watt}. The longest modeled transfer takes \qty{\PickupThree}{\second}. That leaves \qty{\UpsMargin}{\second} of the assumed \qty{\UpsTime}{\second} of battery autonomy. This result assumes that all available generators start and that cooling and auxiliary loads tolerate the transfer delay.
+
+\subsection*{When only one train remains}
+If maintenance, a failure and a utility outage coincide, \ExtraFail{} of \ExtraAll{} additional cases still lose load. A single train with eleven generators cannot carry the block. Increasing the total to \SetsBound{} generators per block covers those cases in the capacity model, with just \qty{\BoundMargin}{\mega\watt} to spare.
+
+Before selecting a layout, the designer would need to verify independent cable routes, fuel supplies and controls, test the transfer sequence and check the space and cost of the additional equipment.

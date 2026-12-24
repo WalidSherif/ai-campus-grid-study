@@ -3,21 +3,23 @@
 Plan F causes no material new violation after any single outage at the four operating points. On the intact grid it causes one, at the evening peak, and a small device corrects it. \Cref{tab:ac} gives the counts for the three plans that were rebuilt in AC.
 
 \begin{table}[htb]\centering\small
-\caption[AC security check]{AC security check with \num{\NBranch} outages per operating point. One outage can cause several violations.}\label{tab:ac}
+\caption[AC security check]{AC security check with \num{\NBranch} outages per operating point. One outage can cause several violations. Existing violations also occur without the project, and the verdict concerns only what the project adds.}\label{tab:ac}
 \begin{tabular}{@{}llN{1.0}N{2.0}N{4.0}N{4.0}N{1.0}N{1.0}l@{}}\toprule
 Plan & Operating point & {New,} & \multicolumn{3}{c}{Violations after an outage} & \multicolumn{2}{c}{No solution} & Verdict\\\cmidrule(lr){4-6}\cmidrule(lr){7-8}
  & & {intact} & {material} & {marginal} & {existing} & {all} & {new} & \\\midrule
 \tabin{ac}\bottomrule
 \end{tabular}\end{table}
 
-The violation is small. The voltage at Sonora, \qty{115}{\kilo\volt}, falls from \qty{\SonoraRef}{\pu} to \qty{\SonoraWas}{\pu}, just below the limit of \qty{0.95}{\pu}. Reactive support of \qty{\SonoraQ}{\mega\var} raises it to \qty{\SonoraFix}{\pu}. All outages at the evening peak were repeated with this device, and none has a new violation, material or marginal. It costs \usd{\SonoraUSD} per year, which brings Plan F to \musd{\ObjFFix}.
+The violation is small. The voltage at Sonora, \qty{115}{\kilo\volt}, falls from \qty{\SonoraRef}{\pu} to \qty{\SonoraWas}{\pu}, just below the limit of \qty{0.95}{\pu}. Reactive support of \qty{\SonoraQ}{\mega\var} raises it to \qty{\SonoraFix}{\pu}. The repeated evening screen shows no new material or marginal crossings among solved cases. Two outages also fail to converge in the reference. It costs \usd{\SonoraUSD} per year, which brings Plan F to \musd{\ObjFFix}.
 
-The large numbers of existing violations at the two peak hours come from the dispatch. The planning model minimizes fuel cost and does not see voltage, so its peak dispatch is more stressed than the published one, where the same grid has \BaseViol{} violations. Both cases of every comparison use this dispatch, so the effect of the project is still measured correctly, but an operator would have to change the dispatch before calling these hours secure.
+The large numbers of existing violations at the two peak hours come from very few places. A bus whose voltage is already low is counted again after almost every outage. The \num{\PeakPre} violations at system peak involve \ExElemPeak{} different buses and branches, and two buses account for nearly all of them: San Angelo~1 after \num{\ExTopPeak} of the outages and Miles after \num{\ExNextPeak}. At the evening peak \ExElemEve{} elements are involved, and San Angelo~1 is again low after \num{\ExTopEve} outages. The lowest intact voltage without the project is \qty{\ExLow}{\pu} at system peak and \qty{\ExLowEvening}{\pu} in the evening.
+
+The economic model omits voltage constraints. The reference and project cases use independently optimized schedules and the same rules for evaluating violations. Both differ from the published operating point, which has \BaseViol{} violations. Absolute grid security therefore requires a separate check.
 
 The marginal crossings show the same weakness. Of the \num{\Marginal} crossings with Plan F, \num{\MargTop} occur at one bus, \MargBus, at the evening peak. Its voltage lies at the limit of \qty{0.90}{\pu} without the project, and the project lowers it by at most \qty{\MargShift}{\pu}. The crossing then appears again for almost every outage. The \SharedUnsolved{} outages without a solution also have none without the project. A further \NIsland{} outages at each point isolate a bus, in most cases a generator behind its own transformer, and are not counted as secure.
 
 \section{Operation without idle generators}\label{sec:support}
-The check above lets generators with zero output stay connected and hold the voltage. In practice many of them would be shut down. With all idle units disconnected, Plan F fails at three of the four operating points, with \IdleHigh{} material violations at high renewable output, \IdlePeak{} at system peak and \IdleLight{} at the lightest load. \Cref{fig:range} shows that at light load even the voltages of the intact grid leave the permitted band.
+The economic screen allows idle machines to regulate voltage and balance losses. Disconnecting thermal units scheduled below \qty{2}{\percent} of rating, except the reference unit, exposes \IdlePeak{} material outage violations at peak, \IdleHigh{} at high renewables and \IdleLight{} at lightest load. High renewables also has four new intact violations and one additional unsolved outage (\cref{fig:range}).
 
 \begin{figure}[htb]\centering\includegraphics{voltage_range}
 \caption[Voltage range at light load]{Lowest and highest voltage of the intact grid with Plan F at the two light-load points, with idle units disconnected and with the support package. The dashed lines mark the limits.}\label{fig:range}
@@ -27,19 +29,19 @@ The condition is a property of the grid and can be corrected. A support package 
 
 \begin{table}[htb]\centering\small
 \caption[Results with the support package]{Results with the support package and idle units disconnected. Voltage and loading are the extremes over all outages, in the main part of the grid.}\label{tab:support}
-\begin{tabular}{@{}llN{2.0}N{4.0}N{1.3}N{1.3}N{2.2}N{1.0}@{}}\toprule
+\begin{tabular}{@{}llN{2.0}N{4.0}N{1.3}N{1.3}N{2.3}N{1.0}@{}}\toprule
 Operating point & Grid & {Units} & {Free capacity} & \multicolumn{2}{c}{Voltage (pu)} & {Highest} & {Violations}\\\cmidrule(lr){5-6}
  & & {started} & {(MW)} & {lowest} & {highest} & {loading (\%)} & \\\midrule
 \tabin{support}\bottomrule
 \end{tabular}\end{table}
 
-The package has a capital cost of \musd{\SupCapital}, or \musd{\SupAnnual} per year, and it is one workable set, not the cheapest. It serves the whole grid, so its cost is not charged to the project in~\cref{ch:planning}. Two limits remain. The highest loading of \qty{\SupMaxLoad}{\percent} leaves no margin; \OptLines{} further upgrades for \musd{\OptCapital} would lower it to \qty{\OptMax}{\percent}. Of the \num{\SupOutages} outage cases, \num{\SupIsland} separate a small part of the grid, and \SupLostN{} of these cut off load, up to \qty{\SupLost}{\mega\watt}.
+The package has a capital cost of \musd{\SupCapital}, or \musd{\SupAnnual} per year, and it is one workable set, not the cheapest. It serves the whole grid, so its cost is not charged to the project in~\cref{ch:planning}. Two limits remain. The highest loading of \qty{\SupMaxLoad}{\percent} leaves very little margin. At unchanged impedances, \OptLines{} optional uprates costing \musd{\OptCapital} limit loading to at most \qty{\OptMax}{\percent}. Of the \num{\SupOutages} outage cases, \num{\SupIsland} separate a small part of the grid, and \SupLostN{} of these cut off load, up to \qty{\SupLost}{\mega\watt}.
 
 \section{Fault levels}
-\Cref{tab:faults} gives the fault current at the two connection points. At Wadsworth the converters change it very little. At Abilene the project raises the three-phase current by \qty{\FaultRise}{\percent} and the line-to-ground current by \qty{\FaultRiseG}{\percent}, because its transformers add a path to ground. The circuit breakers there would have to be checked against the higher value, with the real grounding data.
+\Cref{tab:faults} isolates the contribution of converters with campus demand, switched shunts and the rest of the peak network held fixed. Unlike the siting screen, this calculation represents loads as constant impedances. Converter sources have little effect at Wadsworth. At Abilene the new plant raises three-phase current by \qty{\FaultRise}{\percent} and line-to-ground current by \qty{\FaultRiseG}{\percent} under the assumed grounding model. Actual grounding data and breaker ratings are needed to assess duty.
 
 \begin{table}[htb]\centering\small
-\caption[Fault current at the connection points]{Fault current at the connection points at system peak, in kA. Converters contribute 1.2 times their rated current.}\label{tab:faults}
+\caption[Fault current at the connection points]{Fault current in kA at system peak. Converters contribute 1.2 times their rated current.}\label{tab:faults}
 \begin{tabular}{@{}llN{2.1}N{2.1}N{2.1}N{2.1}@{}}\toprule
 Bus & Sources & {Three-} & {Line-} & {Line-} & {Double line-}\\
  & & {phase} & {line} & {ground} & {ground}\\\midrule
@@ -47,7 +49,7 @@ Bus & Sources & {Three-} & {Line-} & {Line-} & {Double line-}\\
 \end{tabular}\end{table}
 
 \section{Voltage stability}
-The load at Wadsworth was raised until the load flow stopped converging. With Plan F at system peak this happens after another \qty{\PVintact}{\mega\watt} with the intact grid and \qty{\PVout}{\mega\watt} with the line from Point Comfort out of service (\cref{tab:voltage,fig:pv}). These are numerical end points. The voltage falls below \qty{0.90}{\pu} earlier, at \qty{\PVninety}{\mega\watt} for the outage case, and line ratings can bind before that. The margin is still far larger than the campus.
+The load at Wadsworth was raised until the load flow stopped converging. With Plan F at system peak this happens after another \qty{\PVintact}{\mega\watt} with the intact grid and \qty{\PVout}{\mega\watt} with the Point Comfort line out of service (\cref{tab:voltage,fig:pv}). These are numerical end points. The voltage falls below \qty{0.90}{\pu} earlier, by \qty{\PVninety}{\mega\watt} for the outage case, and line ratings can bind before that. The last converged point alone cannot establish connection capacity.
 
 \begin{table}[htb]\centering\small
 \caption[Load margin at Wadsworth]{Load that can be added at Wadsworth before the load flow stops converging. With Plan F the margin is counted from the \qty{300}{\mega\watt} campus.}\label{tab:voltage}
@@ -56,6 +58,6 @@ Operating point & Grid & Network & {Initial voltage (pu)} & {Margin (MW)}\\\midr
 \tabin{voltage}\bottomrule
 \end{tabular}\end{table}
 
-\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{pv_curves}
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{pv_curves}
 \caption[Voltage at Wadsworth against load]{Voltage at Wadsworth as the load there grows, at (a) system peak and (b) high renewables with low load. The dotted line marks the \qty{300}{\mega\watt} campus and the dashed line \qty{0.90}{\pu}.}\label{fig:pv}
 \end{figure}

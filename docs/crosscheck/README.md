@@ -64,7 +64,8 @@ three-phase fault calculation. The unbalanced comparisons use buses at 60 kV and
 currents are normalized to a 1 pu prefault voltage. Both models share assumed grounding and zero-sequence data.
 The [archived connection-point table](../../results/pf/plan_F/poi_faults.csv) includes both programs'
 currents. In that directory, the [source contribution table](../../results/pf/plan_F/poi_project_share.csv)
-is a separate Python calculation for the revised dispatch. Its no-project case also differs in demand.
+is a separate Python calculation for the revised dispatch. All three rows per bus keep campus demand,
+network topology and switched shunts fixed. Only converter fault contributions change.
 
 **Harmonic model.** The agreement chart compares total demand distortion (TDD) with constant resistance in
 both programs. The maximum relative difference is 0.0077%. With frequency-dependent resistance in the main

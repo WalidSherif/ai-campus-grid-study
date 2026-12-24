@@ -173,13 +173,25 @@ def compare_all():
     print(lf.T.to_string()); print(pd.DataFrame(fr).to_string()); print(pd.DataFrame(poi).T.to_string())
 
 
+def converter_cases(reference, project):
+    """Isolate converter fault contributions with the Plan F campus, lines and shunts fixed."""
+    start = len(reference.gen)
+    if len(project.gen) <= start or not machines(project).ibr.iloc[start:].eq(1).all():
+        raise ValueError("Expected additional converter rows after the original machines")
+    existing = project.copy()
+    existing.gen[start:, GSTAT] = 0
+    return (("no converters", project, False),
+            ("converters already in the grid", existing, True),
+            ("with the project's converters", project, True))
+
+
 def project_share():
     """Fault current at the two connection points, building up: synchronous machines, the grid's own converters, the project's."""
     f = json.loads((RESULTS / "validate" / "plan_F.json").read_text())
     kw = dict(tag="F", l=f["load_poi"], r=f["re_poi"], upgrades=f["final_uprates"], bess=None, statcom={})
     c0, _, _, c1, _, _ = solved_pair(Planner(apply(load_case())), blocks()["system peak"], kw)
     rows = []
-    for name, c, w in (("no converters", c1, False), ("converters already in the grid", c0, True), ("with the project's converters", c1, True)):
+    for name, c, w in converter_cases(c0, c1):
         q = fault_currents(c, w)
         rows += [dict(bus=int(c.ext[b]), sources=name, **{f"{k}_ka": q[k][b] for k in ("k3", "k2", "k1", "k2e")}) for b in (f["load_poi"], f["re_poi"])]
     d = pd.DataFrame(rows).sort_values("bus", ascending=False, kind="stable"); d.to_csv(OUT / "poi_project_share.csv", index=False)

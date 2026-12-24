@@ -25,20 +25,20 @@
 
 \result{With 500~MW of solar and 300~MW of wind specified, carry \textbf{Plan F} forward. Connect the 300~MW campus at \textbf{Wadsworth 500~kV} and generation at \textbf{Abilene 230~kV}. Uprate the Abilene line and Thompsons transformer. The model selects no battery. Add 5~Mvar at Sonora for evening voltage control.}
 
-\textbf{Who pays for the plants?} With renewables supplied, Plan F adds \$\PlanObjective~million per year in fuel and wires. Including plant capital at \$\PlantKW{}/kW and a 5~Mvar device at Sonora raises this to \textbf{\$\PlanAllFixed~million}, versus \textbf{\$\GridObjective~million} for the campus alone. These figures exclude shared network measures. Under these assumptions, buying grid power costs less.
+\textbf{Annual cost comparison.} The increase in fuel and wire costs is \$\PlanObjective~million per year on assumed output and \$\WeatherPlanLow{} to \$\WeatherPlanHigh~million with regional weather profiles. Under the assumed profile, plant capital raises the annual cost to \$\AllIn~million. Including Sonora brings it to \textbf{\$\PlanAllFixed~million}, versus \textbf{\$\GridObjective~million} for the campus alone. These comparisons exclude shared network costs.
 
 \begin{table}[H]\small\caption[Principal results and limitations]{What Plan F changes relative to the synthetic grid.}\label{tab:key}
 \begin{tabularx}{\linewidth}{@{}L{33mm}YL{46mm}@{}}\toprule
 \textbf{Question} & \textbf{Evidence} & \textbf{Interpretation}\\\midrule
 Grid security & One new low voltage in four snapshots. Sonora rises from 0.949978 to \SonoraFix~pu with support. & Before correction, \MarginalCount{} marginal crossings and \SharedUnsolved{} shared non-convergences.\\
 Shared support & Main-grid limits met in \CombinedOutages{} corrected outage cases. Maximum loading is \PeakLargest\,\%. \CombinedIsolated{} cases isolate demand. & \$\CombinedCapital~million in shared equipment. Cost allocation is open.\\
-Inverter control & The fixed benchmark completes 35 of 36 original runs. A modified controller case completes the stalled event. & Battery terminal peak 1.50~pu and current at least 4.42~pu.\\
-Peak unit trip & The revised dispatch gives \ReplayGrid~Hz without the project and \ReplayPlan~Hz with it. Spreading reserve gives \ReplaySpread~Hz. & Increasing reserve gives \ReplayRaised~Hz against a 59.3~Hz screen.\\
+Inverter control & All 36 benchmark cases finish in step. Four use a modified fault or time step. & Severe fault at original settings still unverified.\\
+Peak plant trip & The minima over 60~s are \ReplayGrid~Hz without the project and \ReplayPlan~Hz with it. Redistributed reserve gives \ReplaySpread~Hz. & Raising reserve gives \ReplayRaised~Hz against the 59.3~Hz screen.\\
 AI load swings & At \ReplayHz~Hz the tie-line response is \ReplayGain{} times the input. Stabilizers raise peak-case damping from \ReplayDamping{} to \ReplayControl\,\%. & Check actual load spectra and controls.\\
-Converter stability & The site short-circuit ratio of 4.52 exceeds the largest grid-following threshold of \GFLmax. & Test the actual plant and its current limiter.\\
+Converter stability & At SCR \SitePlantSCR{} (800~MW), the plant model recovers with either current priority. & At SCR \SiteCombinedSCR{} (1,000~MW), only reactive priority recovers at X/R \MatchedXR.\\
 Campus design & A main outage loads one transformer to 145.1\,\%. Revised feeds and transfers reduce this to 94.4\,\%. & Requires coordinated switching with all ties open.\\\bottomrule
 \end{tabularx}\end{table}
 
-\textbf{What could change the decision?} Five years of regional weather favor Abilene. With the same generation profile at both sites, Paris 2 costs \$\PlanSiteGap~million less per year. Confirm site production before choosing. Verify the corrective switching and reserve changes together. The frequency test and shared equipment study use separate dispatches.
+\textbf{What could change the decision?} Five years of regional weather favor Abilene. With the same generation profile at both sites, Paris 2 costs \$\PlanSiteGap~million less per year. Confirm site production before choosing. Three standby trains cover 42 original cases but lose load in six of 28 additional combinations. Verify switching and reserve changes together. The frequency test and shared equipment study use separate dispatches.
 
 \textbf{Verification.} A separate calculation checks line flows and charges for all 31 schedules. The original PowerFactory benchmark covers 240 sampled outages. Matching the generator equations in ANDES reproduces the two vendors' nine-bus stability ranges. The revised dispatch and campus topology use Python simulations. Utility cases and validated equipment models are still required.

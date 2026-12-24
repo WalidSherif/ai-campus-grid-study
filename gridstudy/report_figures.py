@@ -49,7 +49,7 @@ def joint():
     a.scatter(ok.load_mw, ok.re_mw, s=30, color=C1, label="passes"); a.scatter(no.load_mw, no.re_mw, s=34, color=BAD, marker="x", label="overload after\nan outage")
     a.scatter([PROJECT["load_mw"]], [PROJECT["pv_mw"] + PROJECT["wind_mw"]], s=120, facecolor="none", edgecolor=INK, lw=1.4, label="project size")
     a.set_xticks(sorted(d.load_mw.unique())); a.set_yticks(sorted(d.re_mw.unique()))
-    a.set_xlabel("campus load at Wadsworth (MW)"); a.set_ylabel("solar and wind at Paris (MW)"); fig.legend(loc="outside right upper"); save(fig, "joint_region")
+    a.set_xlabel("campus load at Wadsworth (MW)"); a.set_ylabel("solar and wind at Paris 1 (MW)"); fig.legend(loc="outside right upper"); save(fig, "joint_region")
 
 
 def voltage_range():
@@ -66,7 +66,7 @@ def voltage_range():
 
 
 def pv():
-    z = np.load(RESULTS / "stability" / "pv_curves.npz"); fig, ax = new(2.6, 2, sharey=True, sharex=True)
+    z = np.load(RESULTS / "stability" / "pv_curves.npz"); fig, ax = new(2.3, 2, sharey=True, sharex=True)
     for k in z.files:
         case, blk, cont = k.split("|"); a = ax[0 if blk == "system_peak" else 1]; p = z[k]; proj = case == "plan_F"; ok = cont == "intact"
         a.plot((PROJECT["load_mw"] if proj else 0.0) + p[:, 0], p[:, 1], lw=1.4, ls=("-" if ok else "--") if proj else (DASHDOT if ok else DOT), color=C1 if proj else INK, label=("Plan F" if proj else "no project") + (", intact" if ok else ", one line out"))

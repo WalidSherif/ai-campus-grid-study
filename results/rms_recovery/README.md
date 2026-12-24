@@ -1,6 +1,6 @@
 # Renewable interconnection fault in the high-renewables block
 
-Run `python -m gridstudy.rms_recovery` from the project root after preparing Plan F. The module writes only to this directory. The [Stage 6 archive](../dynamics/events.csv) keeps the original run that stopped at 1.726 s.
+Run `python -m gridstudy.rms_recovery` from the project root after preparing Plan F. The module writes only to this directory. The [Stage 6 archive](../dynamics/events.csv) holds the same event at the coarser time step of 8.33 ms, with the fault reactance of 0.005 pu.
 
 All cases use the same full network, 200 MW grid-forming battery at zero initial MW, renewable dispatch, three-phase fault at 1.000 s and circuit L442 opening at clearance at 1.083 s.
 
@@ -8,8 +8,8 @@ Two cases completed the full 15 seconds with positive voltages and passed the st
 
 | Case | Frequency nadir (Hz) | POI minimum during fault (pu) | POI peak after clearance (pu) | Battery terminal peak (pu) | Battery peak current lower bound (pu) |
 |---|---:|---:|---:|---:|---:|
-| Impedance retry | 59.99382 | 0.21750 | 1.308 | 1.540 | 2.87 |
-| Coordinated controls | 59.99038 | 0.00544 | 1.333 | 1.498 | 4.42 |
+| Impedance retry | 59.99399 | 0.23166 | 1.280 | 1.475 | 3.49 |
+| Coordinated controls | 59.99052 | 0.00587 | 1.306 | 1.440 | 5.46 |
 
 **The high voltage and current duty requires equipment-specific review.** Stability in this model does not establish a safe operating setting.
 
@@ -23,7 +23,7 @@ Two cases completed the full 15 seconds with positive voltages and passed the st
 | `setpoint_refined` | 0.0001 | 1.05000 | Original target | Resolve the battery terminal angle change around 16 ms after inception |
 | `coordinated` | 0.0001 | 1.05000 | 1.05000 pu | Change both generators' targets and matching REECB1 references |
 
-The two generator transformers share the faulted interconnection at bus 3088. Raising the project's target reduces its pre-fault reactive absorption but changes the reactive dispatch of the nearby generator at bus 3092. The latter then reaches a negative terminal voltage magnitude for several milliseconds. Its REGCA1 and REECB1 models respond to that magnitude, so changing the sign in saved data would be physically invalid. Both project-only variants are excluded from stability conclusions.
+The two generator transformers share the faulted interconnection at bus 3088. Raising the project's target reduces its pre-fault reactive absorption but changes the reactive dispatch of the nearby generator at bus 3092. The latter then reaches a negative terminal voltage magnitude in the first milliseconds of the fault. Its REGCA1 and REECB1 models respond to that magnitude, so changing the sign in saved data would be physically invalid. Both project-only variants are excluded from stability conclusions.
 
 Each 15 s case has an independently solved `_fine` counterpart. For `setpoint_refined` and `coordinated`, steps are additionally limited to 50 and 25 µs from 12 to 20 ms after inception. This resolves the rapid change in battery terminal angle without changing the controls. None of these sensitivities establishes a 15 s response to the 0.0001 pu fault with the original targets. Coordinated operation would require agreement with the other plant.
 

@@ -13,8 +13,68 @@ def grid(modes, scrs, xrs):
     return m.ravel().astype(float), s.ravel().astype(float), x.ravel().astype(float)
 
 
+def site_dip(prio_q):
+    """Grid-following plant in the 0.3 pu dip at the site's strength and around it: voltage swing during the dip, and recovery."""
+    site = pd.read_csv(RESULTS / "siting" / "candidates_re.csv").set_index("name").at["3088 ABILENE 1 0", "scr_n1"]
+    m, s, x = grid([0], [3, 3.5, 4, site, 5], [5, 10, 20])
+    st = Setup(m, s, x, prio_q=prio_q); X, _ = steady(st); ev = eigen(st, X)
+    t, y, _ = simulate(st, lambda t: 0.3 + 0j if 0.1 <= t < 0.25 else 1 + 0j, 2.5, dt=50e-6, x0=X, every=4)
+    w = (t >= 0.15) & (t < 0.249)
+    return pd.DataFrame([dict(scr=s[k], xr=x[k], site=bool(s[k] == site), priority="Q" if prio_q else "P", damping=ev[k]["zeta"], v_min_dip=y["v"][w, k].min(), v_max_dip=y["v"][w, k].max(), recovers=r["stable"])
+                         for k, r in enumerate(metrics(t, y, 0.1, 0.25, 1.0))])
+
+
+def site_equivalent():
+    """Pair strength and X/R from the same weakest local outage at the selected bus."""
+    from .grid import BSTAT, F, T, load_case
+    from .siting import fault_mva
+
+    plan = json.loads((RESULTS / "validate/plan_F.json").read_text(encoding="utf-8"))
+    bus = plan["re_poi"]
+    candidate = pd.read_csv(RESULTS / "siting/candidates_re.csv").set_index("bus").loc[bus]
+    c = load_case()
+    own = (c.branch[:, F] == bus) | (c.branch[:, T] == bus)
+    points = []
+    for k in np.flatnonzero(own & (c.branch[:, BSTAT] > 0)):
+        mva, xr = fault_mva(c, [bus], (k,))
+        points.append((float(mva[0]), int(k), float(xr[0])))
+    mva, outage, xr = min(points)
+    if not np.isclose(mva, candidate.fault_mva_n1, atol=1e-6, rtol=0):
+        raise ValueError("Rebuild the site screening before using its fault level")
+    return int(candidate.ext), outage, mva, xr
+
+
+def matched_dips():
+    """Repeat the dip at the limiting site's X/R for both rating bases and two time steps."""
+    from .assumptions import PROJECT
+
+    bus, outage, fault, xr = site_equivalent()
+    plant = PROJECT["pv_mw"] + PROJECT["wind_mw"]
+    bases = np.array([plant, 1000.0])
+    rows = []
+    for priority in ("Q", "P"):
+        setup = Setup(np.zeros(2), fault / bases, xr, prio_q=priority == "Q")
+        state, ok = steady(setup)
+        if not np.all(ok):
+            raise ValueError("Converter operating point did not initialize")
+        for step_us in (50, 25):
+            t, y, _ = simulate(setup, lambda t: 0.3 + 0j if 0.1 <= t < 0.25 else 1 + 0j,
+                               2.5, dt=step_us / 1e6, x0=state, every=200 // step_us)
+            dip = (t >= 0.1) & (t < 0.25)
+            for k, result in enumerate(metrics(t, y, 0.1, 0.25, 1.0)):
+                v = y["v"][dip, k]
+                rows.append({"bus": bus, "outage": outage, "fault_mva": fault,
+                             "base_mw": bases[k], "scr": fault / bases[k], "xr": xr,
+                             "priority": priority, "step_us": step_us,
+                             "v_min_dip": v.min(), "v_max_dip": v.max(),
+                             "recovers": result["stable"], "t_p95": result["t_p95"]})
+    return pd.DataFrame(rows)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    matched_dips().to_csv(OUT / "site_matched.csv", index=False)
+    pd.concat([site_dip(True), site_dip(False)]).to_csv(OUT / "site_dip.csv", index=False)
     m, s, x = grid([0, 1], [2, 3, 5, 10], [5, 10, 20])
     dip = lambda depth, ang=0.0: (lambda t: depth * np.exp(1j * np.deg2rad(ang)) if 0.1 <= t < 0.25 else 1 + 0j)
     rows = []

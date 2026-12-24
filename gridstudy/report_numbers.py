@@ -138,10 +138,17 @@ def planning():
     q = load_case(); z = np.isin(np.array(q.fuel), A.DISPATCHABLE) & (q.gen[:, GSTAT] > 0); mc = (q.gencost[:, 5] + q.gencost[:, 4] * q.gen[:, PMAX])[z]
     put("McLo", np.percentile(mc, 5), 1); put("McHi", np.percentile(mc, 95), 1); put("McMid", np.median(mc), 0)
     put("BessSpread", np.median(mc) / A.ECON["bess_eff"] ** 2 + A.ECON["bess_wear"] - np.median(mc), 0)
+    v = csv("optimize/fuel_value.csv"); h = v.weight; mwh = v.plant_mw @ h; need = v.campus_mw @ h
+    if abs(v.plan_fuel_usd_h @ h / 1e6 - f.net_fuel) > 0.001: raise ValueError("fuel_value.csv does not match Plan F")
+    put("CampusGWh", need / 1e3, 0); put("PlantShort", (need - mwh) / 1e3, 0); put("CampusPrice", v.campus_fuel_usd_h @ h / need, 1)
+    put("PlantValue", (v.campus_fuel_usd_h - v.plan_fuel_usd_h) @ h / mwh, 1); put("FuelNoLimits", v.plan_fuel_no_limits_usd_h @ h / 1e6, 2)
+    if not float(M["PlantValue"]) > float(M["CampusPrice"]) or not float(M["FuelNoLimits"]) > float(M["FuelF"]): raise ValueError("rewrite the paragraph on congestion")
     w = csv("weather/comparison.csv"); wc = w[w.site == 311].cost_usd / 1e6 - ref[ks].sum() / 1e6; put("WeatherPlanLo", wc.min(), 1); put("WeatherPlanHi", wc.max(), 1)
     put("WeatherAllLo", wc.min() + p["plant_musd_yr"], 0); put("WeatherAllHi", wc.max() + p["plant_musd_yr"], 0)
     en = csv("weather/energy.csv"); cf = lambda s, k, mw: 100 * en[en.site == s][k].sum() * 1000 / (mw * en[en.site == s].hours.sum())
     put("CfWindA", cf(311, "wind_gwh", 300), 0); put("CfWindP", cf(111, "wind_gwh", 300), 0); put("CfPvA", cf(311, "pv_gwh", 500), 0); put("CfPvP", cf(111, "pv_gwh", 500), 0)
+    k = csv("weather/turbine.csv"); put("CfWindATen", 100 * one(k, site=311, rated_m_s=10).wind_cf, 0); put("CfWindPTen", 100 * one(k, site=111, rated_m_s=10).wind_cf, 0)
+    if abs(100 * one(k, site=311, rated_m_s=12).wind_cf - cf(311, "wind_gwh", 300)) > 1e-6: raise ValueError("the turbine check used other weather data")
     from .optimize import profiles, RESOURCE
     pr = profiles(); put("CfWindAssumed", 100 * (pr.wind @ pr.weight) / pr.weight.sum() * RESOURCE[3][0], 0); put("CfPvAssumed", 100 * (pr.pv @ pr.weight) / pr.weight.sum() * RESOURCE[3][1], 0)
     e = w.pivot(index="year", columns="site", values="re_gwh"); u = w.pivot(index="year", columns="site", values="cost_usd"); d = (u[111] - u[311]) / 1e6
@@ -164,6 +171,12 @@ def security():
     put("NewIntact", int(f.n0_new.sum())); put("NewMaterial", int(f.n1_project.sum())); put("EvePre", int(one(f, block=EVE).n1_preexisting)); put("PeakPre", int(one(f, block=PEAK).n1_preexisting))
     put("EveAll", int(one(f, block=EVE).n1_violations)); put("EveMarg", int(one(f, block=EVE).n1_marginal)); put("PeakMarg", int(one(f, block=PEAK).n1_marginal)); put("IslandF", int(f.n1_islanding.iloc[0]))
     put("PassF", int((f.status == "pass").sum())); put("PassA", int((v[v.tag == "A"].status == "pass").sum())); put("PassC", int((v[v.tag == "C"].status == "pass").sum()))
+    x = csv("validate/existing.csv"); bus = lambda s: re.sub(r"^\d+ | \d+$", "", s).title()
+    for b, a in ((PEAK, "Peak"), (EVE, "Eve")):
+        r = one(x, tag="F", block=b); put(f"ExElem{a}", int(r.elements)); put(f"ExTop{a}", int(r.top1_outages)); put(f"ExNext{a}", int(r.top2_outages))
+        if (bus(r.top1), bus(r.top2)) != ("San Angelo 1", "Miles") or r.violations != one(f, block=b).n1_preexisting: raise ValueError("other buses dominate now: rewrite the text on existing violations")
+    put("ExLow", one(x, tag="F", block=PEAK).lowest_reference, 3)
+    put("ExLowEvening", one(x, tag="F", block=EVE).lowest_reference, 3)
     i = csv("validate/summary_idle_units_off.csv"); i = i[(i.tag == "F") & (i.iteration == 0)]
     put("IdleHigh", int(one(i, block=HIGH).n1_project)); put("IdleLight", int(one(i, block=LIGHT).n1_project)); put("IdleFail", int((i.status != "pass").sum())); put("IdlePeak", int(one(i, block=PEAK).n1_project)); put("IdleEve", int(one(i, block=EVE).n1_project))
     put("IdleNewUnsolved", int(i.n1_unresolved_project.sum()))
@@ -175,23 +188,25 @@ def security():
     for b in (PEAK, EVE, HIGH, LIGHT):
         for n, (cs, lab) in enumerate((("reference", "No project"), ("F", "Plan F"))):
             r, q = one(c, block=b, case=cs), d[(d.block == b) & (d.case == cs)]
-            out.append(row(SNAP[b] if n == 0 else "", lab, int(r.starts), f"{r.reserve_mw:.0f}", f"{q.min_voltage.min():.3f}", f"{q.max_voltage.max():.3f}", f"{math.floor(q.max_loading_pct.max() * 100) / 100:.2f}", int(r.n0 + r.n1 + r.unsolved)))
+            out.append(row(SNAP[b] if n == 0 else "", lab, int(r.starts), f"{r.reserve_mw:.0f}", f"{q.min_voltage.min():.3f}", f"{q.max_voltage.max():.3f}", f"{q.max_loading_pct.max():.3f}", int(r.n0 + r.n1 + r.unsolved)))
         if b != LIGHT: out.append(r"\addlinespace")
     T["support"] = out
     put("SupPass", int((c.status == "pass").sum())); put("SupCases", len(c)); put("SupQ", k2["combined_statcom_mvar"]); put("SupSites", k2["combined_locations"]); put("SupLines", k2["combined_uprates"])
-    put("SupCapital", k2["combined_capital_usd"] / 1e6, 0); put("SupAnnual", k2["combined_annual_usd"] / 1e6, 0)
-    x, y = js("voltage_support/rating_sensitivity.json"), js("peak_support/rating_sensitivity.json"); put("SupMaxLoad", math.floor(d.max_loading_pct.max() * 100) / 100, 2)
-    put("OptLines", 1 + len(y["upgrades"])); put("OptCapital", (x["capital_usd"] + sum(u["capital_usd"] for u in y["upgrades"])) / 1e6, 0); put("SupLostN", int((d.isolated_load_mw > 0).sum()))
+    put("SupCapital", k2["combined_capital_usd"] / 1e6, 2); put("SupAnnual", k2["combined_annual_usd"] / 1e6, 2)
+    x, y = js("voltage_support/rating_sensitivity.json"), js("peak_support/rating_sensitivity.json"); put("SupMaxLoad", d.max_loading_pct.max(), 3)
+    put("OptLines", 1 + len(y["upgrades"])); put("OptCapital", y["combined_margin_capital_usd"] / 1e6, 2); put("SupLostN", int((d.isolated_load_mw > 0).sum()))
     y2 = max(x["revised_upper_bound_pct"], max(v for q, v in y.items() if q.endswith("upper_bound_pct") or q == "revised_peak_pct")) if any(q.endswith("upper_bound_pct") or q == "revised_peak_pct" for q in y) else None
     if y2 is None: raise ValueError(f"no revised bound among {list(y)}")
-    put("OptMax", y2, 1); put("SupOutages", len(d)); put("SupIsland", int(d.status.eq("islanded").sum())); put("SupLost", d.isolated_load_mw.max(), 1)
+    put("OptMax", y2, 2); put("SupOutages", len(d)); put("SupIsland", int(d.status.eq("islanded").sum())); put("SupLost", d.isolated_load_mw.max(), 1)
     put("SupReserve", k["reserve_target_mw"], 0); put("SupStartsMin", int(c.starts.min())); put("SupStartsMax", int(c.starts.max()))
     a = js("campus_voltage/summary.json")
     put("MabankRef", a["reference_pu"], 4); put("MabankWas", a["original_pu"], 4); put("MabankFix", a["corrected_pu"], 4)
     s = js("campus_voltage/plan_F/summary.json"); e = one(f, block=EVE)
     if s["status"] != "pass" or s["n0_new"] or s["n1_project"] or s["n1_unresolved_project"]: raise ValueError("the evening remedy of Plan F no longer passes")
     put("SonoraRef", s["reference_pu"], 4); put("SonoraWas", s["original_pu"], 5); put("SonoraFix", s["corrected_pu"], 3); put("SonoraQ", s["statcom_mvar"], 0); put("SonoraUSD", s["annual_usd"], 0); put("SonoraMarg", int(s["n1_marginal"]))
-    put("ObjFFix", float(M["ObjF"]) + s["annual_usd"] / 1e6, 2)
+    objective = csv("optimize/alternatives.csv").query("tag == 'F'").net_cost.min()
+    put("ObjFFix", objective + s["annual_usd"] / 1e6, 2)
+    put("AllInFixed", js("optimize/plant_cost.json")["net_with_plants_musd_yr"] + s["annual_usd"] / 1e6, 2)
     m = csv("validate/marginal.csv"); m = m[(m.tag == "F") & (m.block == EVE)]; top = m.element.value_counts(); q = m[m.element == top.index[0]]
     if len(m) != int(e.n1_marginal): raise ValueError("marginal list does not match the summary")
     put("MargTop", int(top.iloc[0])); put("MargBus", re.fullmatch(r"\d+ ([A-Z ]+?)(?: \d+)*", q.label.iloc[0]).group(1).title()); put("MargShift", math.ceil((q.value - q.value_before).abs().max() * 1e4) / 1e4, 4)
@@ -229,20 +244,29 @@ def voltage():
 # ------------------------------------------------------------------ dynamics
 def dynamics():
     e, l = csv("dynamics/events.csv"), csv("dynamics/events_long.csv")
-    put("NRuns", len(e)); put("NStep", int(e.stable.astype(bool).sum()))
+    put("NRuns", len(e)); note = e.note.astype("string"); hard = note.str.contains("0.005 pu", na=False), note.str.contains("half the time step", na=False)
+    if (len(e) != 36 or e.duplicated(["block", "mode", "event"]).any()
+            or not e.finished.eq(True).all() or not e.stable.eq(True).all()
+            or [int(h.sum()) for h in hard] != [3, 1]
+            or set(e[hard[0] | hard[1]].event) != {"fault at renewable POI"}
+            or set(e[hard[0]].block) != {HIGH} or set(e[hard[1]].block) != {PEAK}):
+        raise ValueError("The outcome of the 36 runs changed. Review the text.")
     g = csv("stability/eigenvalues.csv"); out = []
     for m, n in (("grid alone", "No project"), ("no battery", "Project, no battery"), ("GFL battery", "Project, grid-following battery"), ("GFM battery", "Project, grid-forming battery")):
         c = [n]
         for b in (PEAK, HIGH):
-            r = one(g, block=b, mode=m); c += [f"{json.loads(r.least_damped)[0][0]:.2f}", f"{r.min_damping_pct:.1f}"]
+            r = one(g, block=b, mode=m); c += [f"{json.loads(r.least_damped)[0][0]:.2f}", f"{r.min_damping_pct:.2f}"]
         out.append(row(*c))
     w = csv("dispatch_check/damping.csv"); f = lambda b, m: one(g, block=b, mode=m).min_damping_pct
     if any(abs(f(b, "no battery") - one(w, block=b, stabilizers="none").min_damping_pct) > 0.01 or not 0 < f(b, "grid alone") - f(b, "no battery") < 0.1 for b in (PEAK, HIGH)): raise ValueError("eigenvalues are not on the final dispatch")
-    T["modes"] = out; put("NStates", int(g.states.min())); put("NUnstable", int(g.unstable_modes.sum()))
+    T["modes"] = out; put("NStates", int(g.states.min())); put("NStatesMax", int(g.states.max())); put("NUnstable", int(g.unstable_modes.sum()))
     def nadir(b, m, ev):
-        q = l[(l.block == b) & (l["mode"] == m) & (l.event == ev)]
-        q = q if len(q) else e[(e.block == b) & (e["mode"] == m) & (e.event == ev)]
-        return q.iloc[0]
+        # Only the peak generator trip has a 60 s replay for every configuration.
+        long = b == PEAK and ev == "largest unit trip"
+        result = one(l if long else e, block=b, mode=m, event=ev)
+        if not result.finished or not np.isclose(result.t_end, 60 if long else 15):
+            raise ValueError(f"Unmatched simulation length for {b}, {m}, {ev}")
+        return result
     out = []
     for ev, lab in (("largest unit trip", "Largest unit lost"), ("renewable plant trip", "Project solar and wind lost")):
         for i, b in enumerate((PEAK, HIGH)):
@@ -280,6 +304,9 @@ def dynamics():
     T["recovery"] = [row("Lowest frequency (Hz)", f"{a.f_nadir:.4f}", f"{b.f_nadir:.4f}", f"{c.f_nadir:.4f}"), row("Largest rotor deviation (degrees)", f"{a.max_angle_deg:.2f}", f"{b.max_angle_deg:.2f}", f"{c.max_angle_deg:.2f}"),
                      row("Battery terminal voltage peak (pu)", f"{a.v_bess_terminal_peak:.3f}", f"{b.v_bess_terminal_peak:.3f}", f"{c.v_bess_terminal_peak:.3f}"),
                      row("Battery current, lower bound (pu)", f"{a.bess_current_lower_bound_pu:.2f}", f"{b.bess_current_lower_bound_pu:.2f}", f"{c.bess_current_lower_bound_pu:.2f}")]
+    z = {m: nadir(PEAK, m, "largest unit trip").f_nadir for m in ("no battery", "GFL battery", "GFM battery")}; put("NadirGfm", z["GFM battery"], 2)
+    if abs(z["GFL battery"] - z["no battery"]) > 0.02 or not z["no battery"] + 0.05 < z["GFM battery"] < 59.3: raise ValueError("the effect of the battery on frequency changed: rewrite the text")
+    for q, s in ((PEAK, "Peak"), (HIGH, "High")): put(f"DampGfm{s}", f(q, "GFM battery"), 1)
     put("RetryV", b.v_bess_terminal_peak, 2); put("CoordV", c.v_bess_terminal_peak, 2); put("CoordI", c.bess_current_lower_bound_pu, 2); put("RetryI", b.bess_current_lower_bound_pu, 2)
 
 
@@ -303,7 +330,7 @@ def ai():
     z = one(d, project=True, block=PEAK, stabilizers="none").min_damping_pct / 100
     put("SwingHz", top.hz, 2); put("SwingGain", top.tie_mw_per_mw, 1); put("SwingGainFix", fix, 1); put("SwingGainHigh", g(HIGH, "none").tie_mw_per_mw.max(), 1); put("SwingLo", band.min(), 2); put("SwingHi", band.max(), 2)
     lin = 75 * top.tie_mw_per_mw * (1 - math.exp(-z * 2 * math.pi * top.hz * 59))
-    put("SwingSine", x("none", "sine", False).tie_amp_mw, 0); put("SwingSineLin", lin, 0); put("SwingDiff", 100 * (1 - x("none", "sine", False).tie_amp_mw / lin), 0)
+    put("SwingSine", x("none", "sine", False).tie_amp_mw, 0); put("SwingSineLin", lin, 0); put("SwingDiff", 100 * (float(M["SwingSineLin"]) / float(M["SwingSine"]) - 1), 0)
     put("SwingSquare", x("none", "square", False).tie_amp_mw, 0); put("SwingSquareFix", x("200 MVA and above", "square", False).tie_amp_mw, 0)
     put("SwingSlow", x("none", "sine", True).tie_amp_mw, 0); put("SwingSlowLin", 75 * pk.tie_mw_per_mw.iloc[(pk.hz - 0.2).abs().argmin()], 0)
     put("TieFlow", x("none", "sine", True).tie_mw, 0); put("SwingLimit", 200 / top.tie_mw_per_mw, 0); put("NHz", len(pk))
@@ -326,6 +353,24 @@ def emt():
     d = f[k[1]] - f[k[0]]; e = f[k[2]] - f[k[0]]; put("ScrLo", min(d.min(), e.min()), 2); put("ScrHi", max(d.max(), e.max()), 2); put("ScrMP", (c[k[1]] - c[k[2]]).abs().max(), 2)
     q = csv("emt/pscad/comparison_dips.csv"); s = csv("emt/pscad/scr_runs.csv"); put("PscadRuns", len(q) + len(s)); put("DipCases", len(q)); put("DipBoth", int((q.rides_through_pscad.astype(bool) & q.rides_through_matlab.astype(bool)).sum()))
     put("DipDV", math.ceil((q.v_fault_pscad - q.v_fault_matlab).abs().max() * 1000) / 1000, 3)
+    cols = ["t"] + [f"gfl_scr{k}" for k in (3, 5, 10)] + [f"gfm_scr{k}" for k in (2, 3, 5, 10, 20)]
+    m, p = pd.read_csv(R / "emt/matlab/wave_event1_pwm0.csv", names=cols), csv("emt/pscad/wave_dip.csv")      # the dip lasts from 1.9 to 2.05 s
+    def during(k): return [d.loc[d.t.between(1.95, 2.049), c].to_numpy() for d, c in ((m, f"gfl_scr{k}"), (p, f"gfl_scr{k}_event1"))]
+    v3, v5 = during(3), during(5); put("DipSwingHi", max(v.max() for v in v3), 2); put("DipFive", np.mean([v.mean() for v in v5]), 2)
+    if max(np.ptp(v) for v in v5) > 0.02 or max(v.min() for v in v3) > 0.02: raise ValueError("the voltage swing in the dip changed: rewrite the text")
+    y = v3[0] - v3[0].mean(); f0 = np.fft.rfftfreq(8 * len(y), 1e-4)[np.abs(np.fft.rfft(y * np.hanning(len(y)), 8 * len(y))).argmax()]; put("DipSwingHz", round(f0, -1), 0)
+    a = csv("emt/cases.csv"); a = a[(a.control == "GFL") & (a.scr == 3) & a.event.str.startswith("dip to 0.3")]
+    if set(a[a.priority == "Q"].ride_through) != {True} or set(a[a.priority == "P"].ride_through) != {False}: raise ValueError("the averaged model changed at an SCR of 3")
+    d = csv("emt/site_dip.csv"); d = d[d.site]; q1, q2 = d[d.priority == "Q"], d[d.priority == "P"]; put("SiteDipLo", q1.v_min_dip.min(), 2); put("SiteDipHi", q1.v_max_dip.max(), 2)
+    if not q1.recovers.all() or list(q2.sort_values("xr").recovers) != [True, False, False]: raise ValueError("the recovery at the site changed: rewrite the text on the limiter")
+    from .portfolio import matched_site_numbers
+    matched = matched_site_numbers()
+    if matched["SiteCombinedSCR"] != M["SiteSCR"]:
+        raise ValueError("The converter test and the selected site have different ratings")
+    put("SiteXR", matched["MatchedXR"])
+    put("SitePlantSCR", matched["SitePlantSCR"])
+    put("MatchedOutage", matched["MatchedOutage"])
+    put("DipDampLo", 100 * a.damping.min(), 0); put("DipDampHi", 100 * a.damping.max(), 0)
     z, y = csv("emt/matlab/freeze.csv"), csv("emt/matlab/freeze_other_faults.csv"); held = "angle held, current reference clamped"
     def cell(d, sel):
         d = d[sel]; lo, hi = d.settling_ms.min() / 1000, d.settling_ms.max() / 1000; slip = (d.p_min_after < 0).any()
@@ -434,19 +479,30 @@ def replay():
     if not t.finished.all(): raise ValueError("a replay stopped early")
     n = lambda p, m: one(t, project=p, measure=m).f_nadir
     put("NewNadirGrid", n(False, "as planned"), 2); put("NewNadir", n(True, "as planned"), 2); put("NewSpread", n(True, "reserve spread"), 2)
+    put("NewSpreadEnd", one(t, project=True, measure="reserve spread").f_end, 2)
     z = lambda b, k: one(d, block=b, stabilizers=k).min_damping_pct
-    put("NewDamp", z(PEAK, "none"), 1); put("NewDampPss", z(PEAK, "200 MVA and above"), 1)
-    o = s[s.stabilizers == "none"]; top = o.loc[o.tie_mw_per_mw.idxmax()]; put("NewHz", top.hz, 2); put("NewGain", top.tie_mw_per_mw, 1); put("NewGainFix", s[s.stabilizers != "none"].tie_mw_per_mw.max(), 1)
+    put("NewDamp", z(PEAK, "none"), 2); put("NewDampPss", z(PEAK, "200 MVA and above"), 2)
+    o = s[s.stabilizers == "none"]; top = o.loc[o.tie_mw_per_mw.idxmax()]; put("NewHz", top.hz, 3); put("NewGain", top.tie_mw_per_mw, 1); put("NewGainFix", s[s.stabilizers != "none"].tie_mw_per_mw.max(), 1)
     p, q = matched_swings("dispatch_check"); put("NewSwing", p, 0); put("NewSwingFix", q, 0); put("NewRoom", v.room_before_mw / 1000, 2); put("NewRoomUnits", int(v.units_with_room_before))
     r0, r2, t2 = csv("dispatch_check/reserve_reference.csv").iloc[0], csv("dispatch_check/raised.csv").iloc[0], csv("dispatch_check/trip_raised.csv").iloc[0]
     if not t2.finished: raise ValueError("the raised-reserve replay stopped early")
+    w = {k: np.load(R / f"dispatch_check/waves/system_peak__project__{k}__largest_unit_trip.npz") for k in ("as_planned", "reserve_spread")}
+    slope = {k: 60 * np.polyfit(z["t"][z["t"] > 50], z["f"][z["t"] > 50], 1)[0] for k, z in w.items()}
+    if not (one(t, project=False, measure="as planned").t_nadir < 40 and slope["reserve_spread"] < slope["as_planned"] < 0): raise ValueError("the frequency recovers now: rewrite the text on the final dispatch")
+    g0 = one(csv("dispatch_check/balance.csv"), project=True, measure="as planned"); put("NewHydro", g0.hydro_mw / 1000, 2)
+    put("NewTrip", g0.lost_mw, 0)
+    put("NewThermal", g0.thermal_mw, 0)
+    put("NewHydroMW", g0.hydro_mw, 0)
+    put("NewShare", 100 * (g0.thermal_mw + g0.hydro_mw) / g0.lost_mw, 0)
+    if abs(g0.thermal_mw + g0.hydro_mw - g0.lost_mw) > 0.03 * g0.lost_mw or g0.thermal_mw < 0.98 * v.room_before_mw: raise ValueError("the governors no longer balance the lost plant: rewrite the explanation")
+    put("NewSpreadRate", -slope["reserve_spread"], 1)
     put("NewRoomGrid", r0.room_before_mw / 1000, 2); put("NewRoomRaised", r2.room_after_mw / 1000, 2); put("NewRaised", t2.f_nadir, 2); put("NewCostRaised", round(r2.extra_fuel_usd_per_h, -2), 0)
     old = csv("stabilize/reserve.csv"); put("RoomNowGrid", one(old, project=False, measure="reserve spread").room_before_mw / 1000, 2)
     put("NewDiff", n(False, "as planned") - n(True, "as planned"), 2); x = csv("stabilize/trips.csv"); x = x[(x.event == "largest unit trip") & (x.measure == "as planned")].set_index("project").f_nadir; put("OldDiff", x[False] - x[True], 2); put("NewNadirTime", one(t, project=True, measure="as planned").t_nadir, 0); put("NewEnd", one(t, project=True, measure="as planned").f_end, 2)
     g = lambda a, b: f"{float(a):{b}}"
     T["replay"] = [
         row(r"Reserve on responsive units, no project (\unit{\giga\watt})", M["RoomNowGrid"], M["NewRoomGrid"]), row(r"Reserve on responsive units, with the project (\unit{\giga\watt})", M["RoomNow"], M["NewRoom"]), r"\addlinespace",
-        row("Lowest frequency, no project (Hz)", M["NadirNowGrid"], M["NewNadirGrid"]), row("Lowest frequency, with the project (Hz)", M["NadirNow"], M["NewNadir"]),
+        row(r"Lowest frequency in \qty{60}{\second}, no project (Hz)", M["NadirNowGrid"], M["NewNadirGrid"]), row(r"Lowest frequency in \qty{60}{\second}, with the project (Hz)", M["NadirNow"], M["NewNadir"]),
         row(r"\quad same reserve spread over all units (Hz)", M["NadirSpread"], M["NewSpread"]), row(rf"\quad reserve raised to about {float(M['NewRoomRaised']):.1f}\,GW and spread (Hz)", M["NadirRaised"], M["NewRaised"]),
         r"\addlinespace", row(r"Lowest damping, no stabilizers (\%)", M["DampPeakNow"], M["NewDamp"]), row(rf"Lowest damping, {M['NPss']} stabilizers (\%)", M["DampPeakPss"], M["NewDampPss"]),
         r"\addlinespace", row("Largest amplification of a load swing", M["SwingGain"], M["NewGain"]), row(r"Swing on the lines, no stabilizers (\unit{\mega\watt})", M["SwingMatched"], M["NewSwing"]), row(r"Swing on the lines, with stabilizers (\unit{\mega\watt})", M["SwingMatchedFix"], M["NewSwingFix"])]

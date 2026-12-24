@@ -73,6 +73,19 @@ Voltage minima and maxima describe intact transmission buses. [Outage records](.
 | evening peak | reference |        2 |                   0 |       3013.8 | 0.97518 | 1.0434 |                   85.162 |    0 |    0 |      3206 |          0 |                   0 |        450 |                     5 |                 40.678 |     0.92202 |      1.0925 |               99.994 | pass     |
 | evening peak | F         |        1 |                   0 |       2837.3 | 0.97491 | 1.043  |                   85.162 |    0 |    0 |      3206 |          0 |                   0 |        450 |                     5 |                 40.678 |     0.92009 |      1.0931 |               99.663 | pass     |
 
+## Abilene dip response at matched fault level and X/R
+
+|   bus |   outage |   fault_mva |   base_mw |    scr |     xr | priority   |   step_us |   v_min_dip |   v_max_dip | recovers   |   t_p95 |
+|------:|---------:|------------:|----------:|-------:|-------:|:-----------|----------:|------------:|------------:|:-----------|--------:|
+|  3088 |      442 |      4524.3 |       800 | 5.6554 | 9.7846 | Q          |        50 |    0.21541  |     0.99815 | True       |  0.0148 |
+|  3088 |      442 |      4524.3 |      1000 | 4.5243 | 9.7846 | Q          |        50 |    0.22658  |     0.99854 | True       |  0.0146 |
+|  3088 |      442 |      4524.3 |       800 | 5.6554 | 9.7846 | Q          |        25 |    0.2154   |     0.99908 | True       |  0.0148 |
+|  3088 |      442 |      4524.3 |      1000 | 4.5243 | 9.7846 | Q          |        25 |    0.22648  |     0.99927 | True       |  0.0146 |
+|  3088 |      442 |      4524.3 |       800 | 5.6554 | 9.7846 | P          |        50 |    0.16593  |     0.99815 | True       |  0.009  |
+|  3088 |      442 |      4524.3 |      1000 | 4.5243 | 9.7846 | P          |        50 |    0.026546 |     0.99854 | False      |  —      |
+|  3088 |      442 |      4524.3 |       800 | 5.6554 | 9.7846 | P          |        25 |    0.16593  |     0.99908 | True       |  0.009  |
+|  3088 |      442 |      4524.3 |      1000 | 4.5243 | 9.7846 | P          |        25 |    0.026546 |     0.99927 | False      |  —      |
+
 ## Additional Caldwell–Somerville capacity
 
 | block                     | case      |   outage | outage_label                                                           |   before_pct |   after_pct |
@@ -161,11 +174,11 @@ Voltage minima and maxima describe intact transmission buses. [Outage records](.
 | system peak               | grid alone  | True     |     3586 |                0 | 6.1858e-15 |            1.0979 |                 10 |                  8 |
 | system peak               | no battery  | True     |     3596 |                0 | 0          |            1.0751 |                 10 |                  6 |
 | system peak               | GFL battery | True     |     3606 |                0 | 6.4568e-14 |            1.0751 |                 10 |                  6 |
-| system peak               | GFM battery | True     |     3609 |                0 | 1.0847e-07 |            1.4065 |                 10 |                  6 |
+| system peak               | GFM battery | True     |     3609 |                0 | 5.9001e-08 |            1.8029 |                 10 |                  6 |
 | high renewables, low load | grid alone  | True     |     3586 |                0 | 1.5387e-14 |            3.9457 |                  4 |                  0 |
 | high renewables, low load | no battery  | True     |     3596 |                0 | 0          |            3.8531 |                  4 |                  0 |
 | high renewables, low load | GFL battery | True     |     3606 |                0 | 1.893e-15  |            3.8531 |                  4 |                  0 |
-| high renewables, low load | GFM battery | True     |     3609 |                0 | 2.236e-08  |            4.0274 |                  4 |                  0 |
+| high renewables, low load | GFM battery | True     |     3609 |                0 | 4.8962e-08 |            4.3667 |                  4 |                  0 |
 
 ## EMT weak-grid limit
 
@@ -212,44 +225,44 @@ Voltage minima and maxima describe intact transmission buses. [Outage records](.
 
 ## Fixed-dispatch RMS events, 15 s runs
 
-| block                     | mode        | event                  | outcome            |   t_end | nadir    |   rocof_hz_s |   v_campus_min |   max_angle_deg |
-|:--------------------------|:------------|:-----------------------|:-------------------|--------:|:---------|-------------:|---------------:|----------------:|
-| system peak               | grid alone  | largest unit trip      | in step            | 15      | 58.86 Hz |  -0.12331    |        1.0006  |          59.731 |
-| system peak               | grid alone  | fault at campus POI    | in step            | 15      | 59.86 Hz |   0.13741    |        0.78515 |         108.79  |
-| system peak               | grid alone  | fault at renewable POI | in step            | 15      | 59.98 Hz |   0.022835   |        1.0025  |          61.424 |
-| system peak               | no battery  | largest unit trip      | in step            | 15      | 58.86 Hz |  -0.1224     |        0.99873 |          60.838 |
-| system peak               | no battery  | fault at campus POI    | in step            | 15      | 59.90 Hz |   0.14414    |        0.78483 |         102.46  |
-| system peak               | no battery  | fault at renewable POI | in step            | 15      | 59.98 Hz |   0.020361   |        1.0011  |          62.269 |
-| system peak               | no battery  | campus load rejection  | in step            | 15      | 60.00 Hz |   0.028499   |        1.0067  |          62.663 |
-| system peak               | no battery  | renewable plant trip   | in step            | 15      | 59.79 Hz |  -0.02744    |        1.0023  |          61.216 |
-| system peak               | GFL battery | largest unit trip      | in step            | 15      | 58.86 Hz |  -0.1224     |        0.99873 |          60.838 |
-| system peak               | GFL battery | fault at campus POI    | in step            | 15      | 59.90 Hz |   0.14414    |        0.78484 |         102.46  |
-| system peak               | GFL battery | fault at renewable POI | in step            | 15      | 59.98 Hz |   0.020589   |        1.0011  |          62.257 |
-| system peak               | GFL battery | campus load rejection  | in step            | 15      | 60.00 Hz |   0.028499   |        1.0067  |          62.662 |
-| system peak               | GFL battery | renewable plant trip   | in step            | 15      | 59.79 Hz |  -0.02679    |        1.0023  |          61.216 |
-| system peak               | GFM battery | largest unit trip      | in step            | 15      | 58.89 Hz |  -0.12222    |        0.99882 |          60.838 |
-| system peak               | GFM battery | fault at campus POI    | in step            | 15      | 59.90 Hz |   0.14394    |        0.78483 |         102.47  |
-| system peak               | GFM battery | fault at renewable POI | in step            | 15      | 59.98 Hz |   0.01418    |        1.0012  |          62.342 |
-| system peak               | GFM battery | campus load rejection  | in step            | 15      | 60.00 Hz |   0.028433   |        1.0068  |          62.643 |
-| system peak               | GFM battery | renewable plant trip   | in step            | 15      | 59.80 Hz |  -0.025749   |        1.0024  |          61.216 |
-| high renewables, low load | grid alone  | largest unit trip      | in step            | 15      | 59.60 Hz |  -0.12564    |        1.0021  |          63.984 |
-| high renewables, low load | grid alone  | fault at campus POI    | in step            | 15      | 59.97 Hz |   0.052057   |        0.79317 |         126.12  |
-| high renewables, low load | grid alone  | fault at renewable POI | in step            | 15      | 59.99 Hz |   0.0068791  |        1.0051  |          62.895 |
-| high renewables, low load | no battery  | largest unit trip      | in step            | 15      | 59.60 Hz |  -0.1259     |        1.0005  |          62.541 |
-| high renewables, low load | no battery  | fault at campus POI    | in step            | 15      | 59.98 Hz |   0.060494   |        0.79632 |         121.64  |
-| high renewables, low load | no battery  | fault at renewable POI | in step (retry)    | 15      | 59.99 Hz |  -0.00063438 |        1.0042  |          60.964 |
-| high renewables, low load | no battery  | campus load rejection  | in step            | 15      | 60.00 Hz |   0.024898   |        1.0064  |          63.178 |
-| high renewables, low load | no battery  | renewable plant trip   | in step            | 15      | 59.85 Hz |  -0.053311   |        0.99889 |          63.581 |
-| high renewables, low load | GFL battery | largest unit trip      | in step            | 15      | 59.60 Hz |  -0.1259     |        1.0005  |          62.541 |
-| high renewables, low load | GFL battery | fault at campus POI    | in step            | 15      | 59.98 Hz |   0.060495   |        0.79632 |         121.64  |
-| high renewables, low load | GFL battery | fault at renewable POI | in step (retry)    | 15      | 59.99 Hz |  -0.00077041 |        1.0043  |          60.954 |
-| high renewables, low load | GFL battery | campus load rejection  | in step            | 15      | 60.00 Hz |   0.024898   |        1.0064  |          63.179 |
-| high renewables, low load | GFL battery | renewable plant trip   | in step            | 15      | 59.85 Hz |  -0.052895   |        0.99894 |          63.561 |
-| high renewables, low load | GFM battery | largest unit trip      | in step            | 15      | 59.61 Hz |  -0.12578    |        1.0006  |          62.495 |
-| high renewables, low load | GFM battery | fault at campus POI    | in step            | 15      | 59.98 Hz |   0.060507   |        0.79632 |         121.64  |
-| high renewables, low load | GFM battery | fault at renewable POI | incomplete (retry) |  1.7262 |          |   0.0047593  |        1.004   |          60.831 |
-| high renewables, low load | GFM battery | campus load rejection  | in step            | 15      | 60.00 Hz |   0.024866   |        1.0064  |          63.18  |
-| high renewables, low load | GFM battery | renewable plant trip   | in step            | 15      | 59.86 Hz |  -0.051404   |        0.99908 |          63.495 |
+| block                     | mode        | event                  | outcome         |   t_end | nadir    |   rocof_hz_s |   v_campus_min |   max_angle_deg |
+|:--------------------------|:------------|:-----------------------|:----------------|--------:|:---------|-------------:|---------------:|----------------:|
+| system peak               | grid alone  | largest unit trip      | in step         |      15 | 58.86 Hz |  -0.12331    |        1.0006  |          59.731 |
+| system peak               | grid alone  | fault at campus POI    | in step         |      15 | 59.86 Hz |   0.13741    |        0.78515 |         108.79  |
+| system peak               | grid alone  | fault at renewable POI | in step         |      15 | 59.98 Hz |   0.022835   |        1.0025  |          61.424 |
+| system peak               | no battery  | largest unit trip      | in step         |      15 | 58.86 Hz |  -0.1224     |        0.99873 |          60.838 |
+| system peak               | no battery  | fault at campus POI    | in step         |      15 | 59.90 Hz |   0.14414    |        0.78483 |         102.46  |
+| system peak               | no battery  | fault at renewable POI | in step         |      15 | 59.98 Hz |   0.020361   |        1.0011  |          62.269 |
+| system peak               | no battery  | campus load rejection  | in step         |      15 | 60.00 Hz |   0.028499   |        1.0067  |          62.663 |
+| system peak               | no battery  | renewable plant trip   | in step         |      15 | 59.79 Hz |  -0.02744    |        1.0023  |          61.216 |
+| system peak               | GFL battery | largest unit trip      | in step         |      15 | 58.86 Hz |  -0.1224     |        0.99873 |          60.838 |
+| system peak               | GFL battery | fault at campus POI    | in step         |      15 | 59.90 Hz |   0.14414    |        0.78484 |         102.46  |
+| system peak               | GFL battery | fault at renewable POI | in step         |      15 | 59.98 Hz |   0.020589   |        1.0011  |          62.257 |
+| system peak               | GFL battery | campus load rejection  | in step         |      15 | 60.00 Hz |   0.028499   |        1.0067  |          62.662 |
+| system peak               | GFL battery | renewable plant trip   | in step         |      15 | 59.79 Hz |  -0.02679    |        1.0023  |          61.216 |
+| system peak               | GFM battery | largest unit trip      | in step         |      15 | 58.95 Hz |  -0.12209    |        0.99899 |          60.838 |
+| system peak               | GFM battery | fault at campus POI    | in step         |      15 | 59.91 Hz |   0.14382    |        0.78483 |         102.48  |
+| system peak               | GFM battery | fault at renewable POI | in step         |      15 | 59.98 Hz |   0.011507   |        1.0016  |          62.226 |
+| system peak               | GFM battery | campus load rejection  | in step         |      15 | 60.00 Hz |   0.02839    |        1.0068  |          62.611 |
+| system peak               | GFM battery | renewable plant trip   | in step         |      15 | 59.81 Hz |  -0.025221   |        1.0025  |          61.216 |
+| high renewables, low load | grid alone  | largest unit trip      | in step         |      15 | 59.60 Hz |  -0.12564    |        1.0021  |          63.984 |
+| high renewables, low load | grid alone  | fault at campus POI    | in step         |      15 | 59.97 Hz |   0.052057   |        0.79317 |         126.12  |
+| high renewables, low load | grid alone  | fault at renewable POI | in step         |      15 | 59.99 Hz |   0.0068791  |        1.0051  |          62.895 |
+| high renewables, low load | no battery  | largest unit trip      | in step         |      15 | 59.60 Hz |  -0.1259     |        1.0005  |          62.541 |
+| high renewables, low load | no battery  | fault at campus POI    | in step         |      15 | 59.98 Hz |   0.060494   |        0.79632 |         121.64  |
+| high renewables, low load | no battery  | fault at renewable POI | in step (retry) |      15 | 59.99 Hz |  -0.00063438 |        1.0042  |          60.964 |
+| high renewables, low load | no battery  | campus load rejection  | in step         |      15 | 60.00 Hz |   0.024898   |        1.0064  |          63.178 |
+| high renewables, low load | no battery  | renewable plant trip   | in step         |      15 | 59.85 Hz |  -0.053311   |        0.99889 |          63.581 |
+| high renewables, low load | GFL battery | largest unit trip      | in step         |      15 | 59.60 Hz |  -0.1259     |        1.0005  |          62.541 |
+| high renewables, low load | GFL battery | fault at campus POI    | in step         |      15 | 59.98 Hz |   0.060495   |        0.79632 |         121.64  |
+| high renewables, low load | GFL battery | fault at renewable POI | in step (retry) |      15 | 59.99 Hz |  -0.00077041 |        1.0043  |          60.954 |
+| high renewables, low load | GFL battery | campus load rejection  | in step         |      15 | 60.00 Hz |   0.024898   |        1.0064  |          63.179 |
+| high renewables, low load | GFL battery | renewable plant trip   | in step         |      15 | 59.85 Hz |  -0.052895   |        0.99894 |          63.561 |
+| high renewables, low load | GFM battery | largest unit trip      | in step         |      15 | 59.62 Hz |  -0.12565    |        1.0008  |          62.393 |
+| high renewables, low load | GFM battery | fault at campus POI    | in step         |      15 | 59.98 Hz |   0.060661   |        0.79632 |         121.64  |
+| high renewables, low load | GFM battery | fault at renewable POI | in step (retry) |      15 | 59.99 Hz |  -0.0056473  |        1.0039  |          61.102 |
+| high renewables, low load | GFM battery | campus load rejection  | in step         |      15 | 60.00 Hz |   0.024831   |        1.0064  |          63.181 |
+| high renewables, low load | GFM battery | renewable plant trip   | in step         |      15 | 59.86 Hz |  -0.050439   |        0.99919 |          63.447 |
 
 Retries used a fault reactance of 0.005 pu after the original fault failed to solve.
 
@@ -260,23 +273,23 @@ Retries used a fault reactance of 0.005 pu after the original fault failed to so
 | system peak | grid alone  | largest unit trip    | in step   |      60 | 58.60 Hz |    -0.12331  |        1.0006  |          59.731 |
 | system peak | no battery  | largest unit trip    | in step   |      60 | 58.57 Hz |    -0.1224   |        0.99873 |          60.838 |
 | system peak | GFL battery | largest unit trip    | in step   |      60 | 58.57 Hz |    -0.1224   |        0.99873 |          60.838 |
-| system peak | GFM battery | largest unit trip    | in step   |      60 | 58.64 Hz |    -0.12222  |        0.99882 |          60.838 |
+| system peak | GFM battery | largest unit trip    | in step   |      60 | 58.78 Hz |    -0.12209  |        0.99899 |          60.838 |
 | system peak | no battery  | renewable plant trip | in step   |      60 | 59.78 Hz |    -0.02744  |        1.0023  |          61.216 |
-| system peak | GFM battery | renewable plant trip | in step   |      60 | 59.79 Hz |    -0.025749 |        1.0024  |          61.216 |
+| system peak | GFM battery | renewable plant trip | in step   |      60 | 59.81 Hz |    -0.025221 |        1.0025  |          61.216 |
 
 ## Follow-up to the high-renewable grid-forming fault
 
 | run                   |   xf_pu |   setpoint | admissible   | finished   |   t_end |   f_nadir |   v_bess_terminal_peak |
 |:----------------------|--------:|-----------:|:-------------|:-----------|--------:|----------:|-----------------------:|
 | original              |  0.0001 |     1.0306 | False        | False      |  1.0001 |     —     |                 1.0306 |
-| retry                 |  0.005  |     1.0306 | True         | True       | 15      |    59.994 |                 1.5399 |
-| retry_fine            |  0.005  |     1.0306 | True         | True       | 15      |    59.994 |                 1.5399 |
-| setpoint              |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.0306 |
-| setpoint_fine         |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.4981 |
-| setpoint_refined      |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.4978 |
-| setpoint_refined_fine |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.4981 |
-| coordinated           |  0.0001 |     1.05   | True         | True       | 15      |    59.99  |                 1.4967 |
-| coordinated_fine      |  0.0001 |     1.05   | True         | True       | 15      |    59.99  |                 1.4984 |
+| retry                 |  0.005  |     1.0306 | True         | True       | 15      |    59.994 |                 1.4743 |
+| retry_fine            |  0.005  |     1.0306 | True         | True       | 15      |    59.994 |                 1.4746 |
+| setpoint              |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.4395 |
+| setpoint_fine         |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.44   |
+| setpoint_refined      |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.4395 |
+| setpoint_refined_fine |  0.0001 |     1.05   | False        | False      | 15      |     —     |                 1.44   |
+| coordinated           |  0.0001 |     1.05   | True         | True       | 15      |    59.991 |                 1.4399 |
+| coordinated_fine      |  0.0001 |     1.05   | True         | True       | 15      |    59.991 |                 1.4401 |
 
 A numerical endpoint on a rejected voltage trajectory cannot establish stability. The [run notes](../../results/rms_recovery/README.md) describe each change.
 
@@ -323,23 +336,23 @@ A numerical endpoint on a rejected voltage trajectory cannot establish stability
 | US       | EIG-peak-grid        | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 1.1 % (grid alone, system peak)                                                                              | below screening value      |
 | US       | EIG-peak-none        | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 1.1 % (no battery, system peak)                                                                              | below screening value      |
 | US       | EIG-peak-GFL         | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 1.1 % (GFL battery, system peak)                                                                             | below screening value      |
-| US       | EIG-peak-GFM         | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 1.4 % (GFM battery, system peak)                                                                             | below screening value      |
+| US       | EIG-peak-GFM         | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 1.8 % (GFM battery, system peak)                                                                             | below screening value      |
 | US       | EIG-highRE-grid      | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 3.9 % (grid alone, high renewables, low load)                                                                | below screening value      |
 | US       | EIG-highRE-none      | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 3.9 % (no battery, high renewables, low load)                                                                | below screening value      |
 | US       | EIG-highRE-GFL       | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 3.9 % (GFL battery, high renewables, low load)                                                               | below screening value      |
-| US       | EIG-highRE-GFM       | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 4.0 % (GFM battery, high renewables, low load)                                                               | below screening value      |
+| US       | EIG-highRE-GFM       | No unstable mode; damping at least 5 % (screening value)                                                          | 0 unstable, minimum damping 4.4 % (GFM battery, high renewables, low load)                                                               | below screening value      |
 | US       | RMS-highRE-GFL       | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 59.60 Hz, fault retried at 0.005 pu reactance                                               | modified fault             |
-| US       | RMS-highRE-GFM       | Synchronism and 59.3 Hz frequency screen                                                                          | 4/5 design events completed in step, minimum 59.61 Hz, fault retried at 0.005 pu reactance                                               | inconclusive               |
+| US       | RMS-highRE-GFM       | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 59.62 Hz, fault retried at 0.005 pu reactance                                               | modified fault             |
 | US       | RMS-highRE-grid      | Synchronism and 59.3 Hz frequency screen                                                                          | 3/3 design events completed in step, minimum 59.60 Hz                                                                                    | pass                       |
 | US       | RMS-highRE-none      | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 59.60 Hz, fault retried at 0.005 pu reactance                                               | modified fault             |
 | US       | RMS-peak-GFL         | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 58.57 Hz                                                                                    | low frequency              |
-| US       | RMS-peak-GFM         | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 58.64 Hz                                                                                    | low frequency              |
+| US       | RMS-peak-GFM         | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 58.78 Hz, fault at the renewable site repeated with half the time step                      | low frequency              |
 | US       | RMS-peak-grid        | Synchronism and 59.3 Hz frequency screen                                                                          | 3/3 design events completed in step, minimum 58.60 Hz                                                                                    | low frequency              |
 | US       | RMS-peak-none        | Synchronism and 59.3 Hz frequency screen                                                                          | 5/5 design events completed in step, minimum 58.57 Hz                                                                                    | low frequency              |
 | US       | PSS-highRE-none      | Damping at least 5 % with stabilizers on units of 200 MVA and above                                               | minimum among sampled modes 7.4 % with 173 stabilizers (high renewables, low load)                                                       | pass                       |
 | US       | PSS-peak-none        | Damping at least 5 % with stabilizers on units of 200 MVA and above                                               | minimum among sampled modes 7.8 % with 173 stabilizers (system peak)                                                                     | pass                       |
-| US       | RES-SPREAD           | Lowest frequency above 59.3 Hz after losing the largest plant                                                     | lowest frequency 59.37 Hz at system peak (reserve spread)                                                                                | pass                       |
-| US       | RES-RAISED           | Lowest frequency above 59.3 Hz after losing the largest plant                                                     | lowest frequency 59.69 Hz at system peak (reserve spread and raised)                                                                     | pass                       |
+| US       | RES-SPREAD           | Lowest frequency above 59.3 Hz after losing the largest plant                                                     | lowest frequency 59.37 Hz at system peak (reserve spread, earlier dispatch)                                                              | pass                       |
+| US       | RES-RAISED           | Lowest frequency above 59.3 Hz after losing the largest plant                                                     | lowest frequency 59.69 Hz at system peak (reserve spread and raised, earlier dispatch)                                                   | pass                       |
 | US       | AI-SWING             | Aggregate tie-line gain at most one at sampled frequencies                                                        | peak linear gain 9.2 MW per MW without stabilizers, 0.9 with                                                                             | pass with stabilizers only |
 | US       | AI-RIDE              | Campus transfer. Voltage <= 1.10 pu from 50 ms after final clearing                                               | Peak frequency 60.24 Hz, transmission voltage 1.08 pu                                                                                    | pass                       |
 | US       | AI-AREA              | Area transfer. Voltage <= 1.10 pu from 50 ms after final clearing                                                 | Peak frequency 60.47 Hz, transmission voltage 1.11 pu                                                                                    | fail                       |
@@ -355,6 +368,8 @@ A numerical endpoint on a rejected voltage trajectory cannot establish stability
 | US       | CAMP-BACKUP          | Maintain IT load under a single failure during utility loss                                                       | 1/7 scenarios lose IT load                                                                                                               | fail                       |
 | US       | CAMP-MAINT           | Maintain IT load under a failure during maintenance                                                               | 3/28 scenarios lose IT load                                                                                                              | fail                       |
 | US       | OPT-ECON             | Compare annual objectives against the no-project case                                                             | 4 configurations, 30 site cases, 10 sensitivities. Includes penalties. Renewable capital priced separately                               | reported                   |
+| US       | DIP-800              | Voltage dip recovery at 800 MW                                                                                    | SCR 5.66, X/R 9.78. Reactive priority 2/2, active priority 2/2                                                                           | pass                       |
+| US       | DIP-1000             | Voltage dip recovery at 1,000 MW                                                                                  | SCR 4.52, X/R 9.78. Reactive priority 2/2, active priority 0/2                                                                           | mixed                      |
 | US       | VAL-PEAK             | Test both peak snapshots after commitment and voltage support                                                     | 12,824 outages, 0 issues. Peak loading 99.994 %                                                                                          | pass                       |
 | US       | MARGIN-PK            | Test extra thermal margin at both peaks                                                                           | 104 replays. 99.994 % to 98.789 % maximum for USD 81.54M                                                                                 | reported                   |
 | US       | VAL-F-FIX            | Check two light-load snapshots on both grids after corrections                                                    | 12,824 outages, 0 violations or unsolved cases. 1,800 islanding outcomes                                                                 | pass                       |
@@ -368,7 +383,7 @@ A numerical endpoint on a rejected voltage trajectory cannot establish stability
 | US       | OPT-FLOWS            | Reprice dispatch with full DC flows                                                                               | 31 schedules. Largest difference USD 0.15633                                                                                             | pass                       |
 | US       | REF-ISLAND           | Follow the main island after reference transformer loss                                                           | 12 cases. Maximum disconnected demand 0.0 MW                                                                                             | pass                       |
 | US       | VAL-MARGIN           | Check loading margin at high renewable output                                                                     | 99.984 % to 98.84 % peak. USD 8.67M extra capital                                                                                        | reported                   |
-| US       | TRIP-NEW             | Replay 60 s trip on revised dispatch                                                                              | 58.11 Hz as dispatched. 58.22 Hz with spread reserve                                                                                     | fail                       |
+| US       | TRIP-NEW             | Replay 60 s trip on revised dispatch                                                                              | Minima 58.11 Hz as dispatched and 58.22 Hz with spread reserve. At 60 s, 58.12 and 58.23 Hz respectively                                 | fail                       |
 | US       | TRIP-PLUS            | Increase and redistribute responsive thermal headroom                                                             | Minimum 59.69 Hz over 60 s with increased headroom                                                                                       | pass                       |
 | US       | AI-NEW               | Compare the same two cycles on revised dispatch                                                                   | 0.578 Hz. Tie amplitude 508 MW before and 57 MW after stabilizers                                                                        | reported                   |
 | US       | CAMP-3PATH           | Serve the original outage cases with three independent trains                                                     | 0 of 42 cases fail. Worst pickup 50 s, UPS margin 250 s                                                                                  | pass                       |
@@ -377,11 +392,11 @@ A numerical endpoint on a rejected voltage trajectory cannot establish stability
 | US       | SITE-SAME            | Hold resource profiles equal between sites                                                                        | Paris 2 minus Abilene, USD millions per year. Assumed +0.457, equal output -0.148                                                        | reported                   |
 | US       | SITE-ERA5            | Compare two sites with ERA5 weather proxies                                                                       | Abilene objective below the Paris 2 lower bound in 5 of 5 years                                                                          | reported                   |
 | US       | GFM-INIT             | Check the fault-on voltage solution at the original settings                                                      | At 0.0001 pu fault reactance, renewable terminal magnitude -0.003105 pu                                                                  | inconclusive               |
-| US       | GFM-RETRY            | Repeat the 0.005 pu fault                                                                                         | Reached 15.0 s. Battery terminal peak 1.540 pu                                                                                           | pass                       |
+| US       | GFM-RETRY            | Repeat the 0.005 pu fault                                                                                         | Reached 15.0 s. Battery terminal peak 1.475 pu                                                                                           | pass                       |
 | US       | GFM-VREF             | Adjust the new inverter only, 0.0001 pu fault                                                                     | No verified trajectory at both step limits                                                                                               | inconclusive               |
 | US       | GFM-STEP             | Refine the time step for the same single inverter change                                                          | No verified trajectory at both step limits                                                                                               | inconclusive               |
-| US       | GFM-BOTH             | Coordinate both inverters, 0.0001 pu fault                                                                        | Reached 15.0 s. Battery terminal peak 1.498 pu                                                                                           | pass                       |
-| US       | GFM-DUTY             | Assess the current implied by the coordinated fault simulation                                                    | Peak current at least 4.42 pu on 200 MVA base                                                                                            | screen only                |
+| US       | GFM-BOTH             | Coordinate both inverters, 0.0001 pu fault                                                                        | Reached 15.0 s. Battery terminal peak 1.440 pu                                                                                           | pass                       |
+| US       | GFM-DUTY             | Assess the current implied by the coordinated fault simulation                                                    | Peak current at least 5.46 pu on 200 MVA base                                                                                            | screen only                |
 | US       | BENCH-PSSE           | Unsaturated ANDES against PSS/E                                                                                   | 7/7 pass. Maximum angle error 0.016 degrees                                                                                              | pass                       |
 | US       | BENCH-PF             | Unsaturated ANDES against PowerFactory                                                                            | 0/7 pass. Maximum angle error 29.923 degrees                                                                                             | fail                       |
 | US       | MATCH-PF             | Match PowerFactory windings for the 50 ms fault                                                                   | 7/7 pass. Maximum angle error 0.116 degrees                                                                                              | pass                       |

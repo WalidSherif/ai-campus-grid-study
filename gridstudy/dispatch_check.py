@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import ai_load, stabilize, validate
-from .grid import RESULTS, load_case
+from . import ai_load, dynamics, stabilize, validate
+from .grid import BTYPE, GBUS, GSTAT, MBASE, PG, PMAX, RESULTS, load_case
 from .stabilize import LIGHT, PEAK
 from .stage_baseline_plan import apply
 
@@ -48,6 +48,33 @@ def selected():
         "final_uprates": upgrades,
         "bess_mw": 0,
     }
+
+
+def governor_output(c, r, f_hz, lost):
+    """Extra power the governors hold at a steady frequency: the droop response, or the free capacity where that is less."""
+    on, fuel = c.gen[:, GSTAT] > 0, np.array(c.fuel)
+    slack = int(np.flatnonzero(c.bus[:, BTYPE] == 3)[0])
+    total = {"thermal": 0.0, "hydro": 0.0}
+    for bus in dynamics.governors(c):
+        k = np.flatnonzero(on & (c.gen[:, GBUS] == bus))
+        if not len(k) or c.label(bus) == lost:
+            continue
+        kind = fuel[k[0]]
+        room = c.gen[k, PMAX].sum() - (r.Pg_slack if bus == slack else c.gen[k, PG].sum())
+        droop = (60 - f_hz) / 60 / dynamics.MACH[kind]["R"] * c.gen[k, MBASE].sum()
+        total["hydro" if kind == "hydro" else "thermal"] += max(0.0, min(room, droop))
+    return total
+
+
+def balance(cases):
+    """Compare the governor output at the end of each 60 s trip with the plant that was lost. Writes balance.csv."""
+    trips, rows = pd.read_csv(OUT / "trips.csv"), []
+    for (project, measure), (c, r) in cases.items():
+        t = trips[(trips.project == project) & (trips.measure == measure)].iloc[0]
+        lost, mw = t.detail.removesuffix(" MW").rsplit(", ", 1)
+        g = governor_output(c, r, t.f_end, lost)
+        rows.append({"project": project, "measure": measure, "f_end": t.f_end, "lost_mw": float(mw), "thermal_mw": g["thermal"], "hydro_mw": g["hydro"]})
+    pd.DataFrame(rows).to_csv(OUT / "balance.csv", index=False)
 
 
 def main():
@@ -141,6 +168,7 @@ def main():
                 raise RuntimeError(f"An integration ended early: {name}")
             data.to_csv(OUT / f"{name}.csv", index=False)
             print(data.to_string(index=False), flush=True)
+    balance({(True, "as planned"): (c, r), (True, "reserve spread"): (new, solved), (False, "as planned"): reference})
 
 
 if __name__ == "__main__":

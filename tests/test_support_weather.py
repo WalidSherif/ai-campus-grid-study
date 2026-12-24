@@ -171,6 +171,10 @@ def test_coverage_and_costs_in_portfolio():
     savings = (costs[111] - costs[311]) / 1e6
     assert values["WeatherLow"] == f"{savings.min():.2f}"
     assert values["WeatherHigh"] == f"{savings.max():.2f}"
+    # The brief and the main report must state the same cost with weather data.
+    report = (RESULTS.parent / "docs/report/latex/numbers.tex").read_text(encoding="utf-8")
+    assert f"\\WeatherPlanLo}}{{{values['WeatherPlanLow']}}}" in report
+    assert f"\\WeatherPlanHi}}{{{values['WeatherPlanHigh']}}}" in report
 
 
 def test_wind_cut_out_and_solar_clipping():

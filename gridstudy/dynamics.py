@@ -34,6 +34,19 @@ def governors(c, live=None):
     return {int(b) for b, f in zip(*machine_buses(c, live)) if MACH[f]["R"] and (rng.random() < GOV_SHARE or f == "hydro")}
 
 
+def grid_forming(rating, base, droop=0.02):
+    """REGF1 settings of the battery. `droop` is the frequency change, in pu, that calls for its full MW rating.
+
+    ANDES converts the reactances and power limits of REGF1 to the system base, but reads the droops and the voltage
+    and current gains as if they were already on it. The integrator of each power-limit loop also follows the measured
+    power, which multiplies the droop by 1 + Ki * Tpm. Convert the default gains here so that they act on the converter.
+    """
+    k, delay, ki_p, ki_q = 1.1 * rating / base, 0.025, 30.0, 1.5
+    return dict(Sn=1.1 * rating, wdrp=droop * base / rating / (1 + ki_p * delay), Qdrp=0.045 / k / (1 + ki_q * delay),
+                KPv=3.0 * k, KIv=10.0 * k, KPi=0.5 / k, KIi=20.0 / k, KIplim=ki_p, KIqlim=ki_q, Tpm=delay,
+                Pmax=1 / 1.1, Pmin=-1 / 1.1, Qmax=1.0, Qmin=-1.0)
+
+
 def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(), pss_set=None):
     """mode: none | gfl | gfm for the battery. project = dict(re_bus, re_mw, bess_mw_out, bess_rating). pss = buses whose machines get a stabilizer."""
     import andes
@@ -90,7 +103,7 @@ def build(c: Case, r, mode="none", project=None, events=(), campus=None, pss=(),
             g = f"G{nm}"
             ss.add("PV", dict(idx=g, bus=nb, p0=mw / base, q0=0.0, v0=float(r.vm[rb]), Sn=rating, Vn=34.5, pmax=99, pmin=-99, qmax=99, qmin=-99))
             if nm == "BESS" and mode == "gfm":
-                ss.add("REGF1", dict(idx="GFM", bus=nb, gen=g, Sn=rating * 1.1, wdrp=0.02, Pmax=1.0, Pmin=-1.0, Qmax=1.0, Qmin=-1.0))
+                ss.add("REGF1", dict(idx="GFM", bus=nb, gen=g, **grid_forming(rating, base)))
             else:
                 _ibr(ss, g, nb, rating * 1.1, nm, float(r.vm[rb]))
     for e in events: ss.add(e[0], e[1])

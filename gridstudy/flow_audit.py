@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from . import assumptions as A
-from .grid import RATEA
+from .grid import PMAX, RATEA
 from .optimize import FLOW_TOL_MW, OVERLOAD_PRICE, crf, uprate_capex
 from .stage_optimize import OUT, planner
 
@@ -84,6 +84,44 @@ def evaluate(p, tag, load, site):
     }
 
 
+def merit_cost(price, size, demand):
+    """Fuel cost per hour of serving demand from the cheapest units, without a network."""
+    order = np.argsort(price)
+    before = np.r_[0, np.cumsum(size[order])[:-1]]
+    if demand > size.sum():
+        raise ValueError("Demand exceeds the dispatchable capacity")
+    return float(np.clip(demand - before, 0, size[order]) @ price[order])
+
+
+def fuel_value(p):
+    """Fuel price paid for the campus and saved by the plants, per time block.
+
+    The last two columns repeat the calculation without line limits, which shows
+    how much of the low fuel cost of Plan F comes from congestion.
+    """
+    names = ("plan_reference_None_None", "plan_A_1502_None", "plan_F_1502_311")
+    reference, campus, plan = (dict(np.load(OUT / f"{name}.npz")) for name in names)
+    size = p.c.gen[p.disp, PMAX]
+    need = reference["dispatch"].sum(axis=0)
+    rows = []
+    for t, block in p.prof.iterrows():
+        fuel = [float(p.mc @ x["dispatch"][:, t]) for x in (reference, campus, plan)]
+        load, output = A.PROJECT["load_mw"], float(plan["re_mw"][t])
+        free = [merit_cost(p.mc, size, need[t] + x) for x in (0, load, load - output)]
+        rows.append({
+            "day": block.day, "hour": block.hour, "weight": block.weight,
+            "campus_mw": load, "plant_mw": output,
+            "campus_price_usd_mwh": (fuel[1] - fuel[0]) / load,
+            "plant_value_usd_mwh": (fuel[1] - fuel[2]) / output,
+            "campus_fuel_usd_h": fuel[1] - fuel[0], "plan_fuel_usd_h": fuel[2] - fuel[0],
+            "campus_fuel_no_limits_usd_h": free[1] - free[0],
+            "plan_fuel_no_limits_usd_h": free[2] - free[0],
+        })
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "fuel_value.csv", index=False)
+    return table
+
+
 def main():
     p = planner()
     alternatives = pd.read_csv(OUT / "alternatives.csv")
@@ -104,6 +142,7 @@ def main():
         records.append(result)
     audit = pd.DataFrame(records)
     audit.to_csv(OUT / "flow_audit.csv", index=False)
+    fuel_value(p)
     print(
         f"Reconciled {len(audit)} schedules. Largest annual charge difference "
         f"USD {audit.filter(like='_error_usd').abs().max().max():.5f}"

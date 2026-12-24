@@ -21,7 +21,7 @@ Life & 40 years for wires, 15 for the battery, 30 for reactive support and plant
 The year is represented by a summer peak day (90 days), a winter day (120 days) and a mild day with high renewable output (155 days), each divided into eight blocks of three hours. \Cref{tab:days} gives the shapes. Solar output follows the assumed daylight curve scaled to the listed peak, and wind output varies by the listed amount around its mean with the maximum at 02:00.
 
 \begin{table}[H]\centering\small
-\caption[Representative days]{Representative days. Load is relative to the peak load of the grid, solar and wind to installed capacity.}\label{tab:days}
+\caption[Representative days]{Input parameters for the daily profiles. The three-hour samples can miss the curve extrema. Load is relative to grid peak and generation to installed capacity.}\label{tab:days}
 \begin{tabular}{@{}lN{3.0}N{1.2}N{1.2}N{1.2}N{1.2}N{1.2}@{}}\toprule
 Day & {Days} & \multicolumn{2}{c}{Load} & {Solar} & \multicolumn{2}{c}{Wind}\\\cmidrule(lr){3-4}\cmidrule(l){6-7}
  & & {lowest} & {highest} & {peak} & {mean} & {swing}\\\midrule
@@ -30,7 +30,7 @@ Winter & 120 & 0.50 & 0.66 & 0.55 & 0.42 & 0.08\\
 Mild, high renewables & 155 & 0.41 & 0.56 & 0.80 & 0.52 & 0.12\\\bottomrule
 \end{tabular}\end{table}
 
-The output of the new plant is multiplied by a resource factor for its area, which ranges from 0.90 to 1.10 for wind and from 0.80 to 1.10 for solar. The fuel price of each gas or coal unit is its marginal cost at full output, taken from the cost curve in the grid file. Dispatchable units have no minimum output in the planning model. Hydro units run at \qty{45}{\percent} of their capacity times the load level.
+The output of the new plant is multiplied by a resource factor for its area, which ranges from 0.90 to 1.10 for wind and from 0.80 to 1.10 for solar. For a gas or coal unit with cost $c_0+c_1P+c_2P^2$, dispatch uses $c_1+c_2P_{\max}$ per MWh, the average variable cost at full output. The fixed term is excluded. Dispatchable units have no minimum output in the planning model. Hydro units run at \qty{45}{\percent} of their capacity times the load level.
 
 \section{Dynamic data}
 \begin{table}[H]\centering\small
@@ -51,7 +51,7 @@ Stabilizer (IEEEST) & speed input, gain 15, washout \qty{5}{\second}, two stages
 \begin{tabularx}{\linewidth}{@{}YL{88mm}@{}}\toprule
 Item & Value\\\midrule
 Grid model, solar, wind, grid-following battery & REGCA1 and REECB1, current limit 1.3, voltage control\\
-Grid model, grid-forming battery & REGF1, droop 0.02\\
+Grid model, grid-forming battery & REGF1, droop \qty{2}{\percent} in frequency on \qty{200}{\mega\watt} and \qty{4.5}{\percent} in voltage on \qty{220}{\mega\VA}, power limit \qty{200}{\mega\watt}\\
 Project transformers & \qty{10}{\percent} reactance on plant rating\\
 Converter filter in the detailed models & inductance 0.15, resistance 0.005, capacitance 0.05\\
 Control delay & \qty{150}{\micro\second}\\
@@ -79,7 +79,7 @@ Harmonic spectra, 5th, 7th, 11th, 13th & active front end \qtylist{2.0;1.5;1.0;0
 \end{tabularx}\end{table}
 
 \chapter{Requirements and Results}\label{app:trace}
-\Cref{tab:trace} links each requirement of the project to its result. ``Reported'' marks a result without a pass criterion. The codes are the names used in the project files.
+\Cref{tab:trace} links each requirement of the project to its result. ``Reported'' marks a result without a pass criterion. RMS, PSS, RES and AI-SWING use the earlier control benchmark. TRIP-NEW, TRIP-PLUS and AI-NEW use the revised dispatch.
 
 \begingroup\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{longtable}{@{}L{35mm}L{43mm}L{54mm}L{19mm}@{}}

@@ -10,17 +10,21 @@ The planning model selects no battery. \Cref{tab:alternatives} gives the cost of
 \tabin{alternatives}\bottomrule
 \end{tabular}\end{table}
 
-Plan D, the grid-forming version of Plan C, was not optimized separately. With a \qty{3}{\percent} price premium on the battery it would cost about \musd{\ObjD} per year. Plan E, extra reactive support, was not optimized. The one small device that Plan F needs is costed in~\cref{ch:security}.
+Plan D, the grid-forming version of Plan C, was not optimized separately. With a \qty{3}{\percent} price premium on the battery it would cost about \musd{\ObjD} per year. Plan E represents the separately priced AC support option in \cref{ch:security}.
 
-Some overload remains in every plan, including the case without the project, because removing it would cost more than the penalty. Its amount is the same with and without the project in every plan of the table, so the \musd{\ObjF} is the difference in fuel and wire cost. The two upgrades have a capital cost of \musd{\CapexF}, or \musd{\WireOwn} per year. The grid without the project needs one upgrade of its own at \musd{\WireRef} per year, which Plan F avoids, and the table shows the difference. A separate recalculation of the flows and the penalty from the saved dispatch gave the same values.
+The \musd{\ObjF} is the difference in fuel and wire cost, because the overload that remains is the same in every plan and in the grid without the project. The two upgrades cost \musd{\CapexF}, or \musd{\WireOwn} per year. The grid without the project needs one upgrade of its own at \musd{\WireRef} per year, which Plan F avoids. A separate recalculation from the saved dispatch gave the same values.
+
+The low fuel cost of Plan F comes from congestion. The campus uses \qty{\CampusGWh}{\giga\watt\hour} per year and the plants produce \qty{\EnergyF}{\giga\watt\hour}, so other units supply \qty{\PlantShort}{\giga\watt\hour} more. Fuel for the campus costs \qty{\CampusPrice}{USD\per\mega\watt\hour} on average at Wadsworth, while output at Abilene replaces fuel worth \qty{\PlantValue}{USD\per\mega\watt\hour}. Without line limits the fuel cost would be \musd{\FuelNoLimits} instead of \musd{\FuelF}. A real grid may not offer this advantage.
 
 \section{Value of the solar and wind plants}
-The plants save \musd{\FuelSave} of fuel per year compared with a campus that buys everything from the grid. That benefit does not cover their capital cost at current prices. At \usd{\PlantKW} per kilowatt~\cite{solar}, \qty{800}{\mega\watt} costs \musd{\PlantCapital}, or \musd{\PlantYear} per year over 30~years. Plan F then costs \musd{\AllIn} per year against \musd{\ObjA} for the campus alone. The plants would break even below about \usd{\BreakEven} per kilowatt. Plan F is therefore the best plan if the plants are to be built, and not the cheapest way to supply the campus.
+The plants save \musd{\FuelSave} of fuel per year, which does not cover their capital cost. At \usd{\PlantKW} per kilowatt~\cite{solar}, \qty{800}{\mega\watt} costs \musd{\PlantCapital}, or \musd{\PlantYear} per year over 30~years. Plan F then costs \musd{\AllIn} per year against \musd{\ObjA} for the campus alone. The plants would break even below about \usd{\BreakEven} per kilowatt. Plan F is therefore the best plan if the plants are to be built, and not the cheapest way to supply the campus.
 
-The comparison leaves out maintenance, tax credits, power purchase contracts and any obligation to buy clean energy, each of which can decide a real investment. The same price is used for solar and wind because the source gives a value for solar only.
+The comparison leaves out maintenance, tax credits, power purchase contracts and any obligation to buy clean energy, each of which can decide a real investment. Wind is priced like solar, because the source covers solar only.
 
 \section{Value of the battery}
-The full battery adds \musd{\BatteryAdd} per year and saves no fuel, because the model never uses it. This is a consequence of the fuel prices. Nine out of ten dispatchable units cost between \num{\McLo} and \qty{\McHi}{USD\per\mega\watt\hour}, so energy is worth nearly the same at every hour. With its losses and wear, the battery needs a price difference of about \qty{\BessSpread}{USD\per\mega\watt\hour} between charging and discharging. The new generation is also never curtailed, so there is no surplus to store. \Cref{tab:sensitivity} shows that the model still selects no battery when its price falls by \qty{60}{\percent}. The model sees energy and congestion only. It does not price reserve, black start or backup, so a battery bought for those services is not ruled out.
+The full battery adds \musd{\BatteryAdd} per year and sits idle. Nine in ten dispatchable units cost \num{\McLo} to \qty{\McHi}{USD\per\mega\watt\hour}. Battery losses and wear require a price spread of about \qty{\BessSpread}{USD\per\mega\watt\hour} to break even. The model curtails no renewable output.
+
+Even a \qty{60}{\percent} price cut leaves the optimal battery size at zero (\cref{tab:sensitivity}). Reserve, black start and backup could add value, but the model assigns no revenue to those services.
 
 \begin{table}[htb]\centering\small
 \caption[Sensitivity of Plan F]{Sensitivity of Plan F. Each case is compared with a reference under the same assumption.}\label{tab:sensitivity}
@@ -33,16 +37,20 @@ Case & {Battery} & {Upgrades} & {Annual cost}\\
 Wire prices and the discount rate move the result by at most \musd{\SensWire} per year. The energy produced by the plants matters far more: a \qty{25}{\percent} change moves the cost by about \musd{\SensREdown}.
 
 \section{Choice of the generation site}\label{sec:weather}
-On the assumed resource factors Abilene is only \musd{\SiteGap} per year cheaper than Paris. With equal sun and wind the order reverses, and Paris is cheaper by \musd{\SiteGapEqual}, because it needs one upgrade less. The choice therefore rests entirely on the resource. To test it, the planning model was solved again with plant output estimated from hourly ERA5 weather data for 2020 to 2024~\cite{era5,openmeteo}, at one grid point near each city.
+Abilene leads by \musd{\SiteGap} per year on assumed profiles. At equal output Paris 2 saves one upgrade and leads by \musd{\SiteGapEqual}. The weather comparison uses hourly ERA5 data near each city, averaged into 24 blocks per year~\cite{era5,openmeteo}.
 
 \begin{table}[htb]\centering\small
 \caption[Site comparison with weather data]{Site comparison with weather data from five years. A positive difference means that Abilene is cheaper.}\label{tab:weather}
 \begin{tabular}{@{}lN{4.0}N{4.0}N{2.2}@{}}\toprule
-Year & \multicolumn{2}{c}{Energy of the plant (GWh)} & {Annual cost, Paris minus Abilene}\\\cmidrule(lr){2-3}
- & {Abilene} & {Paris} & {(million USD)}\\\midrule
+Year & \multicolumn{2}{c}{Energy of the plant (GWh)} & {Annual cost, Paris 2 minus Abilene}\\\cmidrule(lr){2-3}
+ & {Abilene} & {Paris 2} & {(million USD)}\\\midrule
 \tabin{weather}\bottomrule
 \end{tabular}\end{table}
 
-Abilene is cheaper in all five years, by \musd{\WeatherLow} to \musd{\WeatherHigh} (\cref{tab:weather}). The advantage is much larger than on the assumed factors because the weather data show a wider gap in energy between the two sites. They also give \numrange{\WeatherShortLo}{\WeatherShortHi}\,\% less energy at Abilene than the \qty{\EnergyF}{\giga\watt\hour} of the assumed profile. The largest gap is in the wind: the capacity factor at Abilene is \qty{\CfWindA}{\percent}, against \qty{\CfWindAssumed}{\percent} assumed. With the weather data Plan F costs USD~\WeatherPlanLo{} to~\WeatherPlanHi{}~million per year more than the case without the project, instead of \musd{\ObjF}, and USD~\WeatherAllLo{} to~\WeatherAllHi{}~million with the capital cost of the plants. The figures in \cref{tab:alternatives} are therefore optimistic for every plan with solar and wind.
+Abilene leads by \musd{\WeatherLow} to \musd{\WeatherHigh} per year in the five weather cases (\cref{tab:weather}).
 
-At Paris the weather data give a wind capacity factor of only \qty{\CfWindP}{\percent}. That value rests on one grid point and a simple power curve, so the size of the advantage is uncertain, although its sign is the same in every year. The estimates also average the output over blocks, which removes short peaks. They support the ranking of the two sites and not the yield of a real plant. Full output at Abilene needs an hourly AC study.
+The weather profiles reduce Abilene generation by \numrange{\WeatherShortLo}{\WeatherShortHi}\,\% against the assumed \qty{\EnergyF}{\giga\watt\hour}. Wind capacity factor falls from \qty{\CfWindAssumed}{\percent} to \qty{\CfWindA}{\percent}. Plan F costs USD~\WeatherPlanLo{} to~\WeatherPlanHi{}~million annually before plant capital, or USD~\WeatherAllLo{} to~\WeatherAllHi{}~million with it.
+
+The regional estimates use fixed solar panels and a simplified wind curve. Weather data and turbine choice affect yield~\cite{wilczak,wiser}. Site measurements and hourly AC checks would be needed to assess full output.
+
+Abilene leads on wind capacity factor at each rated speed tested. Moving from 12 to \qty{10}{\meter\per\second} raises it to \qty{\CfWindATen}{\percent} at Abilene and \qty{\CfWindPTen}{\percent} at Paris 2. Only the \qty{12}{\meter\per\second} case was optimized for cost.

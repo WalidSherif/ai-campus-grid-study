@@ -4,7 +4,7 @@ The [selected schedule](input.json) uses Wadsworth and Abilene with two addition
 
 ## What to compare
 
-- [Largest generator trip](trips.csv) covers 60 seconds without the project, with the project, and with the available responsive thermal headroom [redistributed](reserve.csv). The project minima occur near the end of the run. The simulation omits load shedding.
+- [Alvin plant trip](trips.csv) covers 60 seconds without the project, with the project, and with the available responsive thermal headroom [redistributed](reserve.csv). The 60-second minima for the two project runs are 58.11 and 58.22 Hz. Their final samples are 58.12 and 58.23 Hz. The [power balance](balance.csv) compares static governor droop estimates at the final frequency with the power lost. It does not measure actual governor output or establish equilibrium. The simulation omits load shedding.
 - [Headroom without the project](reserve_reference.csv) is 1,536 MW against 836 MW with it. The planning model has no reserve constraint, so this difference is a side effect of the schedule. Compare the two unmodified trips with that in mind.
 - [Additional thermal headroom](raised.csv) raises other machines' output to free the units with governor response. The [fourth trip](trip_raised.csv) uses this schedule. Hydro keeps its scheduled output. The reported fuel changes apply to the peak hour only. This check does not establish reserve availability under all network outages.
 - [Damping](damping.csv) uses selected modes around five frequency shifts. The [full spectrum](../stability/eigenvalues.csv) counts complex-conjugate modes separately. Their least damping agrees for Plan F before stabilizers.

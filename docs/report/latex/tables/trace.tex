@@ -26,23 +26,23 @@
 \texttt{EIG-peak-grid} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.1\,\% (grid alone, system peak) & Below screen \\
 \texttt{EIG-peak-none} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.1\,\% (no battery, system peak) & Below screen \\
 \texttt{EIG-peak-GFL} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.1\,\% (GFL battery, system peak) & Below screen \\
-\texttt{EIG-peak-GFM} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.4\,\% (GFM battery, system peak) & Below screen \\
+\texttt{EIG-peak-GFM} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 1.8\,\% (GFM battery, system peak) & Below screen \\
 \texttt{EIG-highRE-grid} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 3.9\,\% (grid alone, high renewables, low load) & Below screen \\
 \texttt{EIG-highRE-none} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 3.9\,\% (no battery, high renewables, low load) & Below screen \\
 \texttt{EIG-highRE-GFL} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 3.9\,\% (GFL battery, high renewables, low load) & Below screen \\
-\texttt{EIG-highRE-GFM} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 4.0\,\% (GFM battery, high renewables, low load) & Below screen \\
+\texttt{EIG-highRE-GFM} & No unstable mode; damping at least 5\,\% (screening value) & 0 unstable, minimum damping 4.4\,\% (GFM battery, high renewables, low load) & Below screen \\
 \texttt{RMS-highRE-GFL} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 59.60 Hz, fault retried at 0.005 pu reactance & Modified fault \\
-\texttt{RMS-highRE-GFM} & Synchronism and 59.3 Hz frequency screen & 4/5 design events completed in step, minimum 59.61 Hz, fault retried at 0.005 pu reactance & Inconclusive \\
+\texttt{RMS-highRE-GFM} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 59.62 Hz, fault retried at 0.005 pu reactance & Modified fault \\
 \texttt{RMS-highRE-grid} & Synchronism and 59.3 Hz frequency screen & 3/3 design events completed in step, minimum 59.60 Hz & Pass \\
 \texttt{RMS-highRE-none} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 59.60 Hz, fault retried at 0.005 pu reactance & Modified fault \\
 \texttt{RMS-peak-GFL} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.57 Hz & Low frequency \\
-\texttt{RMS-peak-GFM} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.64 Hz & Low frequency \\
+\texttt{RMS-peak-GFM} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.78 Hz, fault at the renewable site repeated with half the time step & Low frequency \\
 \texttt{RMS-peak-grid} & Synchronism and 59.3 Hz frequency screen & 3/3 design events completed in step, minimum 58.60 Hz & Low frequency \\
 \texttt{RMS-peak-none} & Synchronism and 59.3 Hz frequency screen & 5/5 design events completed in step, minimum 58.57 Hz & Low frequency \\
 \texttt{PSS-highRE-none} & Damping at least 5\,\% with stabilizers on units of 200 MVA and above & minimum among sampled modes 7.4\,\% with 173 stabilizers (high renewables, low load) & Pass \\
 \texttt{PSS-peak-none} & Damping at least 5\,\% with stabilizers on units of 200 MVA and above & minimum among sampled modes 7.8\,\% with 173 stabilizers (system peak) & Pass \\
-\texttt{RES-SPREAD} & Lowest frequency above 59.3 Hz after losing the largest plant & lowest frequency 59.37 Hz at system peak (reserve spread) & Pass \\
-\texttt{RES-RAISED} & Lowest frequency above 59.3 Hz after losing the largest plant & lowest frequency 59.69 Hz at system peak (reserve spread and raised) & Pass \\
+\texttt{RES-SPREAD} & Lowest frequency above 59.3 Hz after losing the largest plant & lowest frequency 59.37 Hz at system peak (reserve spread, earlier dispatch) & Pass \\
+\texttt{RES-RAISED} & Lowest frequency above 59.3 Hz after losing the largest plant & lowest frequency 59.69 Hz at system peak (reserve spread and raised, earlier dispatch) & Pass \\
 \texttt{AI-SWING} & Aggregate tie-line gain at most one at sampled frequencies & peak linear gain 9.2 MW per MW without stabilizers, 0.9 with & Pass with stabilizers only \\
 \texttt{AI-RIDE} & Campus transfer. Voltage $\leq$ 1.10 pu from 50 ms after final clearing & Peak frequency 60.24 Hz, transmission voltage 1.08 pu & Pass \\
 \texttt{AI-AREA} & Area transfer. Voltage $\leq$ 1.10 pu from 50 ms after final clearing & Peak frequency 60.47 Hz, transmission voltage 1.11 pu & Fail \\
@@ -58,6 +58,8 @@
 \texttt{CAMP-BACKUP} & Maintain IT load under a single failure during utility loss & 1/7 scenarios lose IT load & Fail \\
 \texttt{CAMP-MAINT} & Maintain IT load under a failure during maintenance & 3/28 scenarios lose IT load & Fail \\
 \texttt{OPT-ECON} & Compare annual objectives against the no-project case & 4 configurations, 30 site cases, 10 sensitivities. Includes penalties. Renewable capital priced separately & Reported \\
+\texttt{DIP-800} & Voltage dip recovery at 800 MW & SCR 5.66, X/R 9.78. Reactive priority 2/2, active priority 2/2 & Pass \\
+\texttt{DIP-1000} & Voltage dip recovery at 1,000 MW & SCR 4.52, X/R 9.78. Reactive priority 2/2, active priority 0/2 & Mixed \\
 \texttt{VAL-PEAK} & Test both peak snapshots after commitment and voltage support & 12,824 outages, 0 issues. Peak loading 99.994\,\% & Pass \\
 \texttt{MARGIN-PK} & Test extra thermal margin at both peaks & 104 replays. 99.994\,\% to 98.789\,\% maximum for USD 81.54M & Reported \\
 \texttt{VAL-F-FIX} & Check two light-load snapshots on both grids after corrections & 12,824 outages, 0 violations or unsolved cases. 1,800 islanding outcomes & Pass \\
@@ -71,7 +73,7 @@
 \texttt{OPT-FLOWS} & Reprice dispatch with full DC flows & 31 schedules. Largest difference USD 0.15633 & Pass \\
 \texttt{REF-ISLAND} & Follow the main island after reference transformer loss & 12 cases. Maximum disconnected demand 0.0 MW & Pass \\
 \texttt{VAL-MARGIN} & Check loading margin at high renewable output & 99.984\,\% to 98.84\,\% peak. USD 8.67M extra capital & Reported \\
-\texttt{TRIP-NEW} & Replay 60 s trip on revised dispatch & 58.11 Hz as dispatched. 58.22 Hz with spread reserve & Fail \\
+\texttt{TRIP-NEW} & Replay 60 s trip on revised dispatch & Minima 58.11 Hz as dispatched and 58.22 Hz with spread reserve. At 60 s, 58.12 and 58.23 Hz respectively & Fail \\
 \texttt{TRIP-PLUS} & Increase and redistribute responsive thermal headroom & Minimum 59.69 Hz over 60 s with increased headroom & Pass \\
 \texttt{AI-NEW} & Compare the same two cycles on revised dispatch & 0.578 Hz. Tie amplitude 508 MW before and 57 MW after stabilizers & Reported \\
 \texttt{CAMP-3PATH} & Serve the original outage cases with three independent trains & 0 of 42 cases fail. Worst pickup 50 s, UPS margin 250 s & Pass \\
@@ -80,11 +82,11 @@
 \texttt{SITE-SAME} & Hold resource profiles equal between sites & Paris 2 minus Abilene, USD millions per year. Assumed +0.457, equal output $-$0.148 & Reported \\
 \texttt{SITE-ERA5} & Compare two sites with ERA5 weather proxies & Abilene objective below the Paris 2 lower bound in 5 of 5 years & Reported \\
 \texttt{GFM-INIT} & Check the fault-on voltage solution at the original settings & At 0.0001 pu fault reactance, renewable terminal magnitude $-$0.003105 pu & Inconclusive \\
-\texttt{GFM-RETRY} & Repeat the 0.005 pu fault & Reached 15.0 s. Battery terminal peak 1.540 pu & Pass \\
+\texttt{GFM-RETRY} & Repeat the 0.005 pu fault & Reached 15.0 s. Battery terminal peak 1.475 pu & Pass \\
 \texttt{GFM-VREF} & Adjust the new inverter only, 0.0001 pu fault & No verified trajectory at both step limits & Inconclusive \\
 \texttt{GFM-STEP} & Refine the time step for the same single inverter change & No verified trajectory at both step limits & Inconclusive \\
-\texttt{GFM-BOTH} & Coordinate both inverters, 0.0001 pu fault & Reached 15.0 s. Battery terminal peak 1.498 pu & Pass \\
-\texttt{GFM-DUTY} & Assess the current implied by the coordinated fault simulation & Peak current at least 4.42 pu on 200 MVA base & Screen only \\
+\texttt{GFM-BOTH} & Coordinate both inverters, 0.0001 pu fault & Reached 15.0 s. Battery terminal peak 1.440 pu & Pass \\
+\texttt{GFM-DUTY} & Assess the current implied by the coordinated fault simulation & Peak current at least 5.46 pu on 200 MVA base & Screen only \\
 \texttt{BENCH-PSSE} & Unsaturated ANDES against PSS/E & 7/7 pass. Maximum angle error 0.016 degrees & Pass \\
 \texttt{BENCH-PF} & Unsaturated ANDES against PowerFactory & 0/7 pass. Maximum angle error 29.923 degrees & Fail \\
 \texttt{MATCH-PF} & Match PowerFactory windings for the 50 ms fault & 7/7 pass. Maximum angle error 0.116 degrees & Pass \\

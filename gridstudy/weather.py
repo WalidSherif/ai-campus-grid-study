@@ -18,15 +18,15 @@ SITES = {311: (32.5, -99.75), 111: (33.75, -95.5)}
 YEARS = tuple(range(2020, 2025))
 
 
-def conversion(speed, irradiance):
+def conversion(speed, irradiance, rated=12):
     """Screening assumptions, without losses or tracking. Wind cut-in/rated/cut-out at 3/12/25 m/s."""
-    wind = np.clip((speed**3 - 3**3) / (12**3 - 3**3), 0, 1)
+    wind = np.clip((speed**3 - 3**3) / (rated**3 - 3**3), 0, 1)
     return PROJECT["wind_mw"] * np.where(speed >= 25, 0, wind), PROJECT[
         "pv_mw"
     ] * np.clip(irradiance / 1000, 0, 1)
 
 
-def read_weather():
+def read_weather(rated=12):
     with gzip.open(SOURCE, "rt", encoding="utf-8") as f:
         raw = json.load(f)
     expected = pd.date_range("2020-01-01", "2025-01-02", freq="h", inclusive="left")
@@ -46,7 +46,7 @@ def read_weather():
             raise ValueError("Missing or negative weather data")
         # Radiation is the preceding hour's mean. Average endpoint wind speeds
         # for that same interval, then label its start in fixed UTC-6 time.
-        wind, pv = conversion((speed[1:] + speed[:-1]) / 2, ghi[1:])
+        wind, pv = conversion((speed[1:] + speed[:-1]) / 2, ghi[1:], rated)
         df = pd.DataFrame(
             {"wind_mw": wind, "pv_mw": pv}, index=expected[:-1] - pd.Timedelta(hours=6)
         )
@@ -90,8 +90,19 @@ def site_run(job):
     }
 
 
+def turbine_check():
+    """Wind capacity factor over the five years if the turbine reaches its rated output at a lower wind speed."""
+    rows = [
+        {"site": site, "rated_m_s": rated, "wind_cf": d.wind_mw.mean() / PROJECT["wind_mw"]}
+        for rated in (12, 11, 10)
+        for site, d in read_weather(rated)
+    ]
+    pd.DataFrame(rows).to_csv(OUT / "turbine.csv", index=False)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    turbine_check()
     blocks, jobs, energy = [], [], []
     for site, d in read_weather():
         for year in YEARS:

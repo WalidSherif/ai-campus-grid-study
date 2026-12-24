@@ -1,12 +1,12 @@
 \chapter{Site Selection}\label{ch:siting}
 \section{Screening method}
-Every bus at \qty{230}{\kilo\volt} and \qty{500}{\kilo\volt} was screened as a possible connection point. A fast DC calculation found the largest load, or the largest generation, that each bus can take with every single outage inside the ratings. The eight best buses for each use were then tested in AC. The load or generation was raised in steps found by bisection until a limit was reached for one of 110 to 118 selected outages, up to a ceiling of \qty{2000}{\mega\watt}. This test used the published operating point.
+The DC screen ranks buses at \qty{230}{\kilo\volt} and \qty{500}{\kilo\volt}. It excludes pre-existing overloads and flow sensitivities below \qty{3}{\percent}. The AC shortlist admits at most two buses per area and limits generation candidates to areas 1--4. Eight candidates per use were tested on the published dispatch with 110 to 118 selected outages. Bisection estimates the largest addition that meets the incremental criteria, up to \qty{2000}{\mega\watt}.
 
 \section{Results}
 \Cref{tab:siting,fig:siting} give the leading candidates. Wadsworth and La Grange both reach the search ceiling for the campus. Wadsworth was selected because its limit in the DC screen is higher, and its fault level of more than \qty{20}{\giga\VA} makes the campus small in comparison.
 
 \begin{table}[htb]\centering\small
-\caption[Leading connection points]{Leading connection points. The SCR is taken after the outage that weakens the bus most, on \qty{300}{\mega\watt} for the campus and \qty{1000}{\mega\watt} for solar, wind and battery together.}\label{tab:siting}
+\caption[Leading connection points]{Leading connection points. The SCR is taken after the most severe adjacent branch outage, on \qty{300}{\mega\watt} for the campus and \qty{1000}{\mega\watt} for solar, wind and battery together. The AC capacity belongs to the published dispatch, before any upgrade.}\label{tab:siting}
 \begin{tabular}{@{}llrN{4.0}N{2.1}N{2.1}@{}}\toprule
 Use & Bus & {Voltage} & {AC capacity} & {Fault level} & {SCR}\\
  & & {(kV)} & {(MW)} & {(GVA)} & \\\midrule
@@ -14,14 +14,14 @@ Use & Bus & {Voltage} & {AC capacity} & {Fault level} & {SCR}\\
 \end{tabular}\end{table}
 
 \begin{figure}[htb]\centering\includegraphics[width=\linewidth]{siting}
-\caption[Hosting capacity of the candidate buses]{Capacity of the six best buses with every tested outage inside the limits, for (a) the campus and (b) the solar and wind. The DC result is cut off at \qty{2500}{\mega\watt}, and the AC search stops at \qty{2000}{\mega\watt}.}\label{fig:siting}
+\caption[Hosting capacity of the candidate buses]{Capacity of the six best buses under the incremental test, for (a) the campus and (b) the solar and wind. The DC result is cut off at \qty{2500}{\mega\watt}, and the AC search stops at \qty{2000}{\mega\watt}. The AC result can exceed the DC result because it covers selected outages only.}\label{fig:siting}
 \end{figure}
 
-For the solar and wind the two criteria disagree. The buses at Paris can take more than twice the project's \qty{800}{\mega\watt}. Abilene has the better wind and solar resource, but its AC capacity at the published operating point is \qty{\AbileneAC}{\mega\watt}. One outage, the line from Granbury to Glen Rose, already loads the parallel line from Mansfield to Glen Rose almost fully, and \qty{10}{\mega\watt} at Abilene takes it to \qty{\AbileneLimit}{\percent}. That result belongs to the published dispatch and the unreinforced network. The planning model changes both, so Abilene stayed in the comparison and was tested again in AC with the selected plan (\cref{ch:security}).
+For the solar and wind the two criteria disagree. The buses at Paris can take more than twice the project's \qty{800}{\mega\watt}. Abilene has a higher assumed wind factor and the same solar factor as Paris 2, but its AC capacity at the published operating point is \qty{\AbileneAC}{\mega\watt}. One outage, the line from Granbury to Glen Rose, already loads the parallel line from Mansfield to Glen Rose almost fully, and \qty{10}{\mega\watt} at Abilene takes it to \qty{\AbileneLimit}{\percent}. That result belongs to the published dispatch and the unreinforced network. The planning model changes both, so Abilene stayed in the comparison and was tested again in AC with the selected plan (\cref{ch:security}).
 
 \section{Room for growth}
-\Cref{fig:joint} shows how far the campus and the generation can grow together with the generation at Paris. The campus can reach \qty{\JointLoad}{\mega\watt} and the generation \qty{\JointRE}{\mega\watt} at the same time, three times and one and a half times the size studied. This map was not repeated for Abilene.
+\Cref{fig:joint} shows how far the campus and the generation can grow together with generation at Paris 1 (bus 2113). The economic comparison uses Paris 2 (bus 2021). The campus can reach \qty{\JointLoad}{\mega\watt} and the generation \qty{\JointRE}{\mega\watt} at the same time, three times and one and a half times the size studied. This map was not repeated for Abilene.
 
 \begin{figure}[htb]\centering\includegraphics{joint_region}
-\caption[Joint growth of campus and generation]{Joint growth of the campus at Wadsworth and the solar and wind at Paris. Each point was tested against the selected outages.}\label{fig:joint}
+\caption[Joint growth of campus and generation]{Joint growth of the campus at Wadsworth and the solar and wind at Paris 1. Each point was tested against the selected outages.}\label{fig:joint}
 \end{figure}

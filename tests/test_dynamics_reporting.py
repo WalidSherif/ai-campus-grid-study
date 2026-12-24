@@ -15,8 +15,9 @@ def test_saved_results_distinguish_screens_from_runs(monkeypatch, tmp_path):
     assert "83.3-103.3 ms" in rows.at["PF-RMS-1", "result"]
     assert "53.3-63.3 ms" in rows.at["PF-RMS-1", "result"]
     assert "63.3-73.3 ms" in rows.at["PSSE-RMS-1", "result"]
-    assert rows.at["RMS-highRE-GFM", "status"] == "inconclusive"
-    assert "4/5" in rows.at["RMS-highRE-GFM", "result"]
+    assert rows.at["RMS-highRE-GFM", "status"] == "modified fault"
+    assert "5/5" in rows.at["RMS-highRE-GFM", "result"]
+    assert "half the time step" in rows.at["RMS-peak-GFM", "result"]
     assert "0.005 pu" in rows.at["RMS-highRE-none", "result"]
     assert "58.57 Hz" in rows.at["RMS-peak-none", "result"]
     assert rows.at["AI-RIDE", "status"] == "pass"
@@ -28,7 +29,7 @@ def test_saved_results_distinguish_screens_from_runs(monkeypatch, tmp_path):
     assert lvrt.status == "mixed"
     assert "GFL SCR 2 (0/6), 3 (3/6)" in lvrt.result
     tables = (tmp_path / "tables.md").read_text(encoding="utf-8")
-    assert "incomplete (retry)" in tables
+    assert "in step (retry)" in tables and "incomplete" not in tables
     assert "60 s extensions" in tables and "58.57 Hz" in tables
 
 

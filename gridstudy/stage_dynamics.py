@@ -65,6 +65,13 @@ def events(kind, c, r, f, project):
 KINDS = ("largest unit trip", "fault at campus POI", "fault at renewable POI", "campus load rejection", "renewable plant trip")
 
 
+def false_root(t, v, clear):
+    """True if a bus that is still connected sits at zero voltage after the fault has been cleared. The converter
+    equations have such a solution, but it has no physical meaning."""
+    late = t > clear + 0.02
+    return bool(late.any() and v[late].min() < 0.01)
+
+
 def one(job):
     block, mode, kind, f, c, r, *rest = job
     tend = rest[0] if rest else 15.0
@@ -89,6 +96,13 @@ def one(job):
         ss, info = dy.build(c2, r, mode=md, project=pr, campus=camp, events=evs)
         ok = dy.run(ss, tend)
         note = "bolted fault did not solve numerically; rerun with 0.005 pu fault reactance"
+    if md == "gfm" and "fault" in kind and false_root(ss.dae.ts.t, ss.dae.ts.y[:, [ss.Bus.v.a[list(ss.Bus.idx.v).index(90001)]]], 1.083):
+        # at the usual step the solver can jump to the zero-voltage root of the battery during the fault; half the step avoids it
+        ss, info = dy.build(c2, r, mode=md, project=pr, campus=camp, events=ev[0] if not note else evs)
+        ok = dy.run(ss, tend, h=1 / 240)
+        note += ("; " if note else "") + "repeated with half the time step because the battery voltage had jumped to a false solution at zero"
+        if false_root(ss.dae.ts.t, ss.dae.ts.y[:, [ss.Bus.v.a[list(ss.Bus.idx.v).index(90001)]]], 1.083):
+            raise RuntimeError("The battery is at the zero-voltage root at half the time step as well")
     ts = ss.dae.ts
     t = ts.t
     w = 60 * ts.x[:, ss.GENROU.omega.a]

@@ -1,6 +1,6 @@
 \chapter{Converter Behavior}\label{ch:converters}
 \section{Lowest stable grid strength}
-Grid-following control works at Abilene. The site has an SCR of \num{\SiteSCR} on the full \qty{1000}{\mega\watt} of solar, wind and battery after the worst outage, and the control stays stable down to an SCR between \num{\GFLmin} and \num{\GFLmax}, depending on its settings and on the program (\cref{tab:scr}). Grid-forming control stays stable down to about \num{\GFMmax}.
+The grid-following model passes the small-signal screen at Abilene. The site has an SCR of \num{\SiteSCR} on the full \qty{1000}{\mega\watt} of solar, wind and battery after the weakest adjacent-line contingency, and the control stays stable down to an SCR between \num{\GFLmin} and \num{\GFLmax}, depending on its settings and on the program (\cref{tab:scr}). Grid-forming control stays stable down to about \num{\GFMmax}.
 
 \begin{table}[htb]\centering\small
 \caption[Lowest stable short-circuit ratio]{Lowest stable SCR of the converter plant in three programs, by bandwidth of the phase-locked loop and X/R ratio of the grid.}\label{tab:scr}
@@ -16,14 +16,20 @@ A faster phase-locked loop and a higher X/R ratio both raise the limit. The deta
 \end{figure}
 
 \section{Recovery from a voltage dip}
-\Cref{fig:emt} compares the two types of control during a dip to \qty{0.3}{\pu} that lasts \qty{150}{\milli\second}. At an SCR of 2 the grid-following plant does not recover, while the grid-forming plant recovers at both strengths. MATLAB and PSCAD ran \DipCases{} dip cases with the plant of~\cref{fig:pscad}. All of them ride through in both programs, and the voltages during the dip agree within \qty{\DipDV}{\pu} (\cref{fig:emtcheck}).
+\Cref{fig:emt} compares the two types of control during a dip to \qty{0.3}{\pu} that lasts \qty{150}{\milli\second}. At an SCR of 2 the grid-following plant does not recover, while the grid-forming plant recovers at both strengths. MATLAB and PSCAD ran \DipCases{} dip cases with the plant of~\cref{fig:pscad}. In all of them the plant returns to normal operation after the dip in both programs, and the average voltages during the dip agree within \qty{\DipDV}{\pu} (\cref{fig:emtcheck}).
+
+Recovery after the dip does not mean that the plant behaves well during it. With grid-following control at an SCR of~3 the voltage swings between almost zero and \qty{\DipSwingHi}{\pu} at about \qty{\DipSwingHz}{\hertz} for as long as the dip lasts. The control is close to its stability limit there, with a damping ratio of \numrange{\DipDampLo}{\DipDampHi}\,\% in the averaged model. That model recovers from this dip if the current limiter gives priority to reactive current and fails if it gives priority to active current. The protection of a real plant would probably trip it during such a swing. At an SCR of~5 the voltage stays steady at \qty{\DipFive}{\pu}.
+
+The site calculation pairs the fault level and X/R ratio from the same adjacent outage at Abilene (branch \MatchedOutage). With X/R of \num{\SiteXR}, the short-circuit ratio is \num{\SitePlantSCR} for Plan F at \qty{800}{\mega\watt} and \num{\SiteSCR} on the conservative \qty{1000}{\mega\watt} base. The averaged grid-following model recovered with either current priority on the first base. On the larger base it recovered only with reactive current priority. Halving the time step from 50 to \qty{25}{\micro\second} gave the same four outcomes.
+
+At SCR \num{\SiteSCR} the separate X/R sweep shows why the distinction matters. With active priority, recovery succeeds at X/R of 5 and fails at 10 and 20. With reactive priority all three runs recover. In those runs voltage ranges from \num{\SiteDipLo} to \qty{\SiteDipHi}{\pu} over the sampled interval from 50 to \qty{149}{\milli\second} after the dip starts. The results support testing reactive priority with the manufacturer's controls and protection.
 
 \begin{figure}[htb]\centering\includegraphics[width=\linewidth]{emt}
 \caption[Voltage dip with both types of control]{Voltage at the plant during and after a dip to \qty{0.3}{\pu}, from the averaged model, with (a) grid-following and (b) grid-forming control.}\label{fig:emt}
 \end{figure}
 
 \begin{figure}[htb]\centering\includegraphics[width=\linewidth]{emt_check}
-\caption[Converter plant in three programs]{Converter plant in three programs. (a) Lowest stable SCR with grid-following control. (b) Dip with grid-following control at an SCR of 3. (c) Dip with grid-forming control at an SCR of 20. (d) Dip with grid-forming control at an SCR of 5 and a switching bridge. In (b) to (d) the dashed PSCAD curve lies on the MATLAB curve.}\label{fig:emtcheck}
+\caption[Converter plant in three programs]{Converter plant in three programs. (a) Lowest stable SCR with grid-following control. (b) Dip with grid-following control at an SCR of 3, close to the stability limit, where the voltage swings until the dip ends. (c) Dip with grid-forming control at an SCR of 20. (d) Dip with grid-forming control at an SCR of 5 and a switching bridge. In (b) to (d) the dashed PSCAD curve lies on the MATLAB curve.}\label{fig:emtcheck}
 \end{figure}
 
 \section{Pole slip on a strong grid}\label{sec:slip}

@@ -53,6 +53,8 @@ def _rms_summary(runs, extended):
         result += f", minimum {lo:.2f} Hz"
     if retries:
         result += ", fault retried at 0.005 pu reactance"
+    if "note" in runs and runs.note.astype("string").str.contains("half the time step", na=False).any():
+        result += ", fault at the renewable site repeated with half the time step"
     if failed:
         status = "fail"
     elif incomplete or not np.isfinite(lo):
@@ -115,6 +117,19 @@ def _scr_summary(ms, matlab, pscad):
 
 def corrective_tests(add):
     """Keep follow-up designs separate from their archived starting cases."""
+    matched = rd("emt/site_matched.csv")
+    if matched is not None:
+        for base, group in matched.groupby("base_mw"):
+            hits = group.groupby("priority").recovers.sum()
+            complete = (set(zip(group.priority, group.step_us)) == {
+                ("P", 25), ("P", 50), ("Q", 25), ("Q", 50)
+            } and len(group) == 4 and group.recovers.notna().all())
+            add("US", "Weak grid", f"Voltage dip recovery at {base:,.0f} MW",
+                "0.3 pu for 150 ms, matched local outage, two time steps", f"DIP-{base:.0f}",
+                f"SCR {group.scr.iloc[0]:.2f}, X/R {group.xr.iloc[0]:.2f}. "
+                f"Reactive priority {hits.get('Q', 0)}/2, active priority {hits.get('P', 0)}/2",
+                ("pass" if group.recovers.all() else "mixed") if complete else "inconclusive",
+                "results/emt/site_matched.csv", "Verify controller and protection with plant data")
     peak = rd("peak_support/corrected.csv")
     if peak is not None:
         pairs = {(name, case) for name in ("system peak", "evening peak") for case in ("reference", "F")}
@@ -209,7 +224,8 @@ def corrective_tests(add):
         start, spread = project.loc["as planned"], project.loc["reserve spread"]
         add("US", "Frequency response", "Replay 60 s trip on revised dispatch",
             "59.3 Hz screen after redistributing thermal reserve", "TRIP-NEW",
-            f"{start.f_nadir:.2f} Hz as dispatched. {spread.f_nadir:.2f} Hz with spread reserve",
+            f"Minima {start.f_nadir:.2f} Hz as dispatched and {spread.f_nadir:.2f} Hz with spread reserve. "
+            f"At 60 s, {start.f_end:.2f} and {spread.f_end:.2f} Hz respectively",
             ("pass" if spread.f_nadir >= 59.3 else "fail") if updated.finished.all() else "inconclusive",
             "results/dispatch_check/trips.csv, results/dispatch_check/reserve.csv")
     raised = rd("dispatch_check/trip_raised.csv")
@@ -450,7 +466,7 @@ def traceability():
             lo = trip.f_nadir.min()
             result, status = "No complete peak-hour run", "inconclusive"
             if len(trip) == 1 and trip.finished.eq(True).all() and np.isfinite(lo):
-                result, status = f"lowest frequency {lo:.2f} Hz at system peak ({n})", "pass" if lo > 59.3 else "fail"
+                result, status = f"lowest frequency {lo:.2f} Hz at system peak ({n}, earlier dispatch)", "pass" if lo > 59.3 else "fail"
             add("US", "RMS dynamics", "Lowest frequency above 59.3 Hz after losing the largest plant", "Project criterion", f"RES-{k.upper()}", result, status, "results/stabilize/trips.csv", "grid measure, for the system operator")
     if sw is not None:
         g = sw[sw.stabilizers == "none"].tie_mw_per_mw.max(); h = sw[sw.stabilizers != "none"].tie_mw_per_mw.max()
@@ -573,6 +589,7 @@ def tables(trace):
         out.extend(["Voltage minima and maxima describe intact transmission buses. "
                     "[Outage records](../../results/voltage_support/outages.csv) include separated load and shunt switching.", ""])
     for p, title in (("peak_support/corrected.csv", "Peak cases with additional support"),
+                     ("emt/site_matched.csv", "Abilene dip response at matched fault level and X/R"),
                      ("voltage_support/rating_sensitivity.csv", "Additional Caldwell–Somerville capacity"),
                      ("dispatch_check/trips.csv", "Reoptimized dispatch, peak trip"),
                      ("dispatch_check/trip_raised.csv", "Reoptimized dispatch, increased thermal headroom"),
